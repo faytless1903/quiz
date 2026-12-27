@@ -79,7 +79,7 @@ function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frag
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
 function phase(ph,sek){H.g.ph=ph;H.z++;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
 function punkte(p,x){if(p){p.pts+=x;p.plus+=x}}
-function startMatch(){H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;G.neu();push()}
+function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;G.neu();push()}
 function schluss(){H.phase='end';H.g=null;H.end=0;H.z++}
 function toLobby(){H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
 // Noch nie gespielte Inhalte zuerst, danach die, die am längsten her sind. Gilt auch über neue Lobbys hinweg.
@@ -172,7 +172,7 @@ function create(){const c=setup.cfg,da=S.pl.filter(p=>p.on).length,tile=(id,k,t)
  return `<div class="wrap"><div class="bar">${zurueck()}<h1 class="q">${e(G.titel)}</h1></div><div class="create"><section>
  ${G.cats?`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p><div class="tiles">${tile('*','<path d="M5 14h8l20 22h10M37 30l6 6-6 6M5 36h8l5-6M28 19l5-5h10M37 8l6 6-6 6"/>','Zufall aus allen')}${G.cats.map(x=>tile(x.id,x.icon,x.t)).join('')}</div>`:regelliste()}</section>
  <aside>${G.opts.map(f=>`<h2>${f.t}</h2><div class="seg" role="group" aria-label="${f.t}">${f.a.map(([v,t])=>`<button data-opt="${f.k}" data-v="${v}" aria-pressed="${c[f.k]===v}">${t}</button>`).join('')}</div>`).join('')}
- <button id="b-make" class="main" style="margin-top:12px" ${da<G.min?'disabled':''}>Spiel starten</button>${da<G.min?'<p class="bad">Es fehlt noch mindestens ein Mitspieler.</p>':da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
+ <button id="b-make" class="main" style="margin-top:12px" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
 const regelliste=()=>`<ol class="regeln">${G.regeln.map(r=>`<li>${e(r)}</li>`).join('')}</ol>`;
 const leute=()=>`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`;
 function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pk=p=>p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';

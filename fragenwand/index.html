@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fragenwand | Quizless</title>
+<meta name="description" content="Feld wählen, buzzern, antworten. Für 2 bis 10 Leute.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12357f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='24' fill='%23fff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../gemeinsam/stil.css?v=5">
+<style>
+.wand{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(54px,.85fr) repeat(5,minmax(46px,1fr));gap:clamp(5px,.6vw,10px);min-height:0}
+.kat,.feld{display:grid;place-items:center;text-align:center;border-radius:12px;padding:3px 8px}
+.kat{background:var(--deep);font-weight:700;font-size:clamp(14px,1.4vw,26px);line-height:1.12;overflow-wrap:anywhere;hyphens:auto}
+.feld{background:#2459d6;font-weight:800;font-size:clamp(22px,2.9vw,54px);line-height:1;min-height:0;opacity:1!important}.feld.leer{background:#0f2e72}
+.wand.an .feld:not(.leer):hover{background:#fff;color:var(--dark)}.wand:not(.an) .feld{cursor:default}
+.fk{flex:1;min-height:210px;background:#2459d6;border-radius:26px;padding:clamp(14px,2vw,34px) clamp(18px,7vw,130px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,20px);text-align:center}
+.fr{font-weight:700;font-size:clamp(26px,3.7vw,68px);line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}.fr.klein{font-size:clamp(19px,1.9vw,34px)}
+.gross{font-weight:800;font-size:clamp(36px,5vw,84px);line-height:1}.gelb{color:#ffd76a}.loes{font-weight:800;font-size:clamp(32px,4.4vw,76px);line-height:1.05;color:#a8ffcb;overflow-wrap:anywhere}
+.vers{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:min(100%,760px);font-size:clamp(16px,1.3vw,22px)}.vers li{display:flex;align-items:center;gap:14px;background:var(--deep);border-radius:12px;padding:5px 8px 5px 16px;min-height:46px;text-align:left}.vers span{flex:1;overflow-wrap:anywhere}.vers button{min-height:36px;padding:3px 13px;font-size:15px;background:var(--act)}.vers b:last-child{padding-right:8px}
+.vers:has(li:nth-child(6)){grid-template-columns:1fr 1fr;width:min(100%,1150px)}
+.plus{color:var(--ok)}.neg{color:#ff9a8a}
+.uhr{height:10px;border-radius:9px;background:var(--deep);overflow:hidden;flex:none}.uhr i{display:block;height:100%;width:0;background:#ffd76a;border-radius:9px}
+.unten{display:flex;gap:10px;align-items:stretch;min-height:clamp(66px,10vh,112px)}.unten>:first-child{flex:1}.unten>.main{font-size:22px}
+.buzz{background:var(--hi);color:#0c2459;font-weight:800;font-size:clamp(24px,2.7vw,46px);border-radius:20px}.buzz:active{transform:translateY(3px)}.buzz:disabled{opacity:.4}
+.unten .still{font-size:16px}.unten .eing input{height:100%}.eing.setz{grid-template-columns:minmax(0,1fr) auto auto auto}.eing.setz button{min-width:100px}.unten .eing:has(#b-pass){grid-template-columns:minmax(0,1fr) auto auto}
+.wart{display:grid;place-content:center;text-align:center;font-weight:700;font-size:clamp(19px,1.7vw,30px);background:var(--deep);border-radius:20px;padding:6px 16px}.wart small{color:var(--soft);font-size:16px}
+.pp small{min-height:17px}.pp.dran{background:#fff;color:var(--dark)}.pp.dran small{color:var(--dark);font-weight:600}.pp.dran .neg{color:#b3261e}
+.nur-vor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){.wand{gap:4px;grid-template-rows:58px repeat(5,52px);flex:none}.kat{font-size:11px;padding:2px;border-radius:8px}.feld{font-size:18px;padding:2px;border-radius:8px}.fk{min-height:240px;padding:18px}.unten{flex-wrap:wrap;min-height:0}.unten>:first-child{flex:1 1 100%;min-height:72px}.eing.setz{grid-template-columns:1fr 1fr 1fr}.eing.setz button{min-width:0}.vers:has(li:nth-child(6)){grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="../gemeinsam/huelle.js?v=5"></script>
+<script src="../gemeinsam/kern.js?v=6"></script>
+<script src="fragen.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>

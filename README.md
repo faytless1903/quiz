@@ -13,3 +13,16 @@
 ## Scribble und Undercover
 
 `scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/paare.js` die Wortpaare (eine Zeile pro Paar). Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
+
+## Fotoraten
+
+`fotoraten/fotos.js` enthält pro Zeile ein Foto von Wikimedia Commons: Kategorie, gültige Antworten (mit Strichpunkt), Pfad, Maße, Startpunkt des Zooms in Prozent, Anfangsvergrößerung, Fotograf und Lizenz. Die Fotos liegen nicht im Projekt, die Browser laden sie direkt von Wikimedia.
+
+## Fragenwand
+
+`fragenwand/fragen.js`: Kategorien mit Hinweisen in fünf Schwierigkeiten und je einer Finalfrage. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
+
+## Siedler
+
+- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/spiel.js`: Oberfläche.
+- Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
