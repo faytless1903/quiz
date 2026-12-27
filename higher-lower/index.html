@@ -62,14 +62,6 @@ input::placeholder,textarea::placeholder{color:#a9c3f7}
 .who li{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:12px;padding:8px 12px;font-weight:600}
 .who li button{margin-left:auto;min-height:44px}
 .av{width:42px;height:42px;flex:none}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.cats label{display:flex;gap:10px;align-items:center;background:var(--deep);border-radius:10px;padding:10px 12px;min-height:46px;font-weight:600;border:2px solid transparent}
-.cats label:has(:checked){border-color:var(--lo)}
-.cats input{width:20px;height:20px;min-height:0;accent-color:var(--act);flex:none}
-.cats button{margin-left:auto;min-height:32px;padding:0 6px}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-.opts label{font-weight:600;font-size:15px;display:grid;gap:5px;align-content:end}
-@media(max-width:600px){.opts{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.lobby{grid-template-columns:minmax(0,1fr)}}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));padding:22px;max-height:92vh;overflow:auto}
 dialog::backdrop{background:#061334cc}
@@ -119,6 +111,19 @@ textarea{min-height:190px;resize:vertical}
 .pp em{font:800 24px/1 Outfit,sans-serif;grid-row:1/3;grid-column:3}
 .hearts{display:flex;gap:3px;align-items:center;font-size:14px;min-height:18px}.hearts svg{width:17px;height:17px}
 .next{margin:16px 0 0;justify-content:space-between}
+.create{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.create h2{font-size:21px}.create section .note{margin:3px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
+.tile{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:6px 10px;border-radius:12px;background:var(--deep);color:var(--soft);font-size:15px;font-weight:600;line-height:1.15;text-align:left}
+.tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.tile[aria-pressed=true]{background:var(--act);color:#fff}
+.tile.neu{background:none;border:2px dashed var(--line)}.tile.neu b{font-size:22px;line-height:1;width:24px;text-align:center}
+.mine{position:relative}.mine .tile{padding-right:44px}.mine>button:last-child{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;background:none;font-size:20px}
+aside{background:var(--deep);border-radius:24px;padding:22px;display:grid;gap:9px;position:sticky;top:16px}
+aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{min-height:56px;font-size:19px}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
+.picked{font-size:22px;font-weight:700;line-height:1.3}
+@media(max-width:800px){.create{grid-template-columns:minmax(0,1fr);gap:18px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}aside{position:static;padding:18px}}
 .rank{list-style:none;margin:20px 0;padding:0;display:flex;align-items:flex-end;justify-content:center;gap:12px}
 .rank li{flex:1;max-width:220px;text-align:center;font-weight:700}
 .rank .av{width:84px;height:84px}
@@ -479,10 +484,474 @@ Vollmilchschokolade|535
 Erdnussbutter|595
 Walnüsse|654
 Butter|741
-Olivenöl|884`}];
+Olivenöl|884`},
+{id:'hiphop',t:'Hip-Hop',q:'Wann erschien der Track?',lo:'früher',hi:'später',y:1,d:`Rapper’s Delight – Sugarhill Gang|1979
+The Message – Grandmaster Flash|1982
+Walk This Way – Run-DMC|1986
+Straight Outta Compton – N.W.A|1988
+U Can’t Touch This – MC Hammer|1990
+Die da!? – Fanta 4|1992
+Juicy – The Notorious B.I.G.|1994
+Regulate – Warren G|1994
+California Love – 2Pac|1995
+Hypnotize – The Notorious B.I.G.|1997
+Hard Knock Life – Jay-Z|1998
+Still D.R.E. – Dr. Dre|1999
+MfG – Fanta 4|1999
+The Real Slim Shady – Eminem|2000
+Ms. Jackson – OutKast|2000
+Dilemma – Nelly|2002
+In da Club – 50 Cent|2003
+Drop It Like It’s Hot – Snoop Dogg|2004
+Gold Digger – Kanye West|2005
+Stronger – Kanye West|2007
+Alles neu – Peter Fox|2007
+Empire State of Mind – Jay-Z|2009
+Black and Yellow – Wiz Khalifa|2010
+Thrift Shop – Macklemore|2012
+Started from the Bottom – Drake|2013
+Traum – Cro|2014
+Hotline Bling – Drake|2015
+HUMBLE. – Kendrick Lamar|2017
+SICKO MODE – Travis Scott|2018
+Not Like Us – Kendrick Lamar|2024`},
+{id:'serien',t:'Serien',q:'Wann startete die Serie?',lo:'früher',hi:'später',y:1,d:`Raumschiff Enterprise|1966
+Tatort|1970
+Knight Rider|1982
+Die Simpsons|1989
+Akte X|1993
+Friends|1994
+South Park|1997
+Sex and the City|1998
+Die Sopranos|1999
+Scrubs|2001
+Two and a Half Men|2003
+Lost|2004
+Prison Break|2005
+Dexter|2006
+The Big Bang Theory|2007
+Breaking Bad|2008
+The Walking Dead|2010
+Game of Thrones|2011
+Suits|2011
+Peaky Blinders|2013
+Better Call Saul|2015
+Stranger Things|2016
+Dark|2017
+Haus des Geldes|2017
+Chernobyl|2019
+Squid Game|2021
+Wednesday|2022
+The Last of Us|2023`},
+{id:'anim',t:'Animationsfilme',q:'Wann kam der Film heraus?',lo:'früher',hi:'später',y:1,d:`Schneewittchen und die sieben Zwerge|1937
+Pinocchio|1940
+Dumbo|1941
+Bambi|1942
+Cinderella|1950
+Peter Pan|1953
+Susi und Strolch|1955
+Dornröschen|1959
+101 Dalmatiner|1961
+Das Dschungelbuch|1967
+Aristocats|1970
+Robin Hood|1973
+Arielle, die Meerjungfrau|1989
+Die Schöne und das Biest|1991
+Aladdin|1992
+Der König der Löwen|1994
+Pocahontas|1995
+Mulan|1998
+Shrek|2001
+Ice Age|2002
+Die Unglaublichen|2004
+Madagascar|2005
+Cars|2006
+Ratatouille|2007
+WALL-E|2008
+Oben|2009
+Rapunzel – Neu verföhnt|2010
+Alles steht Kopf|2015
+Zoomania|2016
+Coco|2017
+Encanto|2021`},
+{id:'buch',t:'Bücher',q:'Wann erschien das Buch?',lo:'früher',hi:'später',y:1,d:`Don Quijote (Teil 1)|1605
+Robinson Crusoe|1719
+Die Leiden des jungen Werthers|1774
+Faust I|1808
+Grimms Märchen|1812
+Frankenstein|1818
+Moby-Dick|1851
+Alice im Wunderland|1865
+Krieg und Frieden|1869
+Dracula|1897
+Buddenbrooks|1901
+Die Verwandlung|1915
+Im Westen nichts Neues|1929
+Der Hobbit|1937
+Der kleine Prinz|1943
+Pippi Langstrumpf|1945
+1984|1949
+Der Fänger im Roggen|1951
+Der Herr der Ringe (Band 1)|1954
+Momo|1973
+Die unendliche Geschichte|1979
+Der Name der Rose|1980
+Das Parfum|1985
+Es|1986
+Harry Potter und der Stein der Weisen|1997
+Sakrileg|2003
+Bis(s) zum Morgengrauen|2005
+Die Tribute von Panem (Band 1)|2008
+Tschick|2010`},
+{id:'technik',t:'Technik',q:'Wann kam es heraus?',lo:'früher',hi:'später',y:1,d:`Atari 2600|1977
+Sony Walkman|1979
+IBM PC|1981
+C64|1982
+Apple Macintosh|1984
+Game Boy|1989
+Erste SMS|1992
+PlayStation 1|1994
+Windows 95|1995
+Nintendo 64|1996
+Nokia 3310|2000
+Windows XP|2001
+Skype|2003
+Nintendo Wii|2006
+Erstes iPhone|2007
+Google Chrome|2008
+WhatsApp|2009
+Erstes iPad|2010
+Snapchat|2011
+Tesla Model S|2012
+PlayStation 4|2013
+Apple Watch|2015
+AirPods|2016
+Nintendo Switch|2017
+PlayStation 5|2020
+ChatGPT|2022`},
+{id:'person',t:'Berühmte Personen',q:'Wann wurde die Person geboren?',lo:'früher',hi:'später',y:1,d:`Christoph Kolumbus|1451
+Leonardo da Vinci|1452
+Michelangelo|1475
+Martin Luther|1483
+William Shakespeare|1564
+Johann Sebastian Bach|1685
+Friedrich der Große|1712
+Immanuel Kant|1724
+Johann Wolfgang von Goethe|1749
+Wolfgang Amadeus Mozart|1756
+Napoleon Bonaparte|1769
+Ludwig van Beethoven|1770
+Charles Darwin|1809
+Karl Marx|1818
+Vincent van Gogh|1853
+Sigmund Freud|1856
+Marie Curie|1867
+Mahatma Gandhi|1869
+Albert Einstein|1879
+Pablo Picasso|1881
+Charlie Chaplin|1889
+Walt Disney|1901
+Frida Kahlo|1907
+Marilyn Monroe|1926
+Elvis Presley|1935
+Muhammad Ali|1942
+Arnold Schwarzenegger|1947
+Steve Jobs|1955
+Michael Jackson|1958
+Lady Diana|1961
+Eminem|1972
+Beyoncé|1981
+Lionel Messi|1987
+Taylor Swift|1989`},
+{id:'vereine',t:'Fußballvereine',q:'Wann wurde der Verein gegründet?',lo:'früher',hi:'später',y:1,d:`Manchester United|1878
+Manchester City|1880
+Tottenham Hotspur|1882
+FC Arsenal|1886
+Hamburger SV|1887
+Hertha BSC|1892
+VfB Stuttgart|1893
+Juventus Turin|1897
+FC Barcelona|1899
+FC Bayern München|1900
+Real Madrid|1902
+Atlético Madrid|1903
+FC Schalke 04|1904
+FC Chelsea|1905
+Inter Mailand|1908
+Borussia Dortmund|1909
+FC St. Pauli|1910
+SSC Neapel|1926
+AS Rom|1927
+VfL Wolfsburg|1945
+1. FC Köln|1948
+1. FC Union Berlin|1966
+Paris Saint-Germain|1970
+RB Leipzig|2009`},
+{id:'autos',t:'Automarken',q:'Wann wurde die Marke gegründet?',lo:'früher',hi:'später',y:1,d:`Opel|1862
+Škoda|1895
+Fiat|1899
+Cadillac|1902
+Ford|1903
+Audi|1909
+Chevrolet|1911
+Aston Martin|1913
+Maserati|1914
+BMW|1916
+Bentley|1919
+Mazda|1920
+Mercedes-Benz|1926
+Volvo|1927
+Porsche|1931
+Volkswagen|1937
+Jeep|1941
+Kia|1944
+Ferrari|1947
+Honda|1948
+Seat|1950
+Lamborghini|1963
+Dacia|1966
+Hyundai|1967
+Smart|1994
+Tesla|2003`},
+{id:'fluss',t:'Flüsse',q:'Wie lang ist der Fluss?',lo:'kürzer',hi:'länger',u:'km',ca:1,d:`Nil|6650
+Jangtse|6300
+Gelber Fluss|5460
+Kongo|4700
+Niger|4180
+Mississippi (ohne Missouri)|3770
+Wolga|3530
+Donau|2850
+Ganges|2600
+Colorado|2330
+Dnepr|2200
+Rhein|1230
+Elbe|1090
+Loire|1010
+Oder|870
+Seine|777
+Po|652
+Mosel|544
+Main|527
+Weser|451
+Spree|400
+Neckar|362
+Themse|346
+Isar|295`},
+{id:'insel',t:'Inseln',q:'Wie groß ist die Insel?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Grönland|2166000
+Neuguinea|786000
+Madagaskar|587000
+Sumatra|473000
+Honshu (Japan)|228000
+Großbritannien|209000
+Kuba|105000
+Island|103000
+Irland|84400
+Sizilien|25700
+Sardinien|24000
+Jamaika|11000
+Zypern|9250
+Korsika|8700
+Kreta|8300
+Mallorca|3640
+Teneriffa|2030
+Fuerteventura|1660
+Rhodos|1400
+Rügen|926
+Ibiza|572
+Usedom|445
+Fehmarn|185
+Sylt|99
+Santorin|76
+Helgoland|1`},
+{id:'land',t:'Bundesländer: Fläche',q:'Wie groß ist das Bundesland?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Bayern|70550
+Niedersachsen|47700
+Baden-Württemberg|35750
+Nordrhein-Westfalen|34110
+Brandenburg|29650
+Mecklenburg-Vorpommern|23300
+Hessen|21110
+Sachsen-Anhalt|20450
+Rheinland-Pfalz|19860
+Sachsen|18450
+Thüringen|16200
+Schleswig-Holstein|15800
+Saarland|2570
+Berlin|891
+Hamburg|755
+Bremen|420`},
+{id:'dist',t:'Entfernung ab Berlin',q:'Wie weit ist es von Berlin (Luftlinie)?',lo:'näher',hi:'weiter',u:'km',ca:1,d:`Prag|280
+Kopenhagen|360
+München|500
+Wien|520
+Paris|880
+London|930
+Rom|1180
+Oslo|840
+Madrid|1870
+Athen|1800
+Istanbul|1740
+Lissabon|2310
+Reykjavik|2390
+Moskau|1610
+Kairo|2890
+Dubai|4620
+New York|6390
+Nairobi|6370
+Peking|7360
+Bangkok|8600
+Tokio|8920
+Los Angeles|9310
+Kapstadt|9620
+Rio de Janeiro|10010
+Singapur|9920
+Buenos Aires|11910
+Sydney|16090
+Auckland|17750`},
+{id:'planet',t:'Himmelskörper',q:'Wie groß ist der Durchmesser?',lo:'kleiner',hi:'größer',u:'km',ca:1,d:`Sonne|1392700
+Jupiter|139800
+Saturn|116500
+Uranus|50700
+Neptun|49200
+Erde|12740
+Venus|12100
+Mars|6780
+Ganymed (Jupitermond)|5270
+Titan (Saturnmond)|5150
+Merkur|4880
+Io (Jupitermond)|3640
+Erdmond|3470
+Europa (Jupitermond)|3120
+Triton (Neptunmond)|2710
+Pluto|2380
+Ceres (Zwergplanet)|940`},
+{id:'element',t:'Chemische Elemente',q:'Welche Ordnungszahl hat das Element?',lo:'niedriger',hi:'höher',d:`Wasserstoff|1
+Helium|2
+Lithium|3
+Kohlenstoff|6
+Stickstoff|7
+Sauerstoff|8
+Neon|10
+Natrium|11
+Magnesium|12
+Aluminium|13
+Silizium|14
+Schwefel|16
+Chlor|17
+Kalium|19
+Calcium|20
+Titan|22
+Eisen|26
+Nickel|28
+Kupfer|29
+Zink|30
+Silber|47
+Zinn|50
+Jod|53
+Wolfram|74
+Platin|78
+Gold|79
+Quecksilber|80
+Blei|82
+Radium|88
+Uran|92
+Plutonium|94`},
+{id:'gewicht',t:'Tiere: Gewicht',q:'Wie viel wiegt das ausgewachsene Tier?',lo:'leichter',hi:'schwerer',u:'kg',ca:1,d:`Blauwal|150000
+Buckelwal|30000
+Afrikanischer Elefant|6000
+Breitmaulnashorn|2300
+Giraffe|1200
+Hausrind|700
+Pferd|550
+Eisbär|450
+Löwe|190
+Strauß|120
+Wolf|40
+Kaiserpinguin|30
+Biber|22
+Rotfuchs|6
+Hauskatze|4
+Igel|1
+Eichhörnchen|0.3
+Haussperling|0.03`},
+{id:'tempo',t:'Geschwindigkeit',q:'Wie schnell ist das?',lo:'langsamer',hi:'schneller',u:'km/h',ca:1,d:`Fußgänger|5
+E-Scooter (Deutschland)|20
+Mofa|25
+Usain Bolt (Spitze)|44
+Windhund|70
+Gepard|110
+Schnellster Tennisaufschlag|263
+ICE 3|300
+Wanderfalke im Sturzflug|320
+Transrapid Shanghai|430
+TGV-Weltrekord|575
+Passagierflugzeug|850
+Schall in der Luft|1235
+Concorde|2180
+SR-71 Blackbird|3500
+Raumstation ISS|27600
+Erde um die Sonne|107000`},
+{id:'breite',t:'Städte: Nord oder Süd',q:'Auf welchem Breitengrad liegt die Stadt?',lo:'südlicher',hi:'nördlicher',u:'° Breite',d:`Prag|50.1
+Kopenhagen|55.7
+München|48.1
+Wien|48.2
+Paris|48.9
+London|51.5
+Rom|41.9
+Oslo|59.9
+Madrid|40.4
+Athen|38.0
+Istanbul|41.0
+Lissabon|38.7
+Reykjavik|64.2
+Moskau|55.8
+Kairo|30.0
+Dubai|25.2
+New York|40.7
+Nairobi|-1.3
+Peking|39.9
+Bangkok|13.8
+Tokio|35.7
+Los Angeles|34.0
+Kapstadt|-33.9
+Rio de Janeiro|-22.9
+Singapur|1.4
+Buenos Aires|-34.6
+Sydney|-33.9
+Auckland|-36.9`}];
 </script>
 <script>
 {
+const ICON={songs:'<path d="M18 36V10l20-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/>',
+bau:'<path d="M24 4v8M21 12h6l3 14h-12zM16 26h16M18 26l-8 18M30 26l8 18M17 38q7-8 14 0"/>',
+ew:'<circle cx="24" cy="14" r="7"/><path d="M10 42q0-16 14-16t14 16"/>',
+flaeche:'<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6q-14 18 0 36M24 6q14 18 0 36"/>',
+filme:'<rect x="6" y="18" width="36" height="24" rx="3"/><path d="M6 18l34-10 2 7-36 10M16 15l5 6M27 12l5 6"/>',
+games:'<path d="M14 14h20q9 0 10 18 0 8-7 6l-6-7H17l-6 7q-7 2-7-6 1-18 10-18zM15 19v8M11 23h8M31 21h.1M35 25h.1"/>',
+berge:'<path d="M4 42l15-30 10 18 5-8 10 20zM13 24l6 4 5-5"/>',
+firmen:'<path d="M8 42V8h20v34M28 20h12v22M4 42h40M14 16h3M20 16h3M14 24h3M20 24h3M14 32h3M20 32h3"/>',
+gesch:'<path d="M6 16L24 6l18 10zM10 20v16M19 20v16M29 20v16M38 20v16M6 40h36"/>',
+tiere:'<ellipse cx="24" cy="33" rx="10" ry="8"/><circle cx="10" cy="22" r="4"/><circle cx="19" cy="13" r="4"/><circle cx="29" cy="13" r="4"/><circle cx="38" cy="22" r="4"/>',
+kcal:'<path d="M24 14q-14-7-16 8 0 16 11 20 5-2 10 0 11-4 11-20-2-15-16-8zM24 14q0-7 6-10"/>',
+hiphop:'<rect x="18" y="4" width="12" height="22" rx="6"/><path d="M10 20q0 14 14 14t14-14M24 34v10M16 44h16"/>',
+serien:'<rect x="5" y="14" width="38" height="26" rx="4"/><path d="M16 5l8 9 8-9"/>',
+anim:'<path d="M24 5l5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 19l14-1z"/>',
+buch:'<path d="M24 12Q14 5 5 9v30q9-4 19 3 10-7 19-3V9q-9-4-19 3zM24 12v30"/>',
+technik:'<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 37h6"/>',
+person:'<path d="M10 40V20l-4-12 11 7 7-11 7 11 11-7-4 12v20z"/>',
+vereine:'<circle cx="24" cy="24" r="19"/><path d="M24 15l9 6-3 11H18l-3-11zM24 5v10M42 19l-9 2M35 39l-5-7M13 39l5-7M6 19l9 2"/>',
+autos:'<path d="M5 34V24l6-3 5-10h16l6 10 6 3v10zM11 21h27"/><circle cx="14" cy="35" r="4"/><circle cx="34" cy="35" r="4"/>',
+fluss:'<path d="M5 14q9-8 19 0t19 0M5 25q9-8 19 0t19 0M5 36q9-8 19 0t19 0"/>',
+insel:'<path d="M5 40q19-12 38 0zM24 34q-2-12 3-20M27 14q-10-8-16 0M27 14q0-10-9-10M27 14q8-8 15 1"/>',
+land:'<path d="M17 5l5 5 8-4 8 6-2 10 5 8-7 5 1 8-11 1-9-1 1-8-8-5 2-9-3-7 8-1z"/>',
+dist:'<path d="M24 44Q9 28 9 19a15 15 0 0 1 30 0q0 9-15 25z"/><circle cx="24" cy="19" r="5"/>',
+planet:'<circle cx="24" cy="24" r="11"/><path d="M14 30Q2 38 5 41q5 3 22-9T43 8q-3-3-12 5"/>',
+element:'<path d="M18 5h12M20 5v14L8 39q-1 4 4 4h24q5 0 4-4L28 19V5M14 31h20"/>',
+gewicht:'<path d="M14 18h20l6 24H8z"/><circle cx="24" cy="11" r="6"/>',
+tempo:'<path d="M7 38a19 19 0 1 1 34 0M24 30l9-13"/><circle cx="24" cy="31" r="3"/>',
+breite:'<circle cx="24" cy="24" r="19"/><path d="M31 17l-4 11-11 4 4-11z"/>',
+own:'<path d="M8 40l3-11L33 7l8 8-22 22zM28 12l8 8"/>',
+rnd:'<path d="M5 14h8l20 22h10M37 30l6 6-6 6M5 36h8l5-6M28 19l5-5h10M37 8l6 6-6 6"/>'};
+const ic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]||ICON.own}</svg>`;
 const $=i=>document.getElementById(i),app=$('app'),
 e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
 clip=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n),
@@ -525,16 +994,15 @@ function addPlayer(id,name){
   name=clip(name,16)||'Gast';const n=free(name,id);
   H.pl.push({id,raw:name,name:n,pts:0,lives:0,in:false,on:true,at:Date.now(),f:H.nf++%10});
 }
-function newRoom(name,mode){
-  role=mode;const old=store.get('cfg')||{},ids=allCats().map(c=>c.id);
-  const cats=(old.cats||ids).filter(c=>ids.includes(c));
-  code=mode==='host'?rid(5):'';
-  H={code,phase:'lobby',nf:0,cfg:{cats:cats.length?cats:ids,games:old.games||4,lives:old.lives||2,timer:old.timer??30,cards:old.cards||10},pl:[],deck:[],gi:0,g:null};
+function loadCfg(){const o=store.get('cfg2')||{},ids=allCats().map(c=>c.id);return{cats:(o.cats||[]).filter(c=>ids.includes(c)),cards:[6,10,14].includes(o.cards)?o.cards:10,timer:[0,15,30,60].includes(o.timer)?o.timer:30,games:1,lives:3}}
+function newRoom(name,mode,cfg){
+  role=mode;code=mode==='host'?rid(5):'';
+  H={code,phase:'lobby',nf:0,cfg,pl:[],deck:[],gi:0,rd:0,g:null};
   addPlayer(me,name);if(code)setHash(code);link();push();
 }
-function startMatch(){H.pl.forEach(p=>p.pts=0);H.gi=0;H.deck=[];startGame()}
+function startMatch(){H.pl.forEach(p=>p.pts=0);H.gi=0;H.rd=(H.rd||0)+1;startGame()}
 function startGame(){
-  const pick=allCats().filter(c=>H.cfg.cats.includes(c.id));if(!pick.length)return;
+  const all0=allCats(),cho=all0.filter(c=>H.cfg.cats.includes(c.id)),pick=cho.length?cho:all0;H.deck=H.deck.filter(i=>pick.some(c=>c.id===i));
   if(!H.deck.length)H.deck=mix(pick.map(c=>c.id)).sort((a,b)=>(a===H.lastCat)-(b===H.lastCat));
   const c=allCats().find(x=>x.id===H.deck[0])||pick[0];H.deck.shift();H.lastCat=c.id;
   const used=new Set,all=[];for(const l of mix(c.d.split('\n'))){const i=l.lastIndexOf('|'),v=+l.slice(i+1);if(!used.has(v)){used.add(v);all.push({n:l.slice(0,i),v})}}
@@ -543,7 +1011,7 @@ function startGame(){
   it[mid-1].s=1;const min=it[0].v,max=it[n-1].v;
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,n,mid,min,max,it,last:null,turn:H.pl[(H.gi-1)%H.pl.length].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,n,mid,min,max,it,last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 function turnOn(){
@@ -594,7 +1062,7 @@ function link(){
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
       if(m.t==='state'&&m.s?.pl){const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';if(!S.pl.some(p=>p.id===me))hello();else{const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Der Raum ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
-      else if(m.t==='end'){quit(true);msg='Der Gastgeber hat den Raum geschlossen.';draw()}}});
+      else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
 }
 const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast'});
 const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}};
@@ -605,10 +1073,10 @@ function join(c){
   code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
   role='guest';S=null;H=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw();
 }
-let joinAt=0,n=0,drag=null,noClick=0;
+let joinAt=0,n=0,drag=null,noClick=0,setup=null;
 function quit(silent){
   if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});
-  net?.close();net=null;role=H=S=null;sel=null;msg='';store.set('save',null);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  net?.close();net=null;role=H=S=null;sel=null;setup=null;msg='';store.set('save',null);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
 setInterval(()=>{
   n++;
@@ -617,7 +1085,7 @@ setInterval(()=>{
     else if(role==='host'&&n%6===0){S=pub();net?.send({t:'state',s:S})}
   }else if(role==='guest'){
     const inside=S?.pl.some(p=>p.id===me);if(n%(inside?5:2)===0)hello();
-    if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Gastgeber muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
+    if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
     const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>15000);
   }
   const t=$('time');if(t&&S?.left)t.textContent=Math.max(0,Math.ceil((dead-Date.now())/1000))+' s';
@@ -639,25 +1107,31 @@ function home(){
   ${teaser?`<p class="say ${teaser==='hi'?'good':'wrong'}">${teaser==='hi'?'Richtig, der Fernsehturm ist höher.':'Leider nein, der Fernsehturm ist höher.'}</p>`:'<div class="pick"><button id="t-lo" class="lo">Niedriger</button><button id="t-hi" class="hi">Höher</button></div>'}</section>
   <section class="start">${ONLINE?'<a class="home-l" href="../">Alle Spiele</a>':''}<h1 class="mob">Higher or Lower</h1>
   <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(store.get('name')||'')}"></label>
-  ${ONLINE?`<button id="b-new" class="main">Raum erstellen</button>
+  ${ONLINE?`<button id="b-new" class="main">Lobby erstellen</button>
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>`
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
   <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <p class="note">In der Mitte des Zahlenstrahls liegt eine Startkarte. Reihum zieht jeder eine Karte von unten nach links (niedriger) oder rechts (höher). Richtig gibt 1 Punkt, falsch kostet ein Leben. Wer am Ende noch lebt, bekommt 3 Punkte extra.</p></section></div>`;
 }
+const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
+function create(){
+  const c=setup.cfg,ed=setup.mode==='edit',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`;
+  return `<div class="wrap"><div class="bar"><h1 class="q">${ed?'Lobby einstellen':setup.mode==='local'?'Spiel einstellen':'Lobby erstellen'}</h1><button id="b-back">Zurück</button></div><div class="create"><section>
+  <h2>Kategorie</h2><p class="note">Wählst du mehrere, wird pro Spiel eine davon ausgelost.</p>
+  <div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div></section>
+  <aside><h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">1 Spiel, jeder hat 3 Leben.</p><button id="b-make" class="main">${ed?'Übernehmen':setup.mode==='local'?'Weiter':'Lobby erstellen'}</button></aside></div></div>`;
+}
 function lobby(){
-  const h=hosting(),c=S.cfg,o=(id,l,v,a)=>`<label for="${id}">${l}<select id="${id}">${a.map(([x,t])=>`<option value="${x}" ${x==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  const h=hosting(),c=S.cfg;
   return `<div class="wrap"><div class="bar"><h1>Higher or Lower</h1><button id="b-quit">Verlassen</button></div><div class="lobby"><section>
   ${S.code?`<div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status"></span></div>`:''}
+  ${S.code?`<form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(store.get('name')||'')}"><button>Name ändern</button></form>`:''}
   <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me&&S.code?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>${role==='local'&&S.pl.length>1?`<button class="link" data-rm="${e(p.id)}">Entfernen</button>`:''}</li>`).join('')}</ul>
-  ${S.code?`<form id="f-name" class="join" style="margin-top:14px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(store.get('name')||'')}"><button>Name ändern</button></form>`:''}
   ${role==='local'?`<form id="f-add" class="join" style="margin-top:10px"><input id="add" maxlength="16" placeholder="Name" aria-label="Name des Mitspielers"><button ${S.pl.length>9?'disabled':''}>Hinzufügen</button></form>`:''}</section>
-  <section><h2>Kategorien</h2>${h?`<div class="cats">${allCats().map(x=>`<label for="c-${e(x.id)}"><input type="checkbox" id="c-${e(x.id)}" data-cat="${e(x.id)}" ${c.cats.includes(x.id)?'checked':''}>${e(x.t)}${own.includes(x)?`<button class="link" data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">Löschen</button>`:''}</label>`).join('')}</div>
-  <button class="link" id="b-own">Eigene Kategorie anlegen</button>
-  <div class="opts">${o('s-games','Spiele',c.games,[1,2,3,4,6,8,10].map(x=>[x,x]))}${o('s-cards','Karten',c.cards,[6,10,14].map(x=>[x,x]))}${o('s-lives','Leben',c.lives,[1,2,3,5].map(x=>[x,x]))}${o('s-timer','Bedenkzeit',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}</div>
-  <button id="b-start" class="main" style="width:100%;min-height:58px;font-size:20px">Spiel starten</button>`
-  :`<p>${S.cats.map(e).join(', ')}</p><p style="margin-top:12px">${c.games} ${c.games===1?'Spiel':'Spiele'}, ${c.cards} Karten, ${c.lives} Leben, ${c.timer?c.timer+' s Bedenkzeit':'ohne Zeitlimit'}</p><p class="bad" style="margin-top:16px">Warte, bis der Gastgeber startet.</p>`}</section></div></div>`;
+  <section><h2>${S.cats.length>1?'Kategorien':'Kategorie'}</h2><p class="picked">${S.cats.length?S.cats.map(e).join(', '):'Zufall aus allen'}</p>${S.cats.length>1?'<p class="note">Eine davon wird ausgelost.</p>':''}
+  <p style="margin:14px 0 20px">${c.cards} Karten, ${c.lives} Leben, ${c.timer?c.timer+' s Bedenkzeit':'ohne Zeitlimit'}</p>
+  ${h?'<button id="b-start" class="main" style="width:100%;min-height:58px;font-size:20px">Spiel starten</button><button id="b-edit" style="width:100%;margin-top:10px">Kategorie und Karten ändern</button>':'<p class="bad">Warte, bis der Admin startet.</p>'}</section></div></div>`;
 }
 function game(){
   const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),ref=g.it.find(x=>x.p===g.mid),L=g.last;
@@ -668,14 +1142,14 @@ function game(){
   const x=L&&g.it[L.k],say=!L?'':L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:`${L.who}: ${x.n} – ${L.ok?'richtig':'falsch'}, ${val(g,x.v).replace(/\.$/,'')}.`;
   const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
   const last=S.gi>=S.cfg.games;
-  return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip">Spiel ${S.gi} / ${S.cfg.games}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
-  <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Gastgeber ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
+  return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
+  <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   ${play?`<div class="sides"><button id="a-lo" class="lo" ${mine&&sel!=null?'':'disabled'}>← ${cap(e(g.lo))}</button><p>${mine?(sel==null?(role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran: ':'Du bist dran: ')+'Zieh eine Karte nach links oder rechts':`${e(g.it[sel].n)}: ${e(g.lo)} oder ${e(g.hi)} als ${e(ref.n)}?`):`${e(cur?.name||'…')} ist dran`}</p><button id="a-hi" class="hi" ${mine&&sel!=null?'':'disabled'}>${cap(e(g.hi))} →</button></div>`:''}
   <div class="board" id="board" style="--n:${g.n};--m:${g.mid-1}">${slots}</div>
   <div class="ends"><span>${cap(e(g.lo))}, ab ${e(val(g,g.min))}</span><span>${cap(e(g.hi))}, bis ${e(val(g,g.max))}</span></div>
   <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}${L?.out?' '+e(L.who)+' ist raus.':''}${!play&&g.bonus?.length?' 3 Extrapunkte für '+e(g.bonus.join(', '))+'.':''}</p>
   ${play?`<div class="pool ${mine?'mine':''}">${pool}</div>`
-  :`<div class="row next">${hosting()?`<button id="b-next" class="main">${last?'Zum Endstand':'Nächstes Spiel'}</button>`:'<p class="bad">Warte auf den Gastgeber.</p>'}</div>`}
+  :`<div class="row next">${hosting()?`<button id="b-next" class="main">${last?'Zum Endstand':'Nächstes Spiel'}</button>`:'<p class="bad">Warte auf den Admin.</p>'}</div>`}
   <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${p.pts|0}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':!p.in?'ab dem nächsten Spiel':Array.from({length:S.cfg.lives},(_,i)=>heart(i<p.lives)).join('')}</span></div>`).join('')}</div></div>`;
 }
 function final(){
@@ -683,32 +1157,36 @@ function final(){
   return `<div class="wrap"><div class="bar"><h1 class="q">${e(w.map(p=>p.name).join(' und '))} ${w.length>1?'gewinnen':'gewinnt'}</h1><button id="b-quit">Verlassen</button></div>
   <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,105][pl[i]-1]}px">${pl[i]}.<small>${r[i].pts} Punkte</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${p.pts} Punkte</span></li>`).join('')}</ul>`:''}
-  <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Gastgeber kann eine neue Runde starten.</p>'}</div></div>`;
+  <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
 }
 function draw(){
   if(drag){drag.late=true;return}
   const f=document.activeElement,id=f?.id,keep=['name','code','add','myname'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart;
-  app.style.height=role?'':'100%';
-  app.innerHTML=!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save')?.role==='host'&&store.get('save').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
+  app.style.height=role||setup?'':'100%';
+  app.innerHTML=setup?create():!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save')?.role==='host'&&store.get('save').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
-function setCfg(){store.set('cfg',H.cfg);push()}
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;let v;
   if(i==='t-lo'||i==='t-hi'){teaser=i.slice(2);draw()}
-  else if(i==='b-new'){if(v=nameOk())newRoom(v,'host')}
-  else if(i==='b-local'){if(v=nameOk())newRoom(v,'local')}
+  else if(i==='b-new'){if(nameOk()){setup={mode:'host',cfg:loadCfg()};draw();scrollTo(0,0)}}
+  else if(i==='b-local'){if(nameOk()){setup={mode:'local',cfg:loadCfg()};draw();scrollTo(0,0)}}
   else if(i==='b-re'){net?.close();net=null;resume()}
+  else if(i==='b-back'){setup=null;draw()}
+  else if(i==='b-edit'){setup={mode:'edit',cfg:{...H.cfg,cats:[...H.cfg.cats]}};draw();scrollTo(0,0)}
+  else if(i==='b-make'){const{mode,cfg}=setup;setup=null;store.set('cfg2',cfg);if(mode==='edit'){H.cfg=cfg;push()}else newRoom(store.get('name'),mode,cfg);scrollTo(0,0)}
+  else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:c.cats.includes(d.tile)?c.cats.filter(x=>x!==d.tile):[...c.cats,d.tile];draw()}
+  else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-quit'){quit();draw()}
   else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
   else if(i==='b-start')startMatch();
   else if(i==='b-next'){if(H.gi>=H.cfg.games)H.phase='end',push();else startGame();scrollTo(0,0)}
   else if(i==='b-again'){H.phase='lobby';H.g=null;push()}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
-  else if(d.del){ev.preventDefault();own=own.filter(c=>c.id!==d.del);store.set('own',own);H.cfg.cats=H.cfg.cats.filter(c=>c!==d.del);if(!H.cfg.cats.length)H.cfg.cats=CATS.map(c=>c.id);setCfg()}
+  else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);setup.cfg.cats=setup.cfg.cats.filter(c=>c!==d.del);draw()}
   else if(d.rm){H.pl=H.pl.filter(p=>p.id!==d.rm);push()}
   else if(d.k){if(Date.now()-noClick<400)return;sel=sel===+d.k?null:+d.k;draw()}
   else if(i==='a-lo'||i==='a-hi'){play(sel,i.slice(2))}
@@ -729,9 +1207,6 @@ const drop=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
   if(d.g){d.g.remove();d.b.classList.remove('away');noClick=Date.now();const s=ev.type==='pointerup'?side(ev):null;mark(null,false);if(s)return play(d.k,s)}
   if(d.late)draw()};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-app.addEventListener('change',ev=>{const t=ev.target;if(!H)return;
-  if(t.dataset.cat){const s=new Set(H.cfg.cats);t.checked?s.add(t.dataset.cat):s.delete(t.dataset.cat);if(s.size)H.cfg.cats=[...s];setCfg()}
-  else if(/^s-/.test(t.id)){H.cfg[t.id.slice(2)]=+t.value;setCfg()}});
 app.addEventListener('submit',ev=>{ev.preventDefault();
   if(ev.target.id==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello();return}
   if(ev.target.id==='f-join'){if(nameOk())join($('code').value)}
@@ -744,7 +1219,7 @@ $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   const err=bad.length?`Diese Zeile passt nicht zum Format „Name; Zahl“: ${bad[0]}`:new Set(rows.map(r=>r[1])).size<5?'Es braucht mindestens 5 Einträge mit verschiedenen Zahlen.':'';
   $('o-e').textContent=err;if(err)return;
   const w=i=>clip($(i).value,50),c={id:'own'+rid(6),t:w('o-t'),lo:w('o-lo'),hi:w('o-hi'),u:w('o-u'),d:rows.map(r=>r.join('|')).join('\n')};
-  own.push(c);store.set('own',own);H.cfg.cats.push(c.id);$('own').reset();$('dlg').close();setCfg()};
+  own.push(c);store.set('own',own);setup.cfg.cats.push(c.id);$('own').reset();$('dlg').close();draw()};
 addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
 boot();
 }
