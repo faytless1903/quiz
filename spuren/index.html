@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fünf Spuren</title>
+<meta name="description" content="Begriffe raten: Fünf Hinweise, von schwer nach leicht. Für 1 bis 10 Leute.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12357f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='24' fill='%23fff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../gemeinsam/stil.css">
+<style>
+.spuren{display:grid;gap:clamp(7px,.8vw,13px);height:100%;grid-template-rows:repeat(5,minmax(0,1fr))}
+.spur{border-radius:16px;background:var(--card);color:var(--dark);display:flex;align-items:center;gap:clamp(10px,1.6vw,26px);font-size:clamp(18px,1.9vw,31px);font-weight:700;line-height:1.2;padding:9px 14px;min-height:clamp(54px,7vh,80px)}
+.spur i{font:800 clamp(15px,1.3vw,23px)/1 Outfit,sans-serif;background:var(--lo);color:#06263c;border-radius:12px;padding:clamp(11px,1vw,16px) 0;width:clamp(92px,9vw,150px);text-align:center;flex:none}
+.spur.jetzt{outline:4px solid var(--hi)}.spur.jetzt i{background:var(--hi);color:#3a0d05}
+.spur.zu{background:var(--bg);color:#a9c3f7;font-weight:600}.spur.zu i{background:var(--deep);color:var(--soft)}
+.tipps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:38px}.tipps .chip{display:flex;gap:8px;align-items:center;font-weight:600}.tipps button{min-height:34px;padding:2px 12px;background:var(--act);font-size:14px}
+@media(max-width:800px){.spur{padding:8px 10px;gap:10px;font-size:16px}.spur i{width:74px;font-size:13px;padding:9px 0}}
+</style>
+</head>
+<body>
+<script src="../gemeinsam/kern.js"></script>
+<script src="begriffe.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
