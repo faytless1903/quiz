@@ -77,7 +77,7 @@ function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
 function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frage=H.z0;p.plus=0;p.hint=''}}
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
-function phase(ph,sek){H.g.ph=ph;H.z++;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
+function phase(ph,sek){H.g.ph=ph;H.z++;H.sek=sek;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
 function punkte(p,x){if(p){p.pts+=x;p.plus+=x}}
 // Bots kommen in der Lobby dazu und spielen in jedem Spiel mit, das G.bot hat. Sie laufen beim Admin und gelten als immer verbunden.
 const BOTS=['Emma','Paul','Mia','Ben','Lea','Finn','Ida','Leo','Nora'];
@@ -97,7 +97,7 @@ function ziehe(liste,id,anz){
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
  pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
  g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0}}
-function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
+function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);if(LOKAL)lokalStand();S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set(LOKAL?'save-lokal':'save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
  if(H.phase==='play'&&p.in&&z===H.z){G.act(p,a);G.weiter()}
@@ -117,6 +117,7 @@ function hostMsg(m){
  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;p.left=true;leaveCheck()}
 }
 function leaveCheck(){
+ if(LOKAL)return;
  let ch=false;const now=Date.now();
  for(const p of H.pl)if(p.id!==me&&!p.bot&&p.on&&now-p.at>16000){p.on=false;ch=true}
  if(H.phase==='lobby'){const l=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||l!==H.pl.length}
@@ -144,7 +145,7 @@ const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S,a
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
-function sende(a){const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
+function sende(a){if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
 function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
 function join(c){code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
  role='guest';S=H=setup=offen=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw()}
@@ -162,7 +163,7 @@ const offenAnderswo=c=>new Promise(ok=>{if(!bc)return ok(true);const f=ev=>{if(e
 function einsteigen(){const s=store.get('save');me=Q.me;store.set('name',Q.name);
  if(!Q.host)return join(Q.code);
  s?.role==='host'&&s.me===me&&s.H?.lauf===Q.lauf?resume():newRoom(Q.name,loadCfg())}
-function boot(){if(Q)return einsteigen();const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
+function boot(){if(LOKAL)return lokalStart();if(Q)return einsteigen();const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 // Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
 function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
 function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
@@ -171,9 +172,9 @@ function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'b
 const chipZeit=()=>S.left?`<span class="chip" id="time">${rest()} s</span>`:'';
 const kopf=(titel,chips='')=>`<div class="bar">${zurueck()}<h1 class="q">${titel}</h1>${chips}${chipZeit()}</div>`;
 // Spielerleiste. text(p) liefert [Text, erledigt]
-const leiste=text=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>{const[t,ok]=!p.on?['offline']:p.weg?['pausiert']:!p.in?['ab der nächsten Frage dabei']:text(p);return `<div class="pp ${p.id===me?'ich':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me?' (du)':''}</b><em>${zahl(p.pts)}</em><small class="${ok?'ok':''}">${e(t)}</small></div>`}).join('')}</div>`;
+const leiste=text=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>{const[t,ok]=!p.on?['offline']:p.weg?['pausiert']:!p.in?['ab der nächsten Frage dabei']:text(p);return `<div class="pp ${p.id===me?'ich':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me&&!LOKAL?' (du)':''}</b><em>${zahl(p.pts)}</em><small class="${ok?'ok':''}">${e(t)}</small></div>`}).join('')}</div>`;
 // Unterste Zeile: nur der Admin kann weiterschalten
-const fuss=(knopf,text='')=>`<div class="fuss"><span class="sub">${text}</span>${role==='host'?`<button id="b-weiter" class="${S.g?.ph==='aufl'?'main':''}">${knopf}</button>`:S.g?.ph==='aufl'?'<span class="bad">Der Admin macht weiter.</span>':''}</div>`;
+const fuss=(knopf,text='')=>`<div class="fuss"><span class="sub">${text}</span>${role==='host'?`<button id="b-weiter" class="${S.g?.ph==='aufl'?'main':''}">${LOKAL&&lok.reihum?'Überspringen':knopf}</button>`:S.g?.ph==='aufl'?'<span class="bad">Der Admin macht weiter.</span>':''}</div>`;
 const weiterText=()=>S.g.n>=S.g.total?'Zum Endstand':'Weiter';
 // Einstellungen vor jedem Spiel, nur beim Admin
 function create(){const c=setup.cfg,da=S.pl.filter(p=>p.on).length,tile=(id,k,t)=>`<button class="tile" data-cat="${id}" aria-pressed="${c.cat===id}">${k?`<svg viewBox="0 0 48 48" aria-hidden="true">${k}</svg>`:''}<span>${e(t)}</span></button>`;
@@ -190,9 +191,9 @@ function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),pl
  <div class="row next">${role==='host'?'<button id="b-lobby" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`}
 let letzte='';
 function draw(){const app=$('app');
-  if(Q&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};
- const v=!role?'h':!S?'w':!Q?'l':setup?'c':S.phase==='lobby'?'l':S.phase==='end'?'e':'g';
- const html=v==='c'?create():v==='h'?G.home?.()||'':v==='w'?`<div class="wrap"><div class="bar">${Q?zurueck():'<button id="b-quit">Abbrechen</button>'}<h1>${Q?e(G.titel):'Raum '+e(code)}</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
+  if((Q||LOKAL)&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};
+ const v=!role?'h':!S?'w':!Q&&!LOKAL?'l':setup?'c':LOKAL&&S.phase==='play'&&lok.ueber?'u':S.phase==='lobby'?'l':S.phase==='end'?'e':'g';
+ const html=v==='u'?lokalUebergabe():v==='c'?(LOKAL?(G.lokalSeite||lokalSeite)():create()):v==='h'?G.home?.()||'':v==='w'?`<div class="wrap"><div class="bar">${Q?zurueck():'<button id="b-quit">Abbrechen</button>'}<h1>${Q?e(G.titel):'Raum '+e(code)}</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
  :v==='l'?(Q?warteraum(e(G.titel),regelliste(),leute()):G.lobby()):v==='e'?final():`<div class="wrap spiel">${role==='guest'?`<p id="lag" class="bad" ${Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>`:''}${G.zeige()}</div>`;
  app.style.height=v==='h'?'100%':'';
  if(v!==letzte){letzte=v;app.innerHTML=html;scrollTo(0,0)}else{const t=document.createElement('template');t.innerHTML=html;abgleich(app,t.content)}
@@ -200,7 +201,7 @@ function draw(){const app=$('app');
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
 function klick(ev){
- const b=ev.target.closest('button');if(!b||b.disabled)return;const i=b.id,d=b.dataset;
+ const b=ev.target.closest('button');if(!b||b.disabled)return;const i=b.id,d=b.dataset;if(LOKAL&&lokalKlick(b,d))return;
  if(i==='b-new'){if(nameOk())newRoom(store.get('name'),loadCfg())}
  else if(i==='b-re')resume();
  else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch()}
@@ -210,8 +211,8 @@ function klick(ev){
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
- else if(i==='b-weiter'){if(H?.phase==='play'){G.zeit();push()}}
- else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me})});
+ else if(i==='b-weiter'){if(H?.phase==='play'){if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
+ else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
  else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
 }
@@ -221,7 +222,7 @@ function absenden(ev){ev.preventDefault();const f=ev.target.id;
  else G.absenden?.(f)}
 function takt(){n++;
  if(H){leaveCheck();if(H.phase==='play')G.bot?.();
-  if(H.phase==='play'&&H.end&&Date.now()>H.end+900){G.zeit();push()}
+  if(H.phase==='play'&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
   else if(n%5===0){S=pub();net?.send({t:'state',s:S})}
  }else if(role==='guest'){
   const drin=!!ich();if(n%(offen?1:drin?5:2)===0)hello();
@@ -231,7 +232,7 @@ function takt(){n++;
 }
 // Kurz vor Ablauf wird abgeschickt, was schon eingetippt ist
 function uhr(){const t=$('time');if(t&&S?.left)t.textContent=rest()+' s';
- if(S?.phase==='play'&&S.left&&dead-Date.now()<700&&ich()?.in&&autoZ!==code+S.z){autoZ=code+S.z;G.auto?.()}}
+ if(S?.phase==='play'&&S.left&&dead-Date.now()<700&&ich()?.in&&autoZ!==code+S.z+me){autoZ=code+S.z+me;G.auto?.()}}
 
 function starte(spiel){
  G=spiel;const pre='quiz-'+G.key+'-';
@@ -239,7 +240,7 @@ function starte(spiel){
  // Namen aus Higher or Lower übernehmen, damit man ihn nicht in jedem Spiel neu eintippt
  try{if(!store.get('name')){const v=JSON.parse(localStorage.getItem('hol-name'));if(v)store.set('name',v)}}catch{}
  me=store.get('id',sessionStorage);neuTab=!me;if(neuTab){me=rid(12);store.set('id',me,sessionStorage)}
- if(!IST_LOBBY&&!Q)return;
+ if(!IST_LOBBY&&!Q&&!LOKAL)return;
  document.title=G.titel;
  document.body.insertAdjacentHTML('afterbegin','<p id="off" role="status" hidden>Keine Verbindung zum Server. Ich verbinde neu …</p><main id="app"></main>');
  $('app').addEventListener('click',klick);$('app').addEventListener('submit',absenden);

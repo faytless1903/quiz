@@ -12,6 +12,8 @@ starte({
  regeln:['Alle bekommen dieselbe Frage und suchen den Ort auf der Karte.','Klick setzt deine Nadel, mit dem Mausrad zoomst du, mit gedrückter Maus verschiebst du.','Erst wenn alle fertig sind, erscheinen die Nadeln. Je näher dran, desto mehr Punkte.'],
  leute:'Für 1 bis 10 Spieler.',
  opts:[{k:'n',t:'Orte',a:[[5,'5'],[10,'10'],[15,'15']],d:10},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[40,'40 s'],[60,'60 s']],d:40}],
+ lokal:g=>g.ph==='setzen'?'r':null,
+ lokalText:'Ihr setzt eure Nadeln nacheinander und gebt das Gerät weiter. Die Auflösung seht ihr gemeinsam.',
  neu(){
   const kat=H.cfg.cat,alle=OL.filter(o=>kat==='*'||o.k===kat);let l;
   // Zufall: jede Kategorie kommt ungefähr gleich oft
@@ -27,17 +29,17 @@ starte({
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,k:g.f.k,q:g.f.q,ziel:a?g.f.o:null,t:a?g.f.t:null,pins:a?g.pins:null,erg:a?g.erg:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,a=g.ph==='aufl',ok=i?.ok||offen,host=role==='host';
-  if(nZ!==code+S.rd+'-'+g.n){nZ=code+S.rd+'-'+g.n;nadel=null}
+  const nk=code+S.rd+'-'+g.n+(LOKAL?me:'');if(nZ!==nk){nZ=nk;nadel=null}
   const r=a?S.pl.filter(p=>p.in||g.erg[p.id]).sort((x,y)=>(g.erg[x.id]?.d??1e9)-(g.erg[y.id]?.d??1e9)):[];
   return kopf(e(g.q),`<span class="chip">${e(KAT.find(k=>k.id===g.k).t)}</span><span class="chip">Ort ${g.n} von ${g.total}</span>`)+
   `<div class="zwei ${a?'':'voll'}"><div id="karte" data-fest></div>${a?`<div class="liste">${r.map((p,j)=>{const x=g.erg[p.id];return `<div class="r ${!j&&x?'erst':''}">${face(p.f)}<b>${e(p.name)}</b><em>${x?zahl(x.d)+' km':'–'}</em><span>${x?`+${zahl(x.x)} Punkte`:'keine Nadel'}</span><span>gesamt ${zahl(p.pts)}</span></div>`}).join('')}</div>`:''}</div>
-  ${a?fuss(weiterText(),`Gesucht war: ${e(g.t)}`):`<div class="fuss"><span class="sub">${!mit?'Du bist ab dem nächsten Ort dabei.':ok?'Deine Nadel steht. Die anderen suchen noch.':nadel?'Du kannst die Nadel noch versetzen.':'Klick auf die Karte, um deine Nadel zu setzen.'}</span>${mit&&!ok?`<button id="b-land" class="main" ${nadel?'':'disabled'}>Hier landen</button>`:''}${host?'<button id="b-weiter">Zeit beenden</button>':''}</div>${leiste(p=>p.ok?['ist gelandet',1]:['sucht noch'])}`}`;
+  ${a?fuss(weiterText(),`Gesucht war: ${e(g.t)}`):`<div class="fuss"><span class="sub">${!mit?'Du bist ab dem nächsten Ort dabei.':ok?'Deine Nadel steht. Die anderen suchen noch.':nadel?'Du kannst die Nadel noch versetzen.':'Klick auf die Karte, um deine Nadel zu setzen.'}</span>${mit&&!ok?`<button id="b-land" class="main" ${nadel?'':'disabled'}>Hier landen</button>`:''}${host?`<button id="b-weiter">${LOKAL?'Überspringen':'Zeit beenden'}</button>`:''}</div>${leiste(p=>p.ok?['ist gelandet',1]:['sucht noch'])}`}`;
  },
  nach(){
   const g=S.g,a=g.ph==='aufl',i=ich(),kl=nZ+g.ph;
   Karte.ein($('karte'),o=>{if(S?.g?.ph!=='setzen'||!ich()?.in||ich().ok||offen)return;nadel=o;draw()});
   if(nPh!==kl){nPh=kl;Karte.rahmen(a?[g.ziel,...Object.values(g.pins)]:SICHT[g.k]||WELT)}
-  Karte.setze(a?[...S.pl.filter(p=>g.pins[p.id]).map(p=>({o:g.pins[p.id],html:face(p.f)+(S.pl.length>6?'':e(p.name))})),{o:g.ziel,ziel:1,html:e(g.t)}]:nadel&&i?[{o:nadel,html:face(i.f)+'Du'}]:[]);
+  Karte.setze(a?[...S.pl.filter(p=>g.pins[p.id]).map(p=>({o:g.pins[p.id],html:face(p.f)+(S.pl.length>6?'':e(p.name))})),{o:g.ziel,ziel:1,html:e(g.t)}]:nadel&&i?[{o:nadel,html:face(i.f)+(LOKAL?e(i.name):'Du')}]:[]);
  },
  klick(b){if(b.id==='b-land'&&nadel)sende({o:nadel})},
  auto(){if(nadel&&!ich().ok)sende({o:nadel})}

@@ -16,6 +16,9 @@ function buzzern(){
 starte({
  key:'wand',titel:'Fragenwand',min:2,
  opts:[{k:'r',t:'Runden vor dem Finale',a:[[1,'1'],[2,'2']],d:2},{k:'t',t:'Zeit zum Antworten',a:[[10,'10 s'],[15,'15 s'],[25,'25 s']],d:15}],
+ lokal:g=>g.ph==='wahl'?[g.dran]:g.ph==='setz'||g.ph==='antw'?[g.wer]:g.ph==='fsetz'||g.ph==='ffrag'?{von:g.fin}:null,
+ lokalBuzz(id){if(H.g?.ph==='buzz'&&frei())lokalFuer(id,{b:Date.now()-bzAb})},
+ lokalText:'Alle schauen gemeinsam auf die Wand. Zum Buzzern hat jeder einen eigenen Knopf, am PC auch die Zifferntasten. Nur im Finale gebt ihr das Gerät weiter.',
  regeln:['Wer dran ist, wählt ein Feld und antwortet zuerst. Ausgewählt wird reihum. Je mehr Punkte, desto schwerer die Frage.','Erst wenn das falsch war oder er es nicht weiß, dürfen die anderen buzzern, auch mit der Leertaste. Der Schnellste tippt die Antwort.','Richtig: Du bekommst die Punkte. Falsch: Die Punkte werden abgezogen. „Weiß ich nicht“ kostet nichts.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
  // ---------- Ablauf (nur beim Admin)
  ph(p,s){H.g.dauer=s;phase(p,s)},
@@ -129,7 +132,7 @@ starte({
   if(p[0]==='f')return this.zFinale(g,i,host);
   const mein=g.wer===me&&i?.in,karte=x=>`<div class="fk">${x}</div>`;let k,u='';
   if(p==='setz'){
-   k=karte(`<p class="gross gelb">Risikofeld!</p><p class="fr klein">${mein?'Nur du antwortest. Wie viele Punkte setzt du?':e(wer(g.wer))+' setzt gerade Punkte.'}</p>`);
+   k=karte(`<p class="gross gelb">Risikofeld!</p><p class="fr klein">${mein?(LOKAL?`Nur ${e(i.name)} antwortet. Wie viele Punkte setzt du?`:'Nur du antwortest. Wie viele Punkte setzt du?'):e(wer(g.wer))+' setzt gerade Punkte.'}</p>`);
    if(mein)u=this.einsatz(100,this.hoch(i),'Setzen');
   }else if(p==='aufl'){
    k=karte(`<p class="fr klein">${e(g.q)}</p><p class="loes">${e(g.a)}</p>${g.vers.length?`<ul class="vers">${g.vers.map((v,j)=>this.zeile(v,j,host)).join('')}</ul>`:'<p class="sub">Niemand hat gebuzzert.</p>'}`);
@@ -137,8 +140,8 @@ starte({
    k=karte(`<p class="fr">${e(g.q)}</p>`);
    if(p==='buzz'){
     const raus=!i?.in?'Du bist ab der nächsten Frage dabei':g.aus.includes(me)?'Du hast schon geantwortet':'';const meins=offen||g.bz.includes(me);
-    u=`<button id="b-buzz" class="buzz" ${raus||meins||!frei()?'disabled':''}>${raus||(meins?'Gebuzzert!':frei()?'Buzzern (Leertaste)':'Gleich …')}</button>`;
-   }else u=mein?(offen?'<p class="wart">Deine Antwort ist unterwegs.</p>':`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Antworten</button>${g.erst?'<button type="button" id="b-pass">Weiß ich nicht</button>':''}</form>`)
+    u=LOKAL?(frei()?lokalKnoepfe(S.pl.filter(p=>p.in&&!g.aus.includes(p.id)).map(p=>p.id)):'<p class="wart">Gleich dürft ihr buzzern …</p>'):`<button id="b-buzz" class="buzz" ${raus||meins||!frei()?'disabled':''}>${raus||(meins?'Gebuzzert!':frei()?'Buzzern (Leertaste)':'Gleich …')}</button>`;
+   }else u=mein?(offen?'<p class="wart">Deine Antwort ist unterwegs.</p>':`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button>${g.erst?'<button type="button" id="b-pass">Weiß ich nicht</button>':''}</form>`)
     :`<p class="wart">${e(wer(g.wer))} antwortet …${g.erst?'<small>Wenn das nicht stimmt, dürft ihr buzzern.</small>':''}</p>`;
   }
   return kopf(`${e(g.kat)} für ${pz(p==='antw'&&g.risiko||p==='aufl'&&g.risiko?g.wert:g.feld)}`,this.chip(g))+k+this.balken()+`<div class="unten">${u}${host&&(p==='aufl'||p==='buzz')?`<button id="b-weiter" class="${p==='aufl'?'main':'still'}">${p==='aufl'?'Weiter':'Auflösen'}</button>`:''}${p==='aufl'&&!host?`<p class="wart">${e(wer(g.dran))} wählt als Nächstes.</p>`:''}</div>`
@@ -149,7 +152,7 @@ starte({
  zeile:(v,j,host)=>`<li><span>${e(wer(v.id))}: ${v.t?e(v.t):v.frei?'passt':'keine Antwort'}</span><b class="${v.x>0?'plus':v.x<0?'neg':''}">${v.nix?'zählt nicht':pm(v.x)}</b>${host&&v.t&&!v.nix?`<button data-korr="${j}">${v.ok?'Doch falsch':'Gelten lassen'}</button>`:''}</li>`,
  zWand(g,i,host){
   const ichdran=g.dran===me&&i?.in&&!offen,uebrig=g.weg.filter(x=>!x).length;
-  return kopf(ichdran?'Du bist dran: Wähle ein Feld':`${e(wer(g.dran))} wählt ein Feld`,`${this.chip(g)}${host?'<button id="b-runde">Runde beenden</button>':''}`)+
+  return kopf(ichdran&&!LOKAL?'Du bist dran: Wähle ein Feld':`${e(wer(g.dran))} wählt ein Feld`,`${this.chip(g)}${host?'<button id="b-runde">Runde beenden</button>':''}`)+
   `<div class="wand ${ichdran?'an':''}">${g.k.map(k=>`<div class="kat">${e(k)}</div>`).join('')}${g.weg.map((w,f)=>w?'<div class="feld leer"></div>':`<button class="feld" data-f="${f}" ${ichdran?'':'disabled'} aria-label="${e(g.k[f%6])} für ${wertVon(f)}">${pz(wertVon(f))}</button>`).join('')}</div>${this.balken()}`
   +this.spieler(g,p=>p.id===g.dran?'wählt':'',g.dran)+`<p class="nur-vor" role="status">${uebrig} Felder übrig</p>`;
  },
@@ -157,13 +160,13 @@ starte({
  zFinale(g,i,host){
   const p=g.ph,dabei=g.fin.includes(me)&&i?.in,ok=i?.ok||offen;let k,u='';
   if(p==='fsetz'){k=`<p class="gross gelb">Finale</p><p class="fr">${e(g.fk)}</p><p class="fr klein">Setzt verdeckt, bevor ihr die Frage seht.</p>`;if(dabei&&!ok)u=this.einsatz(0,i.pts,'Setzen')}
-  else if(p==='ffrag'){k=`<p class="fr">${e(g.q)}</p>`;if(dabei&&!ok)u=`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Antworten</button></form>`}
+  else if(p==='ffrag'){k=`<p class="fr">${e(g.q)}</p>`;if(dabei&&!ok)u=`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button></form>`}
   else k=`<p class="fr klein">${e(g.q)}</p><p class="loes">${e(g.a)}</p><ul class="vers">${g.fe.map((v,j)=>this.zeile(v,j,host)).join('')}</ul>`;
   if(!u&&p!=='faufl')u=`<p class="wart">${dabei?(p==='fsetz'?'Dein Einsatz steht.':'Deine Antwort ist drin.')+' Die anderen überlegen noch.':'Im Finale spielt nur mit, wer Pluspunkte hat.'}</p>`;
-  return kopf('Finale: '+e(g.fk))+`<div class="fk">${k}</div>`+(p==='faufl'?'':this.balken())+`<div class="unten">${u}${host?`<button id="b-weiter" class="${p==='faufl'?'main':'still'}">${p==='faufl'?'Zum Endstand':'Zeit beenden'}</button>`:p==='faufl'?'<p class="wart">Der Admin macht weiter.</p>':''}</div>`
+  return kopf('Finale: '+e(g.fk))+`<div class="fk">${k}</div>`+(p==='faufl'?'':this.balken())+`<div class="unten">${u}${host?`<button id="b-weiter" class="${p==='faufl'?'main':'still'}">${p==='faufl'?'Zum Endstand':LOKAL?'Überspringen':'Zeit beenden'}</button>`:p==='faufl'?'<p class="wart">Der Admin macht weiter.</p>':''}</div>`
   +this.spieler(g,q=>!g.fin.includes(q.id)?'schaut zu':p==='faufl'?pm(g.fe.find(v=>v.id===q.id)?.x||0):q.ok?(p==='fsetz'?'hat gesetzt':'hat geantwortet'):'überlegt','');
  },
- spieler:(g,text,an)=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>`<div class="pp ${p.id===an?'dran':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me?' (du)':''}</b><em class="${p.pts<0?'neg':''}">${pz(p.pts)}</em><small>${e(!p.on?'offline':p.weg?'pausiert':!p.in?'gleich dabei':text(p))}</small></div>`).join('')}</div>`,
+ spieler:(g,text,an)=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>`<div class="pp ${p.id===an?'dran':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me&&!LOKAL?' (du)':''}</b><em class="${p.pts<0?'neg':''}">${pz(p.pts)}</em><small>${e(!p.on?'offline':p.weg?'pausiert':!p.in?'gleich dabei':text(p))}</small></div>`).join('')}</div>`,
  nach(){for(const id of['ant','satz']){const x=$(id+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}}},
  klick(b,d){
   if(d.f)sende({f:+d.f});else if(d.korr)sende({korr:+d.korr});

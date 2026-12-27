@@ -1,6 +1,7 @@
 // Scribble: Einer zeichnet ein Wort, alle anderen raten gleichzeitig. Die Striche laufen getrennt vom Spielstand (Nachricht „mal“).
 const FARBEN=['#0c2459','#ffffff','#8a93a8','#ff5a4a','#ff9d2e','#ffd23f','#7be08a','#2f9e6e','#5bc0ff','#2f6bff','#9b7ff0','#f59ad0','#ffcfa8','#6b4a35'],
  FNAME=['Schwarz','Weiß','Grau','Rot','Orange','Gelb','Hellgrün','Grün','Hellblau','Blau','Lila','Rosa','Hautfarbe','Braun'],DICK=[6,14,28,54],BR=1200,HO=750,PKTMAX=30000;
+let zeigWort=false; // lokal: Der Zeichner schaut sein Wort noch einmal an
 const da=id=>{const p=P(id);return !!p&&p.on&&!p.weg};
 /* ---------- Zeichnen ---------- */
 // bild: Reihenfolge der Striche {a:'l',f:Farbe,b:Dicke,p:[x,y,…]} und Füllungen {a:'f',f,x,y}. nr zählt die gesendeten Pakete.
@@ -80,6 +81,8 @@ starte({
  key:'scrib',titel:'Scribble',min:2,gut:3,wenig:'Zu zweit geht es, ab 3 Spielern macht es mehr Spaß.',
  opts:[{k:'n',t:'Runden',a:[[1,'1'],[2,'2'],[3,'3'],[5,'5']],d:2},{k:'t',t:'Zeit zum Zeichnen',a:[[60,'60 s'],[80,'80 s'],[120,'120 s']],d:80},{k:'s',t:'Wörter',a:[[1,'leicht'],[0,'gemischt'],[2,'schwer']],d:0},{k:'h',t:'Buchstaben aufdecken',a:[[0,'nein'],[1,'ja']],d:1}],
  regeln:['Reihum zeichnet einer ein Wort. Er sucht es sich aus drei Vorschlägen aus.','Alle anderen raten gleichzeitig, so oft sie wollen. Je schneller richtig, desto mehr Punkte: 30 bis 100.','Der Zeichner bekommt den Durchschnitt der Punkte aller Ratenden. Gut zeichnen lohnt sich also.','Buchstaben und Zahlen zeichnen ist verboten. Bots raten nur mit, sie zeichnen nicht.'],
+ lokal:g=>g.ph==='wahl'?[g.dran,1]:g.ph==='mal'?[g.dran]:null,lokalBuzz(id){if(H.g?.ph==='mal')lokalFuer(id,{t:H.g.wort})},
+ lokalText:'Einer sucht sich heimlich ein Wort aus und zeichnet. Die anderen raten laut. Wer es hat, dessen Namen tippt ihr an.',
  neu(){H.g={rd:0,total:H.cfg.n,todo:[]};this.naechster()},
  naechster(){
   const g=H.g;if(H.pl.filter(p=>da(p.id)).length<2)return schluss();
@@ -116,18 +119,19 @@ starte({
  zeige(){
   const g=S.g,i=ich(),ich1=g.dran===me,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',w=lesen(g.geheim[me]),n=e(nm(g.dran));
   const luecke=`<span class="lt" aria-label="${g.maske.replace(/_/g,'').length?'Teilweise aufgedeckt':'Verdecktes Wort'}">${g.maske.split(' ').map(t=>`<span>${[...t].map(c=>c==='_'?'<i></i>':/[\p{L}\d]/u.test(c)?`<i>${e(c)}</i>`:`<u>${e(c)}</u>`).join('')}</span>`).join('')}</span>`;
-  const titel=g.ph==='wahl'?(ich1?'Such dir ein Wort aus':`${n} sucht ein Wort aus`):g.ph==='zeig'?`Das Wort war: ${e(g.wort)}`:w?`${ich1?'Zeichne':'Richtig'}: ${e(w)}`:`${n} zeichnet ${luecke}`;
+  const titel=g.ph==='wahl'?(ich1?'Such dir ein Wort aus':`${n} sucht ein Wort aus`):g.ph==='zeig'?`Das Wort war: ${e(g.wort)}`:w&&(!LOKAL||zeigWort)?`${ich1?'Zeichne':'Richtig'}: ${e(w)}`:`${n} zeichnet ${luecke}`;
   const r=[...S.pl].sort((a,b)=>b.pts-a.pts);
   return kopf(titel,`<span class="chip">Runde ${g.rd} von ${g.total}</span>`)+
   `<div class="mal3"><div class="platz"><div class="papier"><canvas id="blatt" class="${ich1&&g.ph==='mal'?'frei':''}" width="${BR}" height="${HO}" data-fest aria-label="Zeichnung"></canvas>${g.ph==='wahl'?`<div class="wahl">${ich1?(w||'').split('|').map((t,k)=>`<button data-wort="${k}">${e(t)}</button>`).join(''):`<div class="denk">${face(S.pl.find(p=>p.id===g.dran)?.f||0)}</div><p>${n} überlegt …</p>`}</div>`:''}</div></div>
   <div class="spl ${r.length>6?'viele':''}">${r.map(p=>`<div class="sp ${p.id===g.dran?'an':''} ${p.on&&!p.weg?'':'aus'} ${p.id===me?'ich':''}">${face(p.f)}<span><b>${e(p.name)}</b><small class="${p.ok?'ok':''}">${!p.on?'offline':p.weg?'pausiert':!p.in?'gleich dabei':g.ph==='zeig'?(p.plus?`+${p.plus}`:'+0'):p.id===g.dran?'zeichnet':p.ok?'erraten':'rät noch'}</small></span><em>${zahl(p.pts)}</em></div>`).join('')}</div>
-  <div class="tps" id="tps"><div>${g.tipps.map(t=>t.ok?`<p class="g">${e(nm(t.id))} hat es erraten</p>`:`<p><b>${e(nm(t.id))}:</b> ${e(t.t)}</p>`).join('')||'<p class="leer">Hier stehen gleich die Tipps.</p>'}</div></div></div>
+  <div class="tps" id="tps"><div>${LOKAL?(g.ph==='mal'?`<p class="leer">Wer hat es erraten?</p>${lokalKnoepfe(S.pl.filter(p=>p.in&&p.id!==g.dran&&!p.ok).map(p=>p.id))}<button id="b-wort" style="margin-top:12px;width:100%">Wort kurz ansehen</button>`:''):''}${g.tipps.map(t=>t.ok?`<p class="g">${e(nm(t.id))} hat es erraten</p>`:`<p><b>${e(nm(t.id))}:</b> ${e(t.t)}</p>`).join('')||LOKAL&&' '||'<p class="leer">Hier stehen gleich die Tipps.</p>'}</div></div></div>
   <div class="unt">${ich1&&g.ph==='mal'?werkzeug():g.ph==='mal'&&i?.in&&!i.ok?`<form id="f-s" class="eing"><input id="s${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Dein Tipp" placeholder="Dein Tipp"><button class="main">Raten</button></form>`:`<p class="sub">${g.ph==='mal'?(i?.in?'Erraten! Jetzt sind die anderen dran.':'Du bist ab der nächsten Zeichnung dabei.'):g.ph==='zeig'?'Gleich geht es weiter.':''}</p>`}</div>
   ${i?.hint?`<p class="sub bad" role="status">${e(i.hint)}</p>`:''}${host&&g.ph!=='wahl'?fuss(g.ph==='mal'?'Zeichnung beenden':'Weiter'):''}`;
  },
  nach(){const g=S.g,x=$('s'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}
   bildPruefen();const t=$('tps');if(t&&t.zahl!==g.tipps.length+S.z){t.zahl=g.tipps.length+S.z;t.scrollTop=t.scrollHeight}},
  klick(b,d){
+  if(b.id==='b-wort'){zeigWort=true;draw();return setTimeout(()=>{zeigWort=false;draw()},1500)}
   if(d.wort)return sende({w:+d.wort});if(!darf())return;
   if(d.farbe){W.farbe=+d.farbe;if(W.art==='weg')W.art='stift'}else if(d.dick)W.dick=+d.dick;else if(d.art)W.art=d.art;
   else if(d.tu==='u'&&bild.ops.length)tun(['u']);else if(d.tu==='c'&&bild.ops.length)tun(['c']);else return;draw()},

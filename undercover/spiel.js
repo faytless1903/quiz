@@ -6,6 +6,9 @@ starte({
  key:'under',titel:'Undercover',min:3,gut:4,wenig:'Zu dritt geht es, ab 4 Spielern wird es spannender.',
  opts:[{k:'n',t:'Spiele',a:[[1,'1'],[3,'3'],[5,'5'],[8,'8']],d:3},{k:'w',t:'Spieler ohne Wort (ab 4)',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Hinweis',a:[[0,'aus'],[30,'30 s'],[45,'45 s'],[60,'60 s']],d:45}],
  regeln:['Alle bekommen dasselbe geheime Wort, nur einer ein ähnliches. Er weiß selbst nicht, dass er Undercover ist. Ab 7 Spielern sind es zwei.','Reihum gibt jeder ein einziges Wort als Hinweis. Nicht zu deutlich, sonst weiß Undercover Bescheid.','Danach stimmt ihr ab, wer verdächtig ist. Bei Gleichstand fliegt niemand raus.','Sind alle Verdächtigen raus, bekommen die Harmlosen je 100 Punkte. Ist nur noch ein Harmloser übrig, bekommt Undercover 200. Jede richtige Stimme bringt 25 extra.','Mit Spieler ohne Wort: Er muss bluffen. Fliegt er raus und errät das Wort, gewinnt er trotzdem.'],
+ lokal:g=>g.ph==='hinweis'?[g.dran,1]:g.ph==='wahl'?{von:g.reihe.filter(lebt)}:g.ph==='rate'?[g.raus,1]:null,
+ lokalInfo(){const g=S.g,l=g.reihe.filter(i=>g.hin[i].length);return l.length?`<p class="sub">Bisherige Hinweise: ${l.map(i=>`<b>${e(S.pl.find(p=>p.id===i)?.name)}</b> ${e(g.hin[i].join(', '))}`).join(' · ')}</p>${g.ph==='wahl'?'<p class="sub good">Diskutiert zuerst gemeinsam, dann stimmt jeder für sich ab.</p>':''}`:''},
+ lokalText:'Das Gerät geht reihum. Nur wer dran ist, sieht sein Wort und tippt seinen Hinweis. Die Hinweise sehen alle.',
  neu(){H.g={n:0,total:H.cfg.n};this.partie()},
  partie(){
   const g=H.g;rein();const r=mix(H.pl.filter(p=>p.in)).map(p=>p.id);if(r.length<3)return schluss();
@@ -69,21 +72,21 @@ starte({
    geheim:Object.fromEntries(g.reihe.map(i=>[i,verbergen(this.wort(i),i)]))}},
  zeige(){
   const g=S.g,i=ich(),mit=g.reihe.includes(me),leb=mit&&g.leben[me],w=mit?lesen(g.geheim[me]):null,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',dran=g.ph==='hinweis'&&g.dran===me,a=g.ph==='aufl';
-  const meine=g.ph==='wahl'?(offen?.a?.w||store.get('stimme')?.[S.z]):null;
+  const meine=g.ph==='wahl'?(offen?.a?.w||store.get('stimme')?.[S.z+(LOKAL?me:'')]):null;
   const titel=g.ph==='hinweis'?(dran?'Du bist dran: ein Wort als Hinweis':`${e(nm(g.dran))} gibt einen Hinweis`):g.ph==='wahl'?'Wer ist verdächtig?':g.ph==='raus'?(g.raus?`${e(nm(g.raus))} fliegt raus und ${ROLLE[g.rolle[g.raus]]}`:'Gleichstand, niemand fliegt raus'):g.ph==='rate'?`${g.raus===me?'Letzte Chance: Wie lautet das Wort?':e(nm(g.raus))+' darf das Wort noch erraten'}`:g.gew==='b'?'Die Harmlosen gewinnen':g.gew==='o'?`${e(nm(g.reihe.find(x=>g.rolle[x]==='o')))} errät das Wort und gewinnt`:'Undercover gewinnt';
   const karte=id=>{const p=S.pl.find(p=>p.id===id),r=g.rolle[id],tot=!g.leben[id],an=g.ph==='hinweis'&&g.dran===id,st=g.wahl?Object.entries(g.wahl).filter(([,z])=>z===id).map(([v])=>nm(v)):[];
-   return `<div class="ka ${an?'an':''} ${tot&&!a?'tot':''} ${g.ph==='raus'&&g.raus===id?'opfer':''} ${a&&r!=='b'?'boese':''}">${face(p?.f||0)}<b>${e(nm(id))}${id===me?' (du)':''}</b>${r?`<small class="ro">${ROLLE[r]}</small>`:p&&(!p.on||p.weg)?`<small>${p.on?'pausiert':'offline'}</small>`:g.ph==='wahl'?`<small>${p?.ok?'hat gewählt':'überlegt'}</small>`:a?'':''}
+   return `<div class="ka ${an?'an':''} ${tot&&!a?'tot':''} ${g.ph==='raus'&&g.raus===id?'opfer':''} ${a&&r!=='b'?'boese':''}">${face(p?.f||0)}<b>${e(nm(id))}${id===me&&!LOKAL?' (du)':''}</b>${r?`<small class="ro">${ROLLE[r]}</small>`:p&&(!p.on||p.weg)?`<small>${p.on?'pausiert':'offline'}</small>`:g.ph==='wahl'?`<small>${p?.ok?'hat gewählt':'überlegt'}</small>`:a?'':''}
    <div class="hi">${g.hin[id].map((h,k)=>`<span><small>${k+1}</small>${e(h)}</span>`).join('')}${an?'<span class="leer">überlegt …</span>':''}</div>
    ${st.length?`<small>Stimmen: ${e(st.join(', '))}</small>`:''}${a&&p?.plus?`<em>+${p.plus}</em>`:''}${g.ph==='wahl'&&leb&&id!==me&&!tot?`<button data-w="${e(id)}" aria-pressed="${meine===id}">${meine===id?'Deine Stimme':'Verdächtig'}</button>`:''}</div>`};
   return kopf(titel,`${g.total>1?`<span class="chip">Spiel ${g.n} von ${g.total}</span>`:''}<span class="chip">Runde ${g.rd}</span>`)+
   `<div class="karten ${g.reihe.length>5?'viele':''}" style="--c:${g.reihe.length>5?Math.ceil(g.reihe.length/2):g.reihe.length}">${g.reihe.map(karte).join('')}</div>
   <div class="unten">${a?`<div class="wort"><small>Das Wort war</small><b>${e(g.worte[0])}</b></div><div class="wort rot"><small>Undercover hatte</small><b>${e(g.worte[1])}</b></div>`:mit?`<div class="wort ${w?'':'rot'}"><small>${w?'Dein geheimes Wort':'Du bist der Spieler'}</small><b>${w?e(w):'ohne Wort'}</b></div>`:''}
   ${dran||(g.ph==='rate'&&g.raus===me)?`<form id="f-u" class="eing"><input id="u${S.z}" maxlength="${dran?24:40}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="${dran?'Dein Hinweis':'Dein Tipp'}" placeholder="${dran?'Dein Hinweis, nur ein Wort':'Welches Wort hatten die anderen?'}"><button class="main">${dran?'Abgeben':'Raten'}</button></form>`
-  :`<p class="sub">${a?(g.tipp&&g.gew!=='o'?`Der Spieler ohne Wort tippte auf „${e(g.tipp)}“.`:''):!mit?'Du bist ab dem nächsten Spiel dabei.':!leb?'Du bist raus. Verrate nichts!':g.ph==='wahl'?'Diskutiert und stimmt dann ab. Gezählt wird, sobald alle gewählt haben.':g.ph==='hinweis'?(w?'Vergleiche die Hinweise mit deinem Wort.':'Hör gut zu und bluffe.'):''}</p>`}</div>
+  :`<p class="sub">${a?(g.tipp&&g.gew!=='o'?`Der Spieler ohne Wort tippte auf „${e(g.tipp)}“.`:''):!mit?LOKAL?'':'Du bist ab dem nächsten Spiel dabei.':!leb?'Du bist raus. Verrate nichts!':g.ph==='wahl'?'Diskutiert und stimmt dann ab. Gezählt wird, sobald alle gewählt haben.':g.ph==='hinweis'?(w?'Vergleiche die Hinweise mit deinem Wort.':'Hör gut zu und bluffe.'):''}</p>`}</div>
   ${i?.hint?`<p class="sub bad" role="status">${e(i.hint)}</p>`:''}${host||a?fuss(a?weiterText():g.ph==='hinweis'?'Überspringen':g.ph==='wahl'?'Abstimmung beenden':'Weiter'):''}`;
  },
  nach(){const x=$('u'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
- klick(b,d){if(d.w){store.set('stimme',{[S.z]:d.w});sende({w:d.w})}},
+ klick(b,d){if(d.w){store.set('stimme',{[S.z+(LOKAL?me:'')]:d.w});sende({w:d.w})}},
  absenden(f){if(f!=='f-u')return;const x=$('u'+S.z),t=clip(x.value,40);if(!t)return;x.value='';sende({t})},
  auto(){const x=$('u'+S.z);if(x&&clip(x.value,40))sende({t:x.value})}
 });

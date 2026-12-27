@@ -7,6 +7,8 @@ starte({
  regeln:['Zu einer kuriosen Frage erfindet jeder heimlich eine falsche, aber glaubwürdige Antwort.','Danach stehen alle Lügen neben der Wahrheit. Wähle, was du für wahr hältst.','2 Punkte für die Wahrheit und 1 Punkt für jeden, der auf deine Lüge hereinfällt.'],
  leute:'Für 2 bis 10 Spieler, am besten ab 4.',
  opts:[{k:'n',t:'Fragen',a:[[5,'5'],[8,'8'],[12,'12']],d:8},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[30,'30 s'],[60,'60 s'],[90,'90 s']],d:60}],
+ lokal:g=>g.ph==='aufl'?null:'r',
+ lokalText:'Ihr schreibt eure Lügen nacheinander und verdeckt. Danach wählt jeder für sich, was wahr ist.',
  neu(){H.g={n:0,total:H.cfg.n,l:ziehe(FR,x=>x.q,H.cfg.n)};this.frage()},
  frage(){const g=H.g;g.f=g.l[g.n++];g.lue={};g.wahl={};g.opt=[];rein();phase('luege',H.cfg.t)},
  wahl(){
@@ -31,14 +33,14 @@ starte({
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,host=role==='host',ph=['luege','wahl','aufl'].indexOf(g.ph);
   const bar=`<div class="bar">${zurueck()}<div class="schritte">${['1. Lüge erfinden','2. Wahrheit finden','3. Auflösung'].map((t,j)=>`<span class="${j===ph?'an':''}">${t}</span>`).join('')}</div><span class="chip">Frage ${g.n} von ${g.total}</span>${chipZeit()}</div>`;
-  const meineL=store.get('luege',sessionStorage),luege=meineL?.k===code+S.rd+'-'+g.n?meineL.t:'';
+  const meineL=store.get('luege'+(LOKAL?me:''),sessionStorage),luege=meineL?.k===code+S.rd+'-'+g.n?meineL.t:'';
   if(!ph){const ok=i?.ok||offen;return bar+`<div class="frage gross"><h1>${e(g.q)}</h1></div>
    <p class="sub mitte ${i?.hint?'bad':''}">${i?.hint?e(i.hint):ok?`Deine Lüge ist drin: „${e(luege)}“`:'Erfinde eine falsche Antwort, auf die die anderen hereinfallen. Kurz und glaubwürdig.'}</p>
    ${mit&&!ok?`<form id="f-luege" class="eing"><input id="luege${S.z}" maxlength="40" autocomplete="off" spellcheck="true" aria-label="Deine Lüge" placeholder="Deine Lüge"><button class="main">Abschicken</button></form>`:''}
    ${leiste(p=>p.ok?['hat gelogen',1]:['erfindet noch'])}${host?fuss('Zeit beenden'):''}`}
-  const nm=id=>S.pl.find(p=>p.id===id)?.name||'?',mein=o=>luege&&glatt(o.t)===glatt(luege),m=store.get('wahl',sessionStorage),wahl=g.wahl?g.wahl[me]:m?.z===code+S.z?m.w:null;
+  const nm=id=>S.pl.find(p=>p.id===id)?.name||'?',mein=o=>luege&&glatt(o.t)===glatt(luege),m=store.get('wahl',sessionStorage),wahl=g.wahl?g.wahl[me]:m?.z===code+S.z+me?m.w:null;
   return bar+`<div class="frage"><h1>${e(g.q)}</h1></div>
-  <p class="sub mitte">${ph===1?(i?.ok?'Du hast gewählt. Die anderen überlegen noch.':'Eine Antwort stimmt, die anderen sind gelogen. Welche ist die Wahrheit?'):wahl!=null&&g.opt[wahl]?.wahr?'Richtig, du hast die Wahrheit gefunden!':wahl!=null&&g.opt[wahl]?`Reingefallen auf ${g.opt[wahl].pc?'den Computer':e(g.opt[wahl].ids.map(nm).join(' und '))}.`:'So war es wirklich:'}</p>
+  <p class="sub mitte">${ph===1?(i?.ok?'Du hast gewählt. Die anderen überlegen noch.':'Eine Antwort stimmt, die anderen sind gelogen. Welche ist die Wahrheit?'):!LOKAL&&wahl!=null&&g.opt[wahl]?.wahr?'Richtig, du hast die Wahrheit gefunden!':!LOKAL&&wahl!=null&&g.opt[wahl]?`Reingefallen auf ${g.opt[wahl].pc?'den Computer':e(g.opt[wahl].ids.map(nm).join(' und '))}.`:'So war es wirklich:'}</p>
   <div class="karten">${g.opt.map((o,j)=>ph===1?`<button class="k ${mein(o)?'mein':wahl===j?'wahl':''}" data-wahl="${j}" ${mit&&!mein(o)&&!i.ok&&!offen?'':'disabled'}>${e(o.t)}${mein(o)?'<small>Deine Lüge</small>':wahl===j?'<small>Deine Wahl</small>':''}</button>`
    :`<div class="k ${o.wahr?'wahr':'luege'}"><span>${e(o.t)}</span><small>${o.wahr?'Die Wahrheit':o.pc?'Lüge vom Computer':'Lüge von '+e(o.ids.map(nm).join(' und '))}</small><span class="wer">${Object.entries(g.wahl).filter(x=>x[1]===j).map(x=>S.pl.find(p=>p.id===x[0])).filter(Boolean).map(p=>`<span title="${e(p.name)}">${face(p.f)}</span>`).join('')}</span></div>`).join('')}</div>
   ${leiste(p=>ph===1?(p.ok?['hat gewählt',1]:['überlegt noch']):[p.plus?`+${p.plus} ${p.plus===1?'Punkt':'Punkte'}`:'keine Punkte',p.plus>0])}${host||ph===2?fuss(ph===1?'Zeit beenden':weiterText()):''}`;
@@ -50,8 +52,8 @@ starte({
    if(ph==='luege'){const alle=mix(g.f.pc),da=Object.values(g.lue);botTut(p,{t:alle.find(t=>!da.some(x=>passt(x,[t])))||alle[0]})}
    else{const l=g.opt.map((o,i)=>i).filter(i=>!g.opt[i].ids.includes(p.id)),w=l.find(i=>g.opt[i].wahr);botTut(p,{w:Math.random()<.36?w:mix(l.filter(i=>i!==w))[0]??w})}
    if(H.g?.ph!==ph)return}},
- schick(){const x=$('luege'+S.z),t=x&&schoen(x.value);if(!t||!glatt(t))return;store.set('luege',{k:code+S.rd+'-'+S.g.n,t},sessionStorage);sende({t})},
- klick(b,d){if(d.wahl!=null){store.set('wahl',{z:code+S.z,w:+d.wahl},sessionStorage);sende({w:+d.wahl})}},
+ schick(){const x=$('luege'+S.z),t=x&&schoen(x.value);if(!t||!glatt(t))return;store.set('luege'+(LOKAL?me:''),{k:code+S.rd+'-'+S.g.n,t},sessionStorage);sende({t})},
+ klick(b,d){if(d.wahl!=null){store.set('wahl',{z:code+S.z+me,w:+d.wahl},sessionStorage);sende({w:+d.wahl})}},
  absenden(f){if(f==='f-luege')this.schick()},
  auto(){this.schick()}
 });
