@@ -48,11 +48,16 @@ async function botZug(p){
 let botInfo=null;
 const ZEITEN=[[0,'Ohne Uhr'],[300,'3 Min'],[500,'5 Min'],[1000,'10 Min'],[1510,'15 | 10'],[3000,'30 Min']]; // Minuten*100 + Sekunden Zuschlag
 const SPIEL={
+ lokal:g=>g.ph==='spiel'?[g[g.m.length%2?'b':'w']]:null,
+ lokalSeite(){
+  const c=setup.cfg,feld=(i,k,t)=>`<label style="display:flex;align-items:center;gap:12px"><span style="width:40px;flex:none">${pimg(k)}</span><input data-nr="${i}" maxlength="16" autocomplete="off" value="${e(lokNamen[i]||'')}" placeholder="${t}" aria-label="Name für ${t}" style="flex:1;min-width:0;min-height:48px;font-size:17px;padding:8px 14px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:#fff"></label>`;
+  return `${navHtml()}<section class="neu">${hinten()}<div class="dlg"><div class="stack"><h2>Zu zweit an einem Gerät</h2>${feld(0,'wK','Weiß')}${feld(1,'bK','Schwarz')}
+  <div><div class="lab">Bedenkzeit</div><div class="chips">${ZEITEN.map(([v,t])=>`<button data-opt="t" data-v="${v}" class="${c.t===v?'on':''}" aria-pressed="${c.t===v}">${t}</button>`).join('')}</div></div><button id="b-make" class="btn go big">Spielen</button><p class="note mitte">Ihr zieht abwechselnd am selben Brett.</p></div></div></section>`},
  key:'schach',titel:'Schach',min:2,max:10,
  regeln:['Zwei spielen gegeneinander, alle anderen schauen live zu.','Zieh die Figur oder tipp erst die Figur und dann das Feld an.','Mit Uhr verliert, wessen Zeit abläuft. Sie startet nach dem ersten Zug von beiden.','Nach der Partie bekommst du eine Analyse mit Genauigkeit, Fehlern und besseren Zügen.'],
  opts:[{k:'t',a:ZEITEN,d:1000},{k:'f',a:[[0],[1],[2]],d:0},{k:'b',a:Array.from({length:45},(_,i)=>[200+i*50]),d:800},{k:'l',a:[[0],[1]],d:1}],
  neu(){
-  const l=H.pl.filter(p=>p.on&&!p.weg).sort((a,b)=>(b.id===me)-(a.id===me)||!!a.bot-!!b.bot).map(p=>p.id),x=H.cfg.f||1+(Math.random()*2|0);
+  const l=H.pl.filter(p=>p.on&&!p.weg).sort((a,b)=>(b.id===me)-(a.id===me)||!!a.bot-!!b.bot).map(p=>p.id),x=LOKAL?1:H.cfg.f||1+(Math.random()*2|0);
   H.g={w:x===1?l[0]:l[1],b:x===1?l[1]:l[0],nr:0,m:[]};l.length>2?this.wahl():this.los();
  },
  wahl(){rein();phase('wahl',0)},
@@ -115,7 +120,7 @@ const SPIEL={
 };
 
 /* ---------- Rahmen: Menü links, dahinter das Brett, Einstellungen wie „Neue Partie“ in Chess Arc ---------- */
-function navHtml(){return `<nav id="nav" aria-label="Menü"><h1>Schach</h1><button id="b-exit">${ic('back')}<span>Zur Lobby</span></button><button id="b-optik">${ic('play')}<span>Aussehen</span></button><button id="b-voll" class="fs can">${ic('full')}<span>Vollbild</span></button></nav>`}
+function navHtml(){return `<nav id="nav" aria-label="Menü"><h1>Schach</h1><button id="b-exit">${ic('back')}<span>${LOKAL?(S?.phase==='play'?'Beenden':'Auswahl'):'Zur Lobby'}</span></button><button id="b-optik">${ic('play')}<span>Aussehen</span></button><button id="b-voll" class="fs can">${ic('full')}<span>Vollbild</span></button></nav>`}
 const HUELLE=`<section id="stage" data-fest aria-label="Schachbrett"><div class="left"><div class="pbar" id="pTop"></div><div class="boardrow"><div class="evalbar off" id="evalbar" role="img" aria-label="Bewertung"><i id="evalfill"></i><b id="evalnum"></b></div><div class="board" id="board"></div></div><div class="pbar" id="pBot"></div><div class="strip" id="strip"></div>
 <div class="coach" id="coach"><div class="bubble"><div class="face" id="face"></div><div id="say" aria-live="polite"></div></div><button id="more" type="button" hidden aria-expanded="false">Mehr</button><div id="sayActs"></div></div><div class="acts" id="acts"></div></div><div class="right" id="right"><aside class="side" id="side"></aside></div></section>`;
 function mini(fen,flip,uci,best){
@@ -140,11 +145,11 @@ window.create=()=>{
 };
 
 /* ---------- Stand vom Admin übernehmen ---------- */
-const ichDabei=()=>S.g.w===me||S.g.b===me,meinZug=()=>G&&!G.over&&!hold&&ichDabei()&&C.turn()===G.color;
+const ichDabei=()=>S.g.w===me||S.g.b===me,meinZug=()=>G&&!G.over&&!hold&&(LOKAL||ichDabei()&&C.turn()===G.color);
 const foe=()=>name(S.g[other(G.color)]),fenAt=n=>n?G.moves[n-1].fen:START,lans=()=>G.moves.map(m=>m.uci),last=()=>G.moves[G.moves.length-1];
 function verbinde(){ // neues Brett-Element: alles anschließen
  const el=$('board');if(board?.root===el)return;
- board=new Board(el,{onMove:m=>sende({zug:m.lan}),canMove:()=>meinZug()&&view===G.moves.length&&!offen&&!!ich()?.in,legal:q=>{const p=C.get(q);return p&&p.color===G.color?C.moves({square:q,verbose:true}):null}});
+ board=new Board(el,{onMove:m=>sende({zug:m.lan}),canMove:()=>meinZug()&&view===G.moves.length&&!offen&&!!ich()?.in,legal:q=>{const p=C.get(q);return p&&p.color===(LOKAL?C.turn():G.color)?C.moves({square:q,verbose:true}):null}});
  el.addEventListener('pointerdown',()=>{if($('coach').classList.contains('open'))openSay(false);if(phase_==='play'&&G&&view<G.moves.length&&!hold)zumEnde()},true);
  $('more').onclick=()=>openSay(!$('coach').classList.contains('open'));
  $('sayActs').onclick=ev=>{const b=ev.target.closest('button');if(b)sayAct[b.dataset.i]?.[1]()};
@@ -330,7 +335,7 @@ function renderBars(){
   const p=spieler(g[s]),o=other(s);let d=0,h='';const hat=(t,f)=>cnt[f==='w'?t.toUpperCase():t]||0;
   for(const t in full){d+=(hat(t,s)-hat(t,o))*W[t];for(let i=hat(t,o);i<full[t];i++)h+=`<img${o==='b'?' class="b"':''} src="${IMG[o+t.toUpperCase()]}" alt="">`}
   const klein=[p?.bot?S.cfg.b:'',pkt?`${zahl(p?.pts||0,1)} ${p?.pts===1?'Punkt':'Punkte'}`:'',p?.on&&!p.weg?'':'gerade nicht da'].filter(Boolean).join(' · ');
-  $(id).innerHTML=`<div class="ava${s==='b'?' b':''}">${pimg(s+'K')}</div><div><div class="nm">${esc(p?.name||'?')}${g[s]===me?' (du)':''} <small>${klein}</small></div><div class="cap">${h}${d>0?`<u>+${d}</u>`:''}</div></div>`+(phase_==='review'?(x=>x==null?'':`<div class="clk gen"><small>Genauigkeit</small>${pct(x)}</div>`)(G.acc?.[s===G.color?'u':'b']):S.cfg.t?`<div class="clk" data-clk="${s}"></div>`:!G.over&&C.turn()===s&&(p?.bot||g[s]!==me)?`<div class="think dots">${p?.bot?'denkt nach':'ist am Zug'}</div>`:!G.over&&C.turn()===s?'<div class="think dran">Du bist am Zug</div>':'');
+  $(id).innerHTML=`<div class="ava${s==='b'?' b':''}">${pimg(s+'K')}</div><div><div class="nm">${esc(p?.name||'?')}${g[s]===me&&!LOKAL?' (du)':''} <small>${klein}</small></div><div class="cap">${h}${d>0?`<u>+${d}</u>`:''}</div></div>`+(phase_==='review'?(x=>x==null?'':`<div class="clk gen"><small>Genauigkeit</small>${pct(x)}</div>`)(G.acc?.[s===G.color?'u':'b']):S.cfg.t?`<div class="clk" data-clk="${s}"></div>`:!G.over&&C.turn()===s&&(p?.bot||g[s]!==me)?`<div class="think dots">${p?.bot?'denkt nach':'ist am Zug'}</div>`:!G.over&&C.turn()===s?`<div class="think dran">${LOKAL?'ist am Zug':'Du bist am Zug'}</div>`:'');
  };
  bar('pTop',board.flip?'w':'b');bar('pBot',board.flip?'b':'w');drawClk();
 }
@@ -374,8 +379,9 @@ const TUN={hint:tipp,threat:drohtWas,slip:nextSlip,menu,
  best(){const m=G.moves[view-1];if(m?.best){deco=deco.arrows?{}:{arrows:arrow(m.best,view-1)};renderBoard();if(deco.arrows)toast('Grün: der beste Zug an dieser Stelle')}}};
 function menu(){
  const g=S.g,i=ichDabei(),spielt=g.ph==='spiel',host=role==='host',bot=spieler(g[other(G.color)])?.bot,k=(a,t,x='')=>`<button class="btn" data-a="${a}" ${x}>${t}</button>`;
- modal(`<h2>Partie</h2>${spielt&&i?(bot?'':k('remis',g.remis===G.color?'Remis angeboten':'Remis anbieten',g.remis===G.color||g.m.length<2?'disabled':''))+k('auf','Aufgeben'):''}${!spielt&&host?k('wahl','Spieler wählen')+k('neu','Neue Partie einstellen'):''}${k('optik','Aussehen')}${k('raus','Zur Lobby')}`,a=>{
+ modal(`<h2>Partie</h2>${spielt&&i?(LOKAL?k('rlok','Remis vereinbaren'):bot?'':k('remis',g.remis===G.color?'Remis angeboten':'Remis anbieten',g.remis===G.color||g.m.length<2?'disabled':''))+k('auf','Aufgeben'):''}${!spielt&&host?k('wahl','Spieler wählen')+k('neu','Neue Partie einstellen'):''}${k('optik','Aussehen')}${k('raus',LOKAL?'Partie beenden':'Zur Lobby')}`,a=>{
   if(a==='auf')modal('<h2>Aufgeben?</h2><button class="btn go" data-a="y">Aufgeben</button><button class="btn" data-a="n">Weiterspielen</button>',x=>x==='y'&&sende({auf:1}));
+  else if(a==='rlok'){SPIEL.ende('','Remis vereinbart');push()}
   else if(a==='remis')sende({remis:1});else if(a==='wahl')sende({wahl:1});else if(a==='neu')neuEinstellen();else if(a==='optik')aussehen();else if(a==='raus')zurLobby();
  });
 }
@@ -384,9 +390,9 @@ function aussehen(){
 }
 // Zurück in die Lobby, mitten in der Partie erst nach Rückfrage
 function zurLobby(){
- const los=()=>{if(role==='host')Q.zurLobby();else{const b=$('b-exit');b.dataset.ok=1;b.click()}};
+ const los=()=>{if(LOKAL)lokalRaus();else if(role==='host')Q.zurLobby();else{const b=$('b-exit');b.dataset.ok=1;b.click()}};
  if(S?.phase!=='play'||S.g.ph!=='spiel'||role!=='host'&&!ichDabei())return los();
- modal(`<h2>Zur Lobby?</h2><p class="note">${role==='host'?'Die laufende Partie wird für alle beendet.':'Deine Partie läuft weiter, du kannst aus der Lobby zurückkommen.'}</p><button class="btn go" data-a="y">Zur Lobby</button><button class="btn" data-a="n">Weiterspielen</button>`,a=>a==='y'&&los());
+ modal(`<h2>${LOKAL?'Partie beenden?':'Zur Lobby?'}</h2><p class="note">${LOKAL?'Ihr kommt zurück zu den Einstellungen.':role==='host'?'Die laufende Partie wird für alle beendet.':'Deine Partie läuft weiter, du kannst aus der Lobby zurückkommen.'}</p><button class="btn go" data-a="y">${LOKAL?'Beenden':'Zur Lobby'}</button><button class="btn" data-a="n">Weiterspielen</button>`,a=>a==='y'&&los());
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('#b-exit');if(b&&!b.dataset.ok&&Q&&S?.phase==='play'){ev.stopPropagation();zurLobby()}},true);
 let mcb=null;document.body.insertAdjacentHTML('beforeend','<div id="modal" hidden></div><div id="toast" role="status"></div>');

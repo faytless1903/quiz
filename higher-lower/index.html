@@ -166,7 +166,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=5"></script>
+<script src="../gemeinsam/huelle.js?v=6"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
 <script>
@@ -366,7 +366,7 @@ const hosting=()=>role!=='guest';
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
   const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`;
-  return `<div class="wrap"><div class="bar">${zurueck(ort?'Startseite':undefined)}<h1 class="q">${ort?'Lokales Spiel':'Higher or Lower'}</h1></div><div class="create"><section>
+  return `<div class="wrap"><div class="bar">${zurueck(ort?'Zur Auswahl':undefined)}<h1 class="q">${ort?'Lokales Spiel':'Higher or Lower'}</h1></div><div class="create"><section>
   <h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>
   <div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div></section>
   <aside>${setup.mode==='local'?`<h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div>
@@ -401,7 +401,7 @@ function game(){
 }
 function final(){
   const key=stand,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on||p.weg?'ausgestiegen':p.lives<1?`ausgeschieden, ${p.pts} richtig`:`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
-  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Startseite':undefined)}<h1 class="q">${r.length<2?`${r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten'} richtig eingeordnet`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
+  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Zur Auswahl':undefined)}<h1 class="q">${r.length<2?`${r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten'} richtig eingeordnet`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
   <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${res(r[i])}</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
   <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
@@ -425,7 +425,7 @@ app.addEventListener('click',ev=>{
   else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:[d.tile];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   // Lokal führt der Knopf aus der Partie zu den Einstellungen und von dort zur Startseite
-  else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../':null})}
+  else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../?lokal':null})}
   else if(i==='b-next'){if(H.gi>=H.cfg.games)H.phase='end',push();else startGame();scrollTo(0,0)}
   else if(i==='b-again')LOKAL?lokal():toLobby();
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}

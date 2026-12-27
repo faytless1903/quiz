@@ -19,6 +19,8 @@ starte({
  get min(){return setup?.cfg.m===2?2:1},
  get opts(){const m=setup?.cfg.m;return ALLE.filter(o=>!m||o.k==='m'||(m===2)===(o.k==='l'))},
  regeln:['Zu jeder Frage gibt es viele richtige Antworten. Je seltener deine ist, desto tiefer tauchst du: 10 bis 100 Punkte.','Steht eine Antwort nicht in der Liste, darfst du es gleich noch einmal versuchen. Kleine Tippfehler sind egal.','Gleichzeitig: Alle antworten zur selben Zeit und verdeckt. Die erste gültige Antwort zählt.','Luftblase: Ihr antwortet reihum, nichts darf doppelt kommen. Platzt die Blase bei dir, verlierst du ein Leben. Wer übrig bleibt, gewinnt.'],
+ lokal:g=>g.ph==='tauch'?'r':g.ph==='blase'?[g.dran]:null,
+ lokalText:'Gleichzeitig: Ihr antwortet verdeckt nacheinander und gebt das Gerät weiter. Luftblase: Alle schauen zu, wer dran ist, tippt.',
  neu(){
   if(H.cfg.m===2){const r=mix(aktiv0()).map(p=>p.id);H.g={m:2,n:0,reihe:r,leben:Object.fromEntries(r.map(i=>[i,H.cfg.l])),luft:{},raus:[],dran:r[r.length-1]};return this.runde()}
   const l=ziehe(FR,x=>x.q,H.cfg.n).map(f=>f.q);H.g={m:1,n:0,total:l.length,l};this.frage();
@@ -76,7 +78,7 @@ starte({
   `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
   ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort, je seltener desto besser"><button class="main">Abtauchen</button></form>`:''}
-  <p class="sub ${i?.hint&&!a?'bad':''}" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':i?.hint?e(i.hint):'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.'}</p>
+  <p class="sub ${i?.hint&&!a?'bad':''}" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':i?.hint?e(i.hint):(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
   ${leiste(p=>a?[p.plus?`+${p.plus} Punkte`:'keine Punkte',p.plus>0]:p.ok?['abgetaucht',1]:['überlegt noch'])}${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
  },
  blase(){
@@ -84,7 +86,7 @@ starte({
   const sitz=(id,k)=>{const p=S.pl.find(p=>p.id===id),w=-Math.PI/2+k*2*Math.PI/n,l=g.leben[id]||0,x=g.wort[id],an=!p0&&g.dran===id;
    return `<div class="sitz ${an?'an':''} ${l<1||!p?.on||p.weg?'raus':''} ${p0&&g.opfer===id?'opfer':''}" style="--x:${(50+39*Math.cos(w)).toFixed(1)}%;--y:${(50+(n>6?41:38)*Math.sin(w)).toFixed(1)}%">${face(p?.f||0)}<span><b>${e(nm(id))}</b>${l>0?herzen(l):'<small>raus</small>'}<small class="w">${an?'überlegt …':x?`${e(x.t)} <em>+${x.x}</em>`:'–'}</small><i style="--l:${Math.min(100,(g.luft[id]||0)/EXTRA*100)}%"></i></span></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Runde ${g.n}</span>`)+
-  `<div class="becken">${DEKO}<div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
+  `<div class="becken">${DEKO}<div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein&&!LOKAL?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
   ${mein?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button></form>`:''}
   <p class="sub ${i?.hint&&!p0?'bad':''}" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):mein&&i.hint?e(i.hint):g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
   ${host&&p0?fuss('Weiter'):''}`;

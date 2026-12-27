@@ -24,6 +24,8 @@ starte({
   {id:'ding',t:'Gegenstände',icon:'<path d="M17 34c0-5-6-8-6-16a13 13 0 0 1 26 0c0 8-6 11-6 16zM18 40h12"/>'},
   {id:'welt',t:'Natur und Bauwerke',icon:'<path d="M5 40l13-24 8 14 5-8 12 18zM33 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/>'}],
  opts:[{k:'n',t:'Fotos',a:[[6,'6'],[10,'10'],[15,'15']],d:10},{k:'t',t:'Dauer des Zooms',a:[[20,'20 s'],[35,'35 s'],[50,'50 s']],d:35},{k:'a',t:'Zeit zum Antworten',a:[[8,'8 s'],[12,'12 s'],[20,'20 s']],d:12}],
+ lokal:g=>g.ph==='antwort'?[g.wer]:null,lokalBuzz(id){if(H.g?.ph==='zoom')lokalFuer(id,{buzz:1})},
+ lokalText:'Alle schauen gemeinsam auf das Foto. Jeder hat einen eigenen Knopf zum Buzzern, am PC auch die Zifferntasten.',
  neu(){const l=LISTE.filter(f=>H.cfg.cat==='*'||f.kat===H.cfg.cat),n=Math.min(H.cfg.n,l.length),z=ziehe(l,f=>f.pfad,Math.min(l.length,n+3));H.g={n:0,total:n,l:z.slice(0,n),reserve:z.slice(n)};this.frage()},
  frage(){const g=H.g;g.f=g.l[g.n++];rein();this.laden()},
  // Erst wenn das Foto bei allen da ist, geht der Zoom los
@@ -34,7 +36,7 @@ starte({
  falsch(t){const g=H.g;g.raus[g.wer]=1;g.tips.push({id:g.wer,t:t||'',w:wert(g.lief/g.dauer)});aktiv().every(p=>g.raus[p.id])?this.aufl():this.zoom()},
  act(p,a){
   const g=H.g;
-  if(g.ph==='laden'){if(a.da)g.da[p.id]=1}
+  if(g.ph==='laden'){if(a.da)for(const q of LOKAL?aktiv():[p])g.da[q.id]=1}
   else if(g.ph==='zoom'){if(a.buzz&&!g.raus[p.id]){this.halt();g.wer=p.id;phase('antwort',H.cfg.a)}}
   else if(g.ph==='antwort'){if(p.id!==g.wer)return;const t=clip(a.t,40);if(!t)return;
    if(passt(t,g.f.loes)){g.sieger=p.id;punkte(p,wert(g.lief/g.dauer));this.aufl()}else this.falsch(t)}
@@ -56,12 +58,12 @@ starte({
   const g=S.g,i=ich(),a=g.ph==='aufl',mit=i?.in,host=role==='host',raus=g.raus[me],nm=id=>e(S.pl.find(p=>p.id===id)?.name||'?'),pl=id=>S.pl.find(p=>p.id===id);
   const da=bilder[g.u]?.ok;
   const satz=a?(g.sieger?(g.sieger===me?`Richtig! +${g.plus} Punkte für dich.`:`${nm(g.sieger)} hatte es: +${g.plus} Punkte.`):'Niemand hat es erraten.')
-   :g.ph==='laden'?'Gleich geht es los.':!mit?'Du bist ab dem nächsten Foto dabei.':raus&&g.ph!=='antwort'?'Du hattest deinen Versuch. Schau zu, ob es jemand anderes weiß.':g.ph==='antwort'?(g.wer===me?'Tipp ein, was auf dem Foto ist. Du hast einen Versuch.':'Der Zoom steht still, bis die Antwort da ist.'):'Was ist auf dem Foto? Buzzer mit Klick oder Leertaste.';
+   :g.ph==='laden'?'Gleich geht es los.':LOKAL&&g.ph==='zoom'?'Was ist auf dem Foto? Wer es weiß, drückt seinen Knopf.':!mit?'Du bist ab dem nächsten Foto dabei.':raus&&g.ph!=='antwort'?'Du hattest deinen Versuch. Schau zu, ob es jemand anderes weiß.':g.ph==='antwort'?(g.wer===me?'Tipp ein, was auf dem Foto ist. Du hast einen Versuch.':'Der Zoom steht still, bis die Antwort da ist.'):'Was ist auf dem Foto? Buzzer mit Klick oder Leertaste.';
   let pult;
   if(a)pult=g.sieger?`${face(pl(g.sieger)?.f||0)}<div class="gross">${nm(g.sieger)}</div><div class="wert">+${g.plus}<small>Punkte</small></div>`:`<div class="gross">Keine Punkte bei diesem Foto</div>`;
-  else if(g.ph==='antwort'&&g.wer===me)pult=`<div class="gross">Du bist dran!</div><form id="f-tipp" class="eing"><input id="tipp${S.z}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Was ist auf dem Foto?" placeholder="Was ist es?" ${offen?'disabled':''}><button class="main" ${offen?'disabled':''}>Antworten</button></form><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
+  else if(g.ph==='antwort'&&g.wer===me)pult=`<div class="gross">${LOKAL?e(i.name)+' ist dran':'Du bist dran!'}</div><form id="f-tipp" class="eing"><input id="tipp${S.z}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Was ist auf dem Foto?" placeholder="Was ist es?" ${offen?'disabled':''}><button class="main" ${offen?'disabled':''}>Antworten</button></form><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
   else if(g.ph==='antwort')pult=`${face(pl(g.wer)?.f||0)}<div class="gross">${nm(g.wer)} hat gebuzzert und antwortet …</div><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
-  else pult=`<div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte gibt es jetzt</small></div>${mit&&!raus?`<button id="b-buzz" ${g.ph!=='zoom'||offen?.a.buzz?'disabled':''}>Buzzer</button>`:raus?'<div class="gross bad">Für dieses Foto gesperrt</div>':''}`;
+  else pult=`<div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte gibt es jetzt</small></div>${LOKAL?(g.ph==='zoom'?lokalKnoepfe(S.pl.filter(p=>!g.raus[p.id]).map(p=>p.id)):''):mit&&!raus?`<button id="b-buzz" ${g.ph!=='zoom'||offen?.a.buzz?'disabled':''}>Buzzer</button>`:raus?'<div class="gross bad">Für dieses Foto gesperrt</div>':''}`;
   return kopf(a?`Es war: ${e(g.loes)}`:'Was ist das?',`<span class="chip">Foto ${g.n} von ${g.total}</span>`)+
   `<p class="sub ${a&&g.sieger===me?'good':''}">${satz}</p>
   <div class="feldbox"><div class="buehne"><div class="platz"><div id="foto" data-fest style="--r:${g.r}"></div><div class="laedt sub">${da&&g.ph!=='laden'?'':da?'Warte auf die anderen …':'Foto wird geladen …'}</div></div><div class="pult">${pult}</div></div></div>
@@ -76,7 +78,7 @@ starte({
   b.img.hidden=!b.ok||g.ph==='laden';b.img.style.transformOrigin=g.x+'% '+g.y+'%';b.img.style.transition=g.ph==='aufl'?'transform 1.1s ease-out':'none';
   // Zoom mit dem Admin gleich halten: beim Start genau, danach nur bei spürbarer Abweichung nachstellen
   if(g.ph==='zoom'){const s=Date.now()-g.lief;if(lz!==S.z||Math.abs(s-start)>600)start=s}
-  if(g.ph==='laden'&&b.ok&&ich()?.in&&!g.da[me]&&gemeldet!==S.code+S.z){gemeldet=S.code+S.z;setTimeout(()=>{if(S?.g?.ph==='laden'&&ich()?.in)sende({da:1})})}
+  if(g.ph==='laden'&&b.ok&&(LOKAL?!Object.keys(g.da).length:ich()?.in&&!g.da[me])&&gemeldet!==S.code+S.z){gemeldet=S.code+S.z;setTimeout(()=>{if(S?.g?.ph==='laden'&&(LOKAL||ich()?.in))sende({da:1})})}
   if(lz!==S.z){lz=S.z;const x=$('tipp'+S.z)||$('b-buzz');x?.focus({preventScroll:true})}
   bewege();
  },

@@ -21,6 +21,8 @@ starte({
  regeln:['Alle schätzen gleichzeitig und verdeckt dieselbe Zahl.','Die beste Schätzung bekommt 3 Punkte, die zweitbeste 2, die drittbeste 1.','Mehr als 20 % daneben gibt 1 Punkt weniger, mehr als 50 % gar nichts. Bei Jahreszahlen zählt der Abstand in Jahren.','Die beste Schätzung bekommt immer mindestens 1 Punkt.'],
  leute:'Für 2 bis 10 Spieler.',
  opts:[{k:'n',t:'Fragen',a:[[10,'10'],[15,'15'],[20,'20'],[30,'30']],d:10},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[40,'40 s'],[60,'60 s']],d:40}],
+ lokal:g=>g.ph==='tipp'?'r':null,
+ lokalText:'Ihr schätzt nacheinander und gebt das Gerät weiter. Aufgelöst wird erst, wenn alle dran waren.',
  neu(){
   const c=H.cfg.cat,n=H.cfg.n;let l;
   if(TOPF[c])l=ziehe(TOPF[c],x=>x.id,n);
@@ -46,7 +48,7 @@ starte({
  zeige(){
   const g=S.g,i=ich(),f=g.f,mit=i?.in,host=role==='host',chips=`<span class="chip">${e(f.t)}</span><span class="chip">Frage ${g.n} von ${g.total}</span>`;
   if(g.ph==='tipp'){const ok=i?.ok||offen;
-   return kopf('Schätz mal',chips)+`<p class="sub">${ok?'Deine Schätzung ist drin. Die anderen überlegen noch.':'Alle schätzen gleichzeitig. Die anderen sehen deine Zahl erst danach.'}</p>
+   return kopf('Schätz mal',chips)+`<p class="sub">${ok?'Deine Schätzung ist drin. Die anderen überlegen noch.':(LOKAL?`${e(i?.name||'')}, was schätzt du?`:'Alle schätzen gleichzeitig. Die anderen sehen deine Zahl erst danach.')}</p>
    <div class="feldbox"><div class="karte ${f.q?'':'lang'}"><b>${e(f.name)}</b>${f.q?`<span>${e(f.q)}</span>`:''}</div></div>
    ${mit&&!ok?`<form id="f-tipp" class="eing"><label><input id="tipp${S.z}" inputmode="decimal" autocomplete="off" aria-label="Deine Schätzung" placeholder="${f.y?'Jahr, z. B. 1980':'Deine Schätzung'}"><span>${e(f.u||'')}</span></label><button class="main">Schätzen</button></form><p id="lesen" class="sub" data-fest role="status">&nbsp;</p>`:''}
    ${leiste(p=>p.ok?['hat geschätzt',1]:['überlegt noch'])}${host?fuss('Zeit beenden'):''}`}
