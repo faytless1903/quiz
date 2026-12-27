@@ -26,3 +26,7 @@
 
 - `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/spiel.js`: Oberfläche.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
+
+## Decknamen
+
+`decknamen/woerter.js`: Wortliste, durch Leerzeichen getrennt. Den Farbplan sehen nur die Chefs, er wird über `gemeinsam/geheim.js` verschleiert verschickt.
