@@ -30,7 +30,7 @@ starte({
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
   <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<button id="b-lokal">Lokales Spiel (Higher or Lower)</button><p class="note">Alle spielen abwechselnd an diesem Gerät.</p></div></section></div>`},
  lobby(){
-  const h=role==='host',g=spiel(S.wahl)||GAMES[0],da=S.pl.filter(p=>p.on).length,l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),sieg=id=>+S.siege?.[id]||0,
+  const h=role==='host',g=spiel(S.wahl)||GAMES[0],da=S.pl.filter(p=>p.on).length,l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=da>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
   return `<div class="wrap"><div class="bar"><h1>Lobby</h1><button id="b-quit">Lobby verlassen</button></div><div class="raum"><section>
   <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status" data-fest></span></div>
@@ -39,7 +39,7 @@ starte({
   <ul class="who">${pl.map(p=>`<li class="${p.on?'':'aus'}">${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>${p.id===me&&name()?'<button id="b-tauf" class="link">Name ändern</button>':''}${zeigen?`<b aria-label="${sieg(p.id)} Siege">${sieg(p.id)}</b>`:''}</li>`).join('')}</ul></section>
   <section class="wahl"><h2>${h?'Was wollt ihr spielen?':'Spiele'}</h2><div class="spiele">${GAMES.map(x=>kachel(x,x===(l||g),h&&!l?'button':'div').replace('class="spiel-k"',`class="spiel-k ${x===(l||g)?'an':''}"`)).join('')}</div>
   <div class="los"><p><b>${e((l||g).titel)}</b><span>${e((l||g).text)}</span></p>${l?'<button id="b-da" class="main go">Zurück ins Spiel</button>'
-   :h?`<button id="b-los" class="main go" ${fehlt?'disabled':''}>${fehlt?'Ab 2 Spielern':'Spielen'}</button>`:`<span class="bad">${e(admin)} sucht das Spiel aus.</span>`}</div>
+   :h?`<button id="b-los" class="main go" ${fehlt||viele?'disabled':''}>${fehlt?`Ab ${g.min} Spielern`:viele?`Bis ${g.max} Spieler`:'Spielen'}</button>`:`<span class="bad">${e(admin)} sucht das Spiel aus.</span>`}</div>
   ${!h&&Date.now()-seen>15000?'<p class="bad">Der Admin ist gerade nicht erreichbar.</p>':''}</section></div></div>`},
  benannt(){tauf=false},
  immer:zeigeSpiel,

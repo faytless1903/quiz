@@ -9,3 +9,8 @@
 ## Tiefgang
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
+
+## Siedler
+
+- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/spiel.js`: Oberfläche.
+- Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
