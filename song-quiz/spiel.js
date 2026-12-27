@@ -126,15 +126,20 @@ function step(){          // Phase abgelaufen
 }
 function reveal(){const c=H.cur;H.phase='reveal';H.end=Date.now()+SHOW;H.hist.push({t:c.t,a:c.a,art:c.art,link:c.link});note({s:`Das war: ${c.t} – ${c.a}`});push()}
 const allDone=()=>{const l=H.pl.filter(p=>p.on&&!p.left);return l.length>0&&l.every(p=>p.ti&&p.ar)};
-function say(id,text){
+// Punkte je Antwort: 100 zu Beginn des Songs, fällt gleichmäßig auf 20. Wer zuerst beides hat, bekommt 50 dazu.
+const tsd=x=>x.toLocaleString('de-DE');
+const VOLL=100,MIN=20,BONUS=50,wert=(ms,sec)=>Math.round(MIN+(VOLL-MIN)*Math.max(0,Math.min(1,ms/(sec*1000))));
+// rest: Restzeit beim Absenden laut Gerät des Spielers. Gleicht die Übertragungszeit aus, höchstens 1,5 Sekunden.
+function say(id,text,rest){
   const p=P(id);text=clip(text,80);if(!p||!text||!['load','play','reveal'].includes(H.phase))return;
   const t=Date.now();if(t-(p.sp||0)<300)return;p.sp=t;p.left=false;
   if(H.phase!=='play'){note({w:p.name,x:text});return push()}
   const c=H.cur,ti=hit(text,c.ts),ar=hit(text,c.as),nt=ti&&!p.ti,na=ar&&!p.ar;
-  if(nt)p.ti=1;if(na)p.ar=1;p.pts+=nt+na;
-  const first=(nt||na)&&p.ti&&p.ar&&!H.pl.some(q=>q!==p&&q.ti&&q.ar);if(first)p.pts++;
+  const ist=H.end-t,w=wert(Math.max(ist,Math.min(Number.isFinite(rest)?rest:0,ist+1500)),H.cfg.sec);
+  if(nt)p.ti=w;if(na)p.ar=w;p.pts+=w*(nt+na);
+  const first=(nt||na)&&p.ti&&p.ar&&!H.pl.some(q=>q!==p&&q.ti&&q.ar);if(first)p.pts+=BONUS;
   // Richtiges und fast Richtiges bleibt verdeckt, damit niemand abschreiben kann
-  if(nt||na)note({w:p.name,y:(nt&&na?'hat Titel und Interpret':nt?'hat den Titel':'hat den Interpreten')+(first?' und ist am schnellsten: +1':'')});
+  if(nt||na)note({w:p.name,y:(nt&&na?'hat Titel und Interpret':nt?'hat den Titel':'hat den Interpreten')+`: +${w*(nt+na)}`+(first?` und +${BONUS} als Schnellster`:'')});
   else if(!ti&&!ar&&near(text,[...c.ts,...c.as]))note({w:p.name,n:1});
   else if(!ti&&!ar)note({w:p.name,x:text});else return;
   if(allDone())reveal();else push();
@@ -153,7 +158,7 @@ function hostMsg(m){
     let p=P(m.id);
     if(!p){if(H.pl.length>=MAX)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);return push()}
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
-  }else if(m.t==='say'){const p=P(m.id);if(p){p.at=Date.now();p.on=true}say(m.id,m.x)}
+  }else if(m.t==='say'){const p=P(m.id);if(p){p.at=Date.now();p.on=true}say(m.id,m.x,m.r)}
   else if(m.t==='raus'||m.t==='rein'){const p=P(m.id);if(!p)return;p.left=m.t==='raus';if(H.phase==='play'&&p.left&&allDone())reveal();else push()}
   else if(m.t==='bye'){const p=P(m.id);if(p&&p.id!==me){p.at=0;leaveCheck()}}
 }
@@ -167,7 +172,7 @@ function leaveCheck(){
 
 /* ---------- Mitspielen ---------- */
 function clean(s){       // Nachrichten kommen von außen: nur erwartete Werte übernehmen
-  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,ti:!!p?.ti,ar:!!p?.ar,f:(p?.f|0)%10}));
+  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,ti:+p?.ti||0,ar:+p?.ar||0,f:(p?.f|0)%10}));
   s.log=(Array.isArray(s.log)?s.log:[]).filter(Boolean);s.hist=(Array.isArray(s.hist)?s.hist:[]).filter(Boolean);s.url=https(s.url);s.nr=+s.nr||0;s.rd=+s.rd||0;s.left=+s.left||0;
   for(const x of[s.cur,...s.hist])if(x){x.art=https(x.art);x.link=https(x.link)}
   return s;
@@ -209,7 +214,7 @@ setInterval(()=>{
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);tick();
 },250);
-function tick(){const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
+function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest')hello()});
 
 /* ---------- Ton ---------- */
@@ -252,7 +257,7 @@ function create(){
   <p class="note">Du kannst mehrere auswählen, sie werden gleichmäßig gemischt.</p><div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
   <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">Spiel starten</button></aside></div></div>`;
 }
-const REGELN='<p>Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p>';
+const REGELN='<p>Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Titel und Interpret bringen je bis zu 100 Punkte. Je länger der Song läuft, desto weniger werden es, am Ende noch 20. Wer zuerst beides hat, bekommt 50 Punkte extra. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p>';
 const lobby=()=>warteraum('Song-Quiz',REGELN,`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
   ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`);
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
@@ -266,14 +271,15 @@ function game(){
   put('stage',S.phase==='reveal'&&S.cur?`${S.cur.art?`<img class="cover" src="${e(S.cur.art)}" alt="">`:''}<p class="big">${e(S.cur.t)}</p><p class="by">${e(S.cur.a)}</p><p class="note">${shop(S.cur)}</p>${H?`<button id="b-next" class="main">${S.nr>=S.cfg.songs?'Zum Endstand':'Nächster Song'}</button>`:''}`
     :!S.url?`<div class="disc">${disc(false)}</div><p class="big">Song wird geladen</p>`
     :`<div class="disc">${disc(S.phase==='play',true)}<span id="sec">${secs()}</span></div><p class="big">${S.phase==='load'?'Gleich geht’s los':'Welcher Song ist das?'}</p>${need}${err}<p class="note">Hörprobe von Deezer</p>`);
-  put('ppl',[...S.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<div class="pp ${p.on&&!p.left?'':'out'} ${p.ti&&p.ar?'all':''}">${face(p.f)}<b>${e(p.name)}</b><em aria-label="${p.pts} Punkte">${p.pts}</em><span class="pill">${!p.on?'offline':p.left?'pausiert':`<span class="${p.ti?'y':''}">Titel</span><span class="${p.ar?'y':''}">Interpret</span>`}</span></div>`).join(''));
+  put('ppl',[...S.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<div class="pp ${p.on&&!p.left?'':'out'} ${p.ti&&p.ar?'all':''}">${face(p.f)}<b>${e(p.name)}</b><em aria-label="${p.pts} Punkte">${tsd(p.pts)}</em><span class="pill">${!p.on?'offline':p.left?'pausiert':`<span class="${p.ti?'y':''}" title="Titel">${p.ti?'+'+p.ti:'Titel'}</span><span class="${p.ar?'y':''}" title="Interpret">${p.ar?'+'+p.ar:'Interpret'}</span>`}</span></div>`).join(''));
   const lg=$('log'),down=lg.scrollHeight-lg.scrollTop-lg.clientHeight<60;
   if(put('log',S.log.map(l=>l.s?`<p class="sys">${e(l.s)}</p>`:l.y?`<p class="y">${e(l.w)} ${e(l.y)}</p>`:l.n?`<p class="near">${e(l.w)} ist nah dran</p>`:`<p><b>${e(l.w)}:</b> ${e(l.x)}</p>`).join(''))&&down)lg.scrollTop=lg.scrollHeight;
   put('hint',S.phase!=='play'?'':m.ti&&m.ar?'Du hast beides!':m.ti?'Titel stimmt. Wer singt?':m.ar?'Interpret stimmt. Wie heißt der Song?':'Zusammen oder einzeln schreiben, du hast beliebig viele Versuche.');
+  if(!m.ti||!m.ar)S.phase==='play'&&!$('wert')&&$('hint').insertAdjacentHTML('beforeend',' <b>Jetzt <span id="wert" aria-live="off"></span> Punkte pro Antwort</b>');
   tick();
 }
 function final(){
-  const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pt=x=>x===1?'1 Punkt':x+' Punkte';
+  const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pt=x=>tsd(x)+' Punkte';
   return `<div class="wrap"><div class="bar">${zurueck()}<h1>${r.length<2?pt(r[0].pts):w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1>${H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div>
   ${S.err?`<p class="bad">${e(S.err)}</p>`:''}<ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${pt(r[i].pts)}</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}<span>${e(p.name)}</span><span>${pt(p.pts)}</span></li>`).join('')}</ul>`:''}
@@ -299,7 +305,7 @@ app.addEventListener('click',ev=>{
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.value;store.set('vol',+ev.target.value)}});
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
-  if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';if(H)say(me,v);else net?.send({t:'say',id:me,x:v})}
+  if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
 });
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
