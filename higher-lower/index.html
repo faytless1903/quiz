@@ -1038,7 +1038,7 @@ function startGame(){
   it[Math.floor(n/4+Math.random()*n/2)].s=1;
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.left=false});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,must:null,no:[],last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 // Wer kein Leben mehr hat, scheidet aus. Ende: alle Karten liegen oder nur noch einer hat Leben (allein: keiner mehr).
@@ -1047,25 +1047,27 @@ const isOver=()=>H.g.it.every(x=>x.s)||alive().length<=(H.pl.filter(p=>p.in).len
 function turnOn(){
   const g=H.g;g.z++;
   H.pl.forEach(p=>{if(p.in&&p.lives<1&&!p.out)p.out=H.pl.filter(q=>q.out).length+1});
-  if(isOver()){g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;g.must=null;g.no=[];return}
+  if(isOver()){g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;return}
   const i=H.pl.findIndex(p=>p.id===g.turn),L=H.pl.length;
   for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.on&&p.lives>0){g.turn=p.id;break}}
   H.end=Date.now()+H.cfg.timer*1000;
 }
+const tried=x=>x?.no||[];
 // gap = Anzahl der liegenden Karten links von der gewählten Lücke
 function act(id,k,gap,z){
   const g=H.g;if(H.phase!=='play'||g.turn!==id||g.z!==z||!Number.isInteger(k))return;const x=g.it[k],p=P(id);
-  if(!x||x.s||!p||!Number.isInteger(gap)||(g.must!=null&&g.must!==k)||g.no.includes(gap))return;
+  if(!x||x.s||!p||!Number.isInteger(gap)||tried(x).includes(gap))return;
   const lie=g.it.filter(y=>y.s);if(gap<0||gap>lie.length)return;
   const ok=lie.filter(y=>y.v<x.v).length===gap;
-  if(ok){x.s=1;p.pts++;g.must=null;g.no=[]}else{p.lives--;g.must=k;g.no=[...g.no,gap]}
+  // Falsch versuchte Lücken merkt sich jede Karte selbst. Kommt eine Karte dazu, verschieben sich die Lücken rechts davon, die getroffene teilt sich in zwei.
+  if(ok){x.s=1;delete x.no;p.pts++;for(const y of g.it)if(y.no)y.no=y.no.flatMap(i=>i<gap?[i]:i>gap?[i+1]:[i,i+1])}else{p.lives--;x.no=[...tried(x),gap]}
   g.last={who:p.name,k,ok,out:p.lives<1,c:(g.last?.c||0)+1};turnOn();push();
 }
 function pub(){
   const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
     pl:H.pl.map(({id,name,pts,lives,on,f,out,in:i})=>({id,name,pts,lives,on,f,out,in:i})),
-    g:g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0})},left:H.phase==='play'&&H.cfg.timer?Math.max(0,H.end-Date.now()):0}
+    g:g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer?Math.max(0,H.end-Date.now()):0}
 }
 function push(){
   S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});
@@ -1152,7 +1154,7 @@ function home(){
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
   <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
-  <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und der nächste Spieler muss dieselbe Karte einordnen. Wer kein Leben mehr hat, scheidet aus. Schluss ist, wenn nur noch einer Leben übrig hat oder alle Karten liegen.</p></section></div>`;
+  <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und die Karte bleibt offen. Der nächste Spieler darf sie oder eine andere Karte einordnen. Wer kein Leben mehr hat, scheidet aus. Schluss ist, wenn nur noch einer Leben übrig hat oder alle Karten liegen.</p></section></div>`;
 }
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
@@ -1175,18 +1177,18 @@ function lobby(){
 }
 const hearts=n=>Array.from({length:3},(_,i)=>heart(i<n)).join('');
 function game(){
-  const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),L=g.last,must=g.must;
-  if(!mine||selZ!==g.z)sel=null;selZ=g.z;if(mine&&must!=null)sel=must;
+  const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),L=g.last;
+  if(!mine||selZ!==g.z)sel=null;selZ=g.z;
   const lie=g.it.map((x,k)=>({...x,k})).filter(x=>x.s).sort((a,b)=>a.v-b.v),fresh=L&&shown!==S.gi+'-'+L.c,name=x=>x?x.n:'';
-  const gap=i=>{const a=lie[i-1],b=lie[i],no=g.no.includes(i),t=!a?'vor '+name(b):!b?'nach '+name(a):`zwischen ${name(a)} und ${name(b)}`;return `<button class="gap ${no?'no':''}" id="gap${i}" data-gap="${i}" aria-label="Hier einordnen, ${e(t)}" ${mine&&sel!=null&&!no?'':'disabled'}><i>${no?'×':'+'}</i></button>`};
+  const gap=i=>{const a=lie[i-1],b=lie[i],no=sel!=null&&tried(g.it[sel]).includes(i),t=!a?'vor '+name(b):!b?'nach '+name(a):`zwischen ${name(a)} und ${name(b)}`;return `<button class="gap ${no?'no':''}" id="gap${i}" data-gap="${i}" aria-label="Hier einordnen, ${e(t)}" ${mine&&sel!=null&&!no?'':'disabled'}><i>${no?'×':'+'}</i></button>`};
   const row=play?gap(0)+lie.map((x,i)=>card(x,i)+gap(i+1)).join(''):'<span></span>'+lie.map((x,i)=>card(x,i)+'<span></span>').join('');
   function card(x,i){return `<div class="slot ${i%2?'top':''}"><div class="kc ${x.s===3?'rest':''} ${fresh&&L.ok&&L.k===x.k?'new':''}"><span>${e(x.n)}</span><b>${e(val({...g,ca:0},x.v))}</b></div></div>`}
   if(L)shown=S.gi+'-'+L.c;
   const x=L&&g.it[L.k],say=!L?'':L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
   const du=role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran':'Du bist dran';
-  const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran${must!=null?' und muss '+e(g.it[must].n)+' einordnen':''}`
-    :must!=null?`${du}: Ordne ${e(g.it[must].n)} richtig ein`:sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
-  const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${k===must?'must':''}" aria-pressed="${sel===k}" ${mine&&(must==null||must===k)?'':'disabled'}>${e(y.n)}</button>`).join('');
+  const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran`
+    :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
+  const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${tried(y).length?'must':''}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
   return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <p class="turn">${turn}</p>
@@ -1210,7 +1212,7 @@ function draw(){
   app.innerHTML=setup?create():!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save2')?.role==='host'&&store.get('save2').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
-  const po=app.querySelector('.pool'),mu=po?.querySelector('.must');if(px)po&&(po.scrollLeft=px);if(mu&&po.scrollWidth>po.clientWidth)po.scrollLeft=mu.offsetLeft-po.offsetLeft-16;
+  const po=app.querySelector('.pool');if(px)po&&(po.scrollLeft=px);
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
@@ -1233,21 +1235,21 @@ app.addEventListener('click',ev=>{
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);setup.cfg.cats=setup.cfg.cats.filter(c=>c!==d.del);if(H)H.cfg.cats=H.cfg.cats.filter(c=>c!==d.del);draw()}
   else if(d.rm){H.pl=H.pl.filter(p=>p.id!==d.rm);push()}
-  else if(d.k){if(Date.now()-noClick<400)return;sel=sel===+d.k&&S.g.must==null?null:+d.k;draw()}
+  else if(d.k){if(Date.now()-noClick<400)return;sel=sel===+d.k?null:+d.k;draw()}
   else if(d.gap&&sel!=null)play(sel,+d.gap,selZ);
 });
 function play(k,gap,z){sel=null;if(H)act(role==='local'?H.g.turn:me,k,gap,z);else net?.send({t:'act',id:me,k,gap,z});draw()}
 // Karte ziehen: Die Lücke ergibt sich daraus, wie viele liegende Karten links (Handy: über) dem Finger liegen
 const small=matchMedia('(max-width:860px)');
 const aim=(x,y)=>{const pl=app.querySelector('.pool'),bd=$('board');if(!S?.g||!pl||!bd||y>pl.getBoundingClientRect().top||y<bd.getBoundingClientRect().top-60)return null;
-  const n=[...bd.querySelectorAll('.kc')].filter(c=>{const q=c.getBoundingClientRect();return small.matches?q.top+q.height/2<y:q.left+q.width/2<x}).length;return S.g.no.includes(n)?null:n};
+  const n=[...bd.querySelectorAll('.kc')].filter(c=>{const q=c.getBoundingClientRect();return small.matches?q.top+q.height/2<y:q.left+q.width/2<x}).length;return tried(S.g.it[drag?.k]).includes(n)?null:n};
 const mark=n=>app.querySelectorAll('.gap').forEach((g,i)=>g.classList.toggle('aim',i===n));
 const roll=()=>{if(!drag?.g)return;const y=drag.cy,p=app.querySelector('.pool')?.getBoundingClientRect().top||innerHeight;if(y<80)scrollBy(0,-9);else if(small.matches&&y>p-50&&y<p)scrollBy(0,9);mark(aim(drag.cx,y));requestAnimationFrame(roll)};
 app.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.pool.mine button');if(!b||b.disabled||drag||ev.button)return;drag={b,z:S.g.z,k:+b.dataset.k,id:ev.pointerId,x:ev.clientX,y:ev.clientY,g:null,late:false}});
 addEventListener('pointermove',ev=>{
   if(!drag||ev.pointerId!==drag.id)return;drag.cx=ev.clientX;drag.cy=ev.clientY;
   if(!drag.g){if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<8)return;
-    const g=drag.g=document.createElement('div');g.className='ghost';g.textContent=drag.b.textContent;g.style.width=Math.min(150,drag.b.offsetWidth)+'px';g.style.minHeight='56px';document.body.append(g);drag.b.classList.add('away');$('board')?.classList.add('legen');requestAnimationFrame(roll)}
+    const g=drag.g=document.createElement('div');g.className='ghost';g.textContent=drag.b.textContent;g.style.width=Math.min(150,drag.b.offsetWidth)+'px';g.style.minHeight='56px';document.body.append(g);drag.b.classList.add('away');$('board')?.classList.add('legen');app.querySelectorAll('.gap').forEach((q,i)=>{const no=tried(S.g.it[drag.k]).includes(i);q.classList.toggle('no',no);q.firstChild.textContent=no?'×':'+'});requestAnimationFrame(roll)}
   drag.g.style.left=ev.clientX+'px';drag.g.style.top=ev.clientY+'px';
 });
 const drop=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
