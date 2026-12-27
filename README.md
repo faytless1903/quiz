@@ -9,3 +9,7 @@
 ## Tiefgang
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
+
+## Fragenwand
+
+`fragenwand/fragen.js`: Kategorien mit Hinweisen in fünf Schwierigkeiten und je einer Finalfrage. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
