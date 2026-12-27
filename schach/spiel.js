@@ -19,8 +19,10 @@ const stelle=l=>{const c=new Chess();for(const m of l)c.move(teile(m));return c}
 
 let G=null,C=null,board=null,view=0,phase_='play',deco={},hold=false,thinking=false,sideOpen=false,dreh=false,tok=0,pre=null,hintLv=0,meldung='',klang='',anteil=null,follow=false; // G: angezeigte Partie im Format von Chess Arc
 /* ---------- Aussehen, gemerkt in diesem Browser ---------- */
-let optik={pieces:'arc',board:'arc'};try{optik={...optik,...JSON.parse(localStorage.getItem('schach-optik'))}}catch{}
-if(!SET_NAMES[optik.pieces])optik.pieces='arc';
+let optik={pieces:'klassisch',board:'arc'};
+// Früher war „Arc“ der Standard und wurde ungefragt gespeichert (ohne v): dann einmal auf die klassischen Figuren umstellen
+try{const o=JSON.parse(localStorage.getItem('schach-optik'));if(o){if(!o.v&&o.pieces==='arc')delete o.pieces;optik={...optik,...o}}}catch{}
+optik.v=2;if(!SET_NAMES[optik.pieces])optik.pieces='klassisch';
 const BRETTER={arc:'Nachtblau',holz:'Holz',grau:'Grau'};
 function setzeOptik(){try{localStorage.setItem('schach-optik',JSON.stringify(optik))}catch{}useSet(optik.pieces);document.body.dataset.board=optik.board;board?.redraw();if(G)renderBars()}
 
@@ -169,7 +171,7 @@ function folge(){
  if(k<war){tok++;G.moves.length=k;C=stelle(l.slice(0,k));hold=thinking=false;pre=null;deco={}}
  for(const u of l.slice(k)){const m=C.move(teile(u));G.moves.push({san:m.san,uci:m.lan,fen:C.fen(),by:m.color===G.color?'u':'b',schlag:m.captured})}
  const neu=G.moves.length!==war||k<war;
- if(neu){if(dran||view>G.moves.length||z)view=G.moves.length;if(G.moves.length>k)klack(last().schlag);G.op=opening(G.moves.map(m=>m.san)).name||G.op}
+ if(neu){if(dran||view>G.moves.length||z)view=G.moves.length;G.op=opening(G.moves.map(m=>m.san)).name||G.op}
  if(!G.moves.length)G.op='';
  if(g.ph==='ende'&&!G.over)return finish();
  if(neu||!klang){klang='1';if(view===G.moves.length)deco={};renderAll();if(G.lern&&!G.over)lerne()}else{renderBars();renderActs()}
@@ -400,12 +402,10 @@ function place(){const c=$('coach'),a=$('acts');if(!c)return;if(wide.matches){$(
 wide.addEventListener('change',()=>{place();if(S?.phase==='play'&&G)renderAll()});addEventListener('resize',()=>{if(G)drawGraph()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('modal').hidden)return $('modal').click();if(!G||S?.g?.ph==='wahl'||!$('modal').hidden||ev.target.matches?.('input'))return;if(/^Arrow(Left|Right)$/.test(ev.key)){ev.preventDefault();follow=true;jump(view+(ev.key==='ArrowLeft'?-1:1))}if(ev.key==='f'&&!ev.metaKey&&!ev.ctrlKey)TUN.dreh()});
 
-/* ---------- Uhren und Ton ---------- */
+/* ---------- Uhren ---------- */
 const uhrMs=x=>S.left&&S.g.ph==='spiel'&&(S.g.m.length%2?'b':'w')===x?Math.max(0,dead-Date.now()):S.g.uhr[x];
 function drawClk(){if(!S?.g?.uhr||!S.cfg.t)return;for(const x of'wb'){const u=document.querySelector(`[data-clk=${x}]`);if(!u)continue;const t=uhrMs(x),s=Math.ceil(t/1000),h=t<10000&&t>0&&S.left?(t/1000).toFixed(1).replace('.',','):Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),an=S.g.ph==='spiel'&&(S.g.m.length%2?'b':'w')===x;if(u.textContent!==h)u.textContent=h;u.classList.toggle('on',an);u.classList.toggle('low',an&&t<20000)}}
 setInterval(()=>{if(S?.phase==='play'&&G)drawClk()},100);
-let ton=null;
-function klack(schlag){try{ton??=new AudioContext();if(ton.state==='suspended')ton.resume();const t=ton.currentTime,o=ton.createOscillator(),v=ton.createGain();o.type='triangle';o.frequency.setValueAtTime(schlag?300:480,t);o.frequency.exponentialRampToValueAtTime(schlag?90:170,t+.07);v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(v).connect(ton.destination);o.start(t);o.stop(t+.11)}catch{}}
 
 setzeOptik();
 starte(SPIEL);
