@@ -31,3 +31,7 @@
 ## Decknamen
 
 `decknamen/woerter.js`: Wortliste, durch Leerzeichen getrennt. Den Farbplan sehen nur die Chefs, er wird über `gemeinsam/geheim.js` verschleiert verschickt.
+
+## Schach
+
+Regeln (`chess.js`, BSD-2), Brett, Figuren und Computergegner stammen aus dem Repo `Schach` (Chess Arc). Der Ordner `schach/` steht deshalb unter der GPL v3 (`schach/LICENSE`), ebenso die beiden Figuren auf der Kachel in `spiele.js`. Enthalten sind Stockfish.js (GPL v3, https://github.com/niklasf/stockfish.js) und der Figurensatz nach mpchess von Maxime Chupin (GPL v3). `schach/spiel.js`: Ablauf und Oberfläche. Im Spielstand stehen nur die Züge.
