@@ -12,12 +12,11 @@ rid=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uin
 mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},
 https=u=>/^https:\/\//.test(u||'')?u:'';
 
-let H=null,S=null,role=null,net=null,linked=false,seen=0,dead=0,msg='',code='',setup=null,joinAt=0,lostAt=0,sure=0,weg='',n=0;
+let H=null,S=null,role=null,net=null,linked=false,seen=0,dead=0,msg='',code='',setup=null,joinAt=0,lostAt=0,n=0;
 let ton=false,stumm=false,spielt='';          // ton: per Klick freigegeben, stumm: Browser hat das Abspielen verweigert, spielt: laufender Song
-let me=store.get('id',sessionStorage);const neu=!me;if(neu){me=rid(12);store.set('id',me,sessionStorage)}
+let me='';
 let own=(store.get('own')||[]).filter(c=>c&&c.id&&c.d);
 const allCats=()=>[...CATS,...own];
-const myName=()=>{if(store.get('name'))return store.get('name');try{return JSON.parse(localStorage.getItem('hol-name'))||''}catch{return''}};
 
 /* ---------- Antworten prüfen ---------- */
 // Vereinheitlicht Schreibweisen: Akzente, Umlaute (ä = ae = a), Satzzeichen, „the“ und „and/und/&“ spielen keine Rolle
@@ -91,11 +90,11 @@ function connect(room,on){
 const P=id=>H.pl.find(p=>p.id===id);
 const free=(name,id)=>{let x=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===x))x=name.slice(0,13)+' '+i++;return x};
 function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
-function addPlayer(id,name){name=clip(name,16)||'Gast';const f=[0,1,2,3,4,5,6,7,8,9].find(f=>!H.pl.some(p=>p.f===f))??0;H.pl.push({id,raw:name,name:free(name,id),pts:0,on:true,at:Date.now(),f,ti:0,ar:0})}
+function addPlayer(id,name){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,on:true,at:Date.now(),f:figur(id,H.pl),ti:0,ar:0})}
 // Gewählte Playlists, leer = Zufall aus allen. „cat“ stammt aus alten Speicherständen mit nur einer Playlist.
 const known=o=>allCats().map(c=>c.id).filter(id=>(Array.isArray(o.cats)?o.cats:[o.cat]).includes(id));
 function loadCfg(){const o=store.get('cfg')||{};return{cats:known(o),songs:[5,10,15,20].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
-function newRoom(cfg){role='host';code=rid(5);H={code,phase:'lobby',cfg,pl:[],nr:0,rd:0,cur:null,q:[],log:[],li:0,hist:[],end:0};addPlayer(me,myName());setHash(code);claim();link();push()}
+function newRoom(cfg){role='host';code=Q.code;H={code,lauf:Q.lauf,phase:'lobby',cfg,pl:[],nr:0,rd:0,cur:null,q:[],log:[],li:0,hist:[],end:0};addPlayer(me,Q.name);link();push()}
 function note(x){H.log.push({i:++H.li,...x});H.log=H.log.slice(-40)}
 function startMatch(){
   // Noch nie gespielte Songs zuerst, danach die, deren letztes Spiel am längsten her ist
@@ -146,7 +145,7 @@ function pub(){
     pl:H.pl.map(({id,name,pts,on,f,ti,ar,left})=>({id,name,pts,on,f,ti,ar,left:!!left})),log:H.log,url:c?.url||'',
     cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],left:H.end?Math.max(0,H.end-Date.now()):0};
 }
-function push(){S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
+function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.on||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function hostMsg(m){
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
@@ -177,39 +176,27 @@ function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
   net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!inLobby())net?.send({t:'rein',id:me});if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
-      else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
+    }});
 }
-const tab=rid(8),bc=window.BroadcastChannel?new BroadcastChannel('sq'):null;
-const claim=()=>{if(role==='host')bc?.postMessage({code,tab})};
-if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=null;role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
-const hello=()=>net?.send({t:'hi',id:me,name:myName()||'Gast',need:!S});
-const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}},clearHash=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
+const hello=()=>net?.send({t:'hi',id:me,name:Q.name||'Gast',need:!S});
 function resume(){
-  const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);
-  role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());setHash(code);claim();link();
+  const s=store.get('save');
+  role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());link();
   // Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
   if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}
 }
-// Raum betreten, per Link oder Code. War man dort schon Admin oder Mitspieler, geht es an derselben Stelle weiter.
-function betritt(c){
-  c=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');const s=store.get('save');
-  if(s?.me&&s.code===c&&c){
-    if(s.role==='host')return s.me===me?resume():offenAnderswo(c).then(ja=>ja?join(c):resume());
-    if(neu&&s.role==='guest'){me=s.me;store.set('id',me,sessionStorage)}}
-  join(c);
+// Raum, Kennung und Name kommen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
+function boot(){
+  if(!Q)return;const s=store.get('save');me=Q.me;unlock();
+  if(!Q.host)return join(Q.code);
+  s?.role==='host'&&s.me===me&&s.H?.lauf===Q.lauf?resume():newRoom(loadCfg());
 }
-// Läuft diese Lobby gerade in einem anderen Tab dieses Browsers?
-const offenAnderswo=c=>new Promise(ok=>{if(!bc)return ok(true);const f=ev=>{if(ev.data?.hier===c)fertig(true)},fertig=x=>{clearTimeout(t);bc.removeEventListener('message',f);ok(x)},t=setTimeout(fertig,500,false);bc.addEventListener('message',f);bc.postMessage({frage:c})});
-function boot(){const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 function join(c){
   code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
-  role='guest';S=H=setup=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw();
+  role='guest';S=H=setup=null;seen=0;joinAt=Date.now();msg='';link();draw();
 }
-// Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
-function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
-function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=null;role=H=S=setup=null;msg='';weg='';clearHash()}
 const secs=()=>Math.max(0,Math.ceil((dead-Date.now())/1000));
 setInterval(()=>{
   n++;
@@ -231,13 +218,13 @@ const laut=()=>{const v=store.get('vol');return v==null?.7:+v};au.volume=laut();
 // Browser erlauben Ton erst nach einem Klick: der erste Klick gibt das Audio-Element frei
 function unlock(){
   if(ton)return;
-  if(S?.phase==='play'&&S.url&&!inLobby()){stumm=false;spielt='';sync();return draw()}
+  if(S?.phase==='play'&&S.url){stumm=false;spielt='';sync();return draw()}
   delete au.dataset.u;au.src=STILL;
   au.play().then(()=>{ton=true;stumm=false;sync();draw()}).catch(()=>{});
 }
 addEventListener('click',unlock,true);addEventListener('keydown',ev=>{if(ev.key==='Enter')unlock()},true);
 function sync(){
-  const on=S&&S.url&&['load','play','reveal'].includes(S.phase)&&!inLobby();
+  const on=S&&S.url&&['load','play','reveal'].includes(S.phase);
   if(!on){if(au.dataset.u||spielt){au.pause();spielt='';delete au.dataset.u;au.src=STILL}return}
   const key=S.rd+'-'+S.nr;
   if(S.phase==='load'&&spielt){au.pause();spielt=''}
@@ -255,41 +242,23 @@ const face=f=>{const c=FC[f%10],m=['M14 27q7 7 14 0','M15 28h12','M14 26q7 10 14
 const disc=(spin,ring)=>`<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="#061334"/><g class="${spin?'spin':''}"><g fill="none" stroke="#1d3a7d" stroke-width="2"><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="66"/></g><path d="M120 26a94 94 0 0 1 66 28l-34 34a46 46 0 0 0-32-14zM120 214a94 94 0 0 1-66-28l34-34a46 46 0 0 0 32 14z" fill="#fff" opacity=".1"/><circle cx="120" cy="120" r="44" fill="#ffd23f"/><path d="M120 76a44 44 0 0 1 44 44h-8a36 36 0 0 0-36-36z" fill="#ff7a66"/></g>${ring?'<circle cx="120" cy="120" r="114" fill="none" stroke="#12357f" stroke-width="9"/><circle id="ring" cx="120" cy="120" r="114" fill="none" stroke="#5bc0ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="716" transform="rotate(-90 120 120)"/>':'<circle cx="120" cy="120" r="6" fill="#0c2459"/>'}</svg>`;
 const shop=x=>x.link?`<a href="${e(x.link)}" target="_blank" rel="noopener">Bei Deezer anhören</a>`:'';
 const vol=()=>`<label class="vol">Lautstärke<input type="range" id="vol" min="0" max="1" step=".05" value="${laut()}"></label>`;
-const inLobby=()=>role==='guest'&&S&&weg===code+S.rd;
 const running=()=>S&&['load','play','reveal'].includes(S.phase);
 
-function home(){
-  const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
-  return `<div class="home"><section class="demo"><h1>Song-Quiz</h1>${disc(true)}</section>
-  <section class="start"><a class="home-l" href="../">Alle Spiele</a><h1 class="mob">Song-Quiz</h1>
-  <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(myName())}"></label>
-  <button id="b-new" class="main">Lobby erstellen</button>
-  <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>
-  ${re?`<div class="or"><button id="b-re">Zurück in den Raum ${e(sv.code)}</button></div>`:''}
-  ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
-  <p class="note">Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p></section></div>`;
-}
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 // Vor jedem Spiel wählt der Admin eine oder mehrere Playlists
 function create(){
   const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${id?c.cats.includes(id):!c.cats.length}">${e(t)}</button>`;
-  return `<div class="wrap"><div class="bar"><h1>Playlists wählen</h1><button id="b-back">Zurück zur Lobby</button></div><div class="create"><section>
+  return `<div class="wrap"><div class="bar">${zurueck()}<h1>Playlists wählen</h1></div>${H.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(H.err)}</p>`:''}<div class="create"><section>
   <p class="note">Du kannst mehrere auswählen, sie werden gleichmäßig gemischt.</p><div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
   <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">Spiel starten</button></aside></div></div>`;
 }
-function lobby(){
-  return `<div class="wrap"><div class="bar"><h1>Song-Quiz</h1><button id="b-quit">Lobby verlassen</button></div><div class="lobby"><section>
-  <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status"></span></div>
-  <form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(myName())}"><button>Name ändern</button></form></section>
-  <section>${ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`}
-  ${S.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(S.err)}</p>`:''}
-  ${H?'<button id="b-start" class="main wide go">Playlists wählen und starten</button>':running()?'<p class="bad">Das aktuelle Spiel läuft noch.</p><button id="b-rein" class="main wide">Wieder mitspielen</button>':'<p class="bad">Warte, bis der Admin Playlists wählt und startet.</p>'}
-  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul></section></div></div>`;
-}
+const REGELN='<p>Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p>';
+const lobby=()=>warteraum('Song-Quiz',REGELN,`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
+  ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`);
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
 const put=(id,h)=>{const x=$(id);if(x&&x._h!==h){x._h=h;x.innerHTML=h;return true}};
 function game(){
-  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar"><h1 id="head"></h1><span class="chip cat" id="cat"></span>${vol()}<button id="b-exit">Verlassen</button></div>
+  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar">${zurueck()}<h1 id="head"></h1><span class="chip cat" id="cat"></span>${vol()}</div>
   <p id="lag" class="bad" hidden>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <div class="g"><section id="stage"></section><section id="ppl"></section><section id="chat"><div id="log" role="log"></div><p class="say" id="hint" role="status"></p><form id="f-say"><input id="say" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Titel und Interpret" aria-label="Titel und Interpret"><button class="main">Senden</button></form></section></div></div>`;$('say').focus({preventScroll:true})}
   const m=S.pl.find(p=>p.id===me)||{},err='<p id="tonerr" class="bad" hidden>Der Song lädt bei dir nicht.</p>',need=stumm?'<button class="main" id="b-ton">Ton einschalten</button>':'';
@@ -305,53 +274,37 @@ function game(){
 }
 function final(){
   const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pt=x=>x===1?'1 Punkt':x+' Punkte';
-  return `<div class="wrap"><div class="bar"><h1>${r.length<2?pt(r[0].pts):w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1>${H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}<button id="b-exit">Verlassen</button></div>
+  return `<div class="wrap"><div class="bar">${zurueck()}<h1>${r.length<2?pt(r[0].pts):w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1>${H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div>
   ${S.err?`<p class="bad">${e(S.err)}</p>`:''}<ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${pt(r[i].pts)}</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}<span>${e(p.name)}</span><span>${pt(p.pts)}</span></li>`).join('')}</ul>`:''}
   <section class="hist"><h2>Diese Songs liefen</h2><ul class="who">${S.hist.map(x=>`<li>${x.art?`<img src="${e(x.art)}" alt="">`:''}<span>${e(x.t)} – ${e(x.a)}</span><span class="note">${shop(x)}</span></li>`).join('')}</ul></section></div>`;
 }
 function draw(){
   sync();
-  app.style.height=role||setup?'':'100%';
-  if(!setup&&running()&&!inLobby())return game();
-  const f=document.activeElement,id=f?.id,keep=['name','code','myname'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart;
-  const h=setup?create():!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save')?.role==='host'&&store.get('save').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`:S.phase==='end'&&!inLobby()?final():lobby();
+  if(H?.phase==='lobby')setup??={cfg:{...H.cfg}};
+  if(!setup&&running())return game();
+  const h=setup?create():!S?`<div class="wrap"><div class="bar">${zurueck()}<h1>Song-Quiz</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`:S.phase==='end'?final():lobby();
   if(app._h===h&&!$('stage'))return;app._h=h;app.innerHTML=h;
-  for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
-  if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null)try{$(id).setSelectionRange(ss,ss)}catch{}}
 }
-const pick=()=>{setup={cfg:{...H.cfg}};draw();scrollTo(0,0)};
-const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;
-  if(i==='b-new'){if(nameOk()){newRoom(loadCfg());scrollTo(0,0)}}
-  else if(i==='b-re'){net?.close();net=null;resume()}
-  else if(i==='b-back'){setup=null;draw()}
-  else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch();scrollTo(0,0)}
+  if(i==='b-make'){H.cfg=setup.cfg;setup=null;H.err='';store.set('cfg',H.cfg);startMatch();scrollTo(0,0)}
   else if(d.tile!=null){const c=setup.cfg,t=d.tile;c.cats=!t?[]:c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
-  else if(i==='b-exit'){
-    if(running()&&H&&S.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Spiel für alle beenden?';setTimeout(()=>{if(b.isConnected)b.textContent='Verlassen'},4000);return}
-    sure=0;if(H)toLobby();else{weg=code+S.rd;net?.send({t:'raus',id:me});draw()}scrollTo(0,0)}
-  else if(i==='b-rein'){weg='';net?.send({t:'rein',id:me});draw()}
-  else if(i==='b-quit'){if(H&&S?.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
-  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,s=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>s('Link kopiert'),()=>s(u))??s(u)}
-  else if(i==='b-start')pick()
+  else if(i==='b-exit')zurKlick(b,{host:!!H,frage:running()&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me})});
   else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
-  else if(i==='b-again'){toLobby();pick()}
+  else if(i==='b-again'){setup=null;toLobby();scrollTo(0,0)}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);for(const c of [setup.cfg,H.cfg])c.cats=c.cats.filter(x=>x!==d.del);draw()}
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.value;store.set('vol',+ev.target.value)}});
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
   if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';if(H)say(me,v);else net?.send({t:'say',id:me,x:v})}
-  else if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello()}
-  else if(nameOk())betritt($('code').value)});
+});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.replace(/\|/g,'/').split('\n')){if(!l.trim())continue;const m=l.match(/^(.+?)\s*(?:;|\t| [–-] )\s*(.+)$/);if(!m||!flat(m[1])||!flat(m[2]))bad.push(l.trim());else rows.push(clip(m[1],80)+'|'+clip(m[2],60))}
   const err=bad.length?`Diese Zeile passt nicht zum Format „Titel; Interpret“: ${bad[0]}`:new Set(rows).size<5?'Es braucht mindestens 5 verschiedene Songs.':'';
   $('o-e').textContent=err;if(err)return;
   const c={id:'own'+rid(6),t:clip($('o-t').value,40),d:[...new Set(rows)].join('\n')};own.push(c);store.set('own',own);setup.cfg.cats=[...setup.cfg.cats,c.id];$('own').reset();$('dlg').close();draw()};
-addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
 boot();
