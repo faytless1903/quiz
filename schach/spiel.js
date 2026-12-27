@@ -179,7 +179,7 @@ function folge(){
  if(neu){if(dran||view>G.moves.length||z)view=G.moves.length;G.op=opening(G.moves.map(m=>m.san)).name||G.op}
  if(!G.moves.length)G.op='';
  if(g.ph==='ende'&&!G.over)return finish();
- if(neu||!klang){klang='1';if(view===G.moves.length)deco={};renderAll();if(G.lern&&!G.over)lerne()}else{renderBars();renderActs()}
+ if(neu||!klang){klang='1';if(view===G.moves.length)deco={};renderAll();if(G.lern&&!G.over)lerne()}else{renderBars();renderActs();if(zuschauer()!==schauAlt)renderAll()}
  melde();
 }
 const zumEnde=()=>{view=G.moves.length;deco={};renderAll()};
@@ -280,7 +280,7 @@ function finish(){
  phase_='review';view=G.moves.length;deco={};klang='1';melde();renderAll();jump(view);if(G.moves.length>1){analysiere()}summary();
 }
 async function analysiere(){
- const g=G,en=await engine(),weg=()=>G!==g;if(weg())return;if(!en){anteil=null;g.fehlt=true;return jump(view)}
+ const g=G,en=await engine(),weg=()=>G!==g||!S?.g;if(weg())return;if(!en){anteil=null;g.fehlt=true;return jump(view)}
  anteil=0;try{
   const r=await study({...g,moves:g.moves.map(m=>({san:m.san,uci:m.uci,fen:m.fen,by:m.by,v:0}))},en,async()=>{if(weg())throw 0},p=>{anteil=p;const x=$('anBar');if(x)x.style.width=p*100+'%';const y=$('anProz');if(y)y.textContent=Math.round(p*100)+' %'});
   if(weg())return;r.moves.forEach((m,i)=>Object.assign(g.moves[i],m));g.acc=r.acc;g.slips=r.slips;g.fertig=true;anteil=null;renderAll();if(!meldung)jump(view);
@@ -353,9 +353,10 @@ function renderActs(){
   :b('menu','more','Menü')+vor+(ichDabei()?'':b('dreh','undo','Drehen'))+b('side','games','Züge',0,'only-s');
  if($('acts').innerHTML_!==h){$('acts').innerHTML_=h;$('acts').innerHTML=h}
 }
-let keep='';
+let keep='',schauAlt='';
+const zuschauer=()=>S.pl.filter(p=>p.on&&!p.bot&&p.id!==S.g.w&&p.id!==S.g.b).map(p=>p.name.replaceAll('|',' ')).join('|');
 function renderSide(){
- const el=$('side'),i=ichDabei(),schau=S.pl.filter(p=>p.on&&!p.bot&&p.id!==S.g.w&&p.id!==S.g.b).map(p=>p.name);el.classList.toggle('open',sideOpen);
+ const el=$('side'),i=ichDabei(),schau=zuschauer().split('|').filter(Boolean);schauAlt=zuschauer();el.classList.toggle('open',sideOpen);
  let h=`<div class="tabs"><h2>${phase_==='review'?'Analyse':'Züge'}</h2><button class="x" data-t="x" aria-label="Schließen">${ic('x')}</button></div>`;
  if(G.op)h+=`<div class="op"><b>${esc(G.op)}</b>${i?`<span>${esc(plan(G.op,G.color))}</span>`:''}</div>`;
  h+='<div class="pbody">';

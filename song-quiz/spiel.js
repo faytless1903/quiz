@@ -160,7 +160,7 @@ function hostMsg(m){
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   }else if(m.t==='say'){const p=P(m.id);if(p){p.at=Date.now();p.on=true}say(m.id,m.x,m.r)}
   else if(m.t==='raus'||m.t==='rein'){const p=P(m.id);if(!p)return;p.left=m.t==='raus';if(H.phase==='play'&&p.left&&allDone())reveal();else push()}
-  else if(m.t==='bye'){const p=P(m.id);if(p&&p.id!==me){p.at=0;leaveCheck()}}
+  else if(m.t==='bye'){const p=P(m.id);if(p&&p.id!==me){if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;leaveCheck()}}
 }
 function toLobby(){H.phase='lobby';H.run='';H.cur=null;H.err='';H.end=0;push()}
 function leaveCheck(){

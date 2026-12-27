@@ -120,7 +120,7 @@ function hostMsg(m){
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
  else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.g&&p.frage===H.z0)p.in=true;push()}}
- else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=m.zu?Date.now()-FERN()-1:0;p.left=true;leaveCheck()}
+ else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN()+8000);return}p.at=0;p.left=true;leaveCheck()}
 }
 function leaveCheck(){
  if(LOKAL)return;
@@ -255,7 +255,7 @@ function starte(spiel){
  if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
  setInterval(takt,1000);setInterval(uhr,200);
  addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
- addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: gleich als offline melden
+ addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück
  if(!Q)addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
  boot();
 }

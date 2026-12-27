@@ -288,7 +288,7 @@ function hostMsg(m){
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()})
   }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.gap,m.z)}
   else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.at=Date.now();giveUp(p)}}
-  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;p.weg=true;leaveCheck()}
+  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;p.weg=true;leaveCheck()}
   else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.phase==='play'&&p.in&&p.lives>0)H.g.last={who:p.name,da:1,c:(H.g.last?.c||0)+1};push()}}
 }
 // Ein Mitspieler geht aus dem laufenden Spiel zurück in die Lobby: Die anderen spielen weiter, er kann jederzeit zurück.
