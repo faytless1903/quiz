@@ -125,6 +125,17 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 .rank .av{width:84px;height:84px}
 .rank div{background:var(--card);color:var(--dark);border-radius:12px 12px 0 0;font:800 34px/1 Outfit,sans-serif;padding-top:16px}
 .rank small{display:block;font:600 15px Outfit,sans-serif;margin-top:4px}
+/* niedrige Browserfenster: alles ohne Scrollen */
+@media(min-width:861px) and (max-height:790px){
+ .wrap:has(.board){padding:10px clamp(16px,3vw,36px) 8px}
+ .bar:has(.q){margin-bottom:4px}
+ .turn{font-size:17px;margin-bottom:6px}
+ .board{min-height:264px;padding-top:22px}.dir{top:9px;font-size:15px}
+ .kc{height:80px;padding:4px 6px}
+ .say{min-height:34px;padding:3px 0;font-size:16px}
+ .pool{gap:7px}.pool button{min-height:44px;padding:3px 8px;font-size:14px;line-height:1.1}
+ .ppl{margin-top:10px;gap:7px}.pp{padding:2px 10px}.next{margin-top:6px}
+}
 @media(max-width:860px){
  .board{display:block;padding:12px 12px 12px 30px;min-height:0;border-radius:22px}
  .board::before{left:12px;right:auto;top:14px;bottom:14px;width:8px;height:auto;background:linear-gradient(var(--lo),var(--hi))}
@@ -1016,16 +1027,19 @@ function startGame(){
   const it=all.slice(0,n).sort((a,b)=>a.v-b.v).map(x=>({...x,s:0}));
   it[Math.floor(n/4+Math.random()*n/2)].s=1;
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
-  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true});
+  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.left=false});
   H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,must:null,no:[],last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
-// Spielende: alle Karten liegen oder ein Spieler hat kein Leben mehr
+// Wer kein Leben mehr hat, scheidet aus. Ende: alle Karten liegen oder nur noch einer hat Leben (allein: keiner mehr).
+const alive=()=>H.pl.filter(p=>p.in&&p.lives>0&&!p.left);
+const isOver=()=>H.g.it.every(x=>x.s)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0);
 function turnOn(){
   const g=H.g;g.z++;
-  if(g.it.every(x=>x.s)||H.pl.some(p=>p.in&&p.lives<1)){g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;g.must=null;g.no=[];return}
+  H.pl.forEach(p=>{if(p.in&&p.lives<1&&!p.out)p.out=H.pl.filter(q=>q.out).length+1});
+  if(isOver()){g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;g.must=null;g.no=[];return}
   const i=H.pl.findIndex(p=>p.id===g.turn),L=H.pl.length;
-  for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.on){g.turn=p.id;break}}
+  for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.on&&p.lives>0){g.turn=p.id;break}}
   H.end=Date.now()+H.cfg.timer*1000;
 }
 // gap = Anzahl der liegenden Karten links von der gewählten Lücke
@@ -1040,7 +1054,7 @@ function act(id,k,gap,z){
 function pub(){
   const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
-    pl:H.pl.map(({id,name,pts,lives,on,f,in:i})=>({id,name,pts,lives,on,f,in:i})),
+    pl:H.pl.map(({id,name,pts,lives,on,f,out,in:i})=>({id,name,pts,lives,on,f,out,in:i})),
     g:g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0})},left:H.phase==='play'&&H.cfg.timer?Math.max(0,H.end-Date.now()):0}
 }
 function push(){
@@ -1051,15 +1065,16 @@ function hostMsg(m){
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
     if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
-    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()})
+    p.at=Date.now();p.left=false;const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()})
   }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.gap,m.z)}
-  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;leaveCheck()}
+  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;p.left=true;leaveCheck()}
 }
 function leaveCheck(){
   let ch=false;const now=Date.now();
   for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>16000){p.on=false;ch=true}
   if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||n!==H.pl.length}
-  if(H.phase==='play'&&!P(H.g.turn)?.on&&H.pl.some(p=>p.on&&p.in)){turnOn();ch=true}
+  if(H.phase==='play'&&isOver()){turnOn();ch=true}
+  else if(H.phase==='play'&&!P(H.g.turn)?.on&&H.pl.some(p=>p.on&&p.in&&p.lives>0)){turnOn();ch=true}
   if(ch)push();
 }
 
@@ -1127,7 +1142,7 @@ function home(){
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
   <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
-  <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und der nächste Spieler muss dieselbe Karte einordnen. Schluss ist, wenn jemand kein Leben mehr hat oder alle Karten liegen.</p></section></div>`;
+  <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und der nächste Spieler muss dieselbe Karte einordnen. Wer kein Leben mehr hat, scheidet aus. Schluss ist, wenn nur noch einer Leben übrig hat oder alle Karten liegen.</p></section></div>`;
 }
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
@@ -1159,20 +1174,20 @@ function game(){
   if(L)shown=S.gi+'-'+L.c;
   const x=L&&g.it[L.k],say=!L?'':L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
   const du=role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran':'Du bist dran';
-  const turn=!play?(L?.out?`${e(L.who)} hat kein Leben mehr. Das Spiel ist vorbei.`:'Alle Karten liegen. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran${must!=null?' und muss '+e(g.it[must].n)+' einordnen':''}`
+  const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran${must!=null?' und muss '+e(g.it[must].n)+' einordnen':''}`
     :must!=null?`${du}: Ordne ${e(g.it[must].n)} richtig ein`:sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
   const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${k===must?'must':''}" aria-pressed="${sel===k}" ${mine&&(must==null||must===k)?'':'disabled'}>${e(y.n)}</button>`).join('');
   return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <p class="turn">${turn}</p>
   <div class="board ${mine&&sel!=null?'legen':''}" id="board" style="--n:${lie.length}"><span class="dir">${cap(e(g.lo))}</span>${row}<span class="dir hi-dir">${cap(e(g.hi))}</span></div>
-  <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}</p>
+  <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}${L?.out?' '+e(L.who)+' scheidet aus.':''}</p>
   ${play?`<div class="pool ${mine?'mine':''}">${pool}</div>`
   :`<div class="row next">${hosting()?'<button id="b-next" class="main">Zum Endstand</button>':'<p class="bad">Warte auf den Admin.</p>'}</div>`}
-  <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em title="richtig eingeordnet">${p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':!p.in?'ab dem nächsten Spiel':hearts(p.lives)}</span></div>`).join('')}</div></div>`;
+  <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em title="richtig eingeordnet">${p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`).join('')}</div></div>`;
 }
 function final(){
-  const key=p=>p.on?p.lives*100+p.pts:-1,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on?'ausgestiegen':`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
+  const key=p=>!p.on?-1:p.lives>0?p.lives*100+p.pts:p.out||0,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on?'ausgestiegen':p.lives<1?`ausgeschieden, ${p.pts} richtig`:`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
   return `<div class="wrap"><div class="bar"><h1 class="q">${r.length<2?`${r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten'} richtig eingeordnet`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1><button id="b-quit">Verlassen</button></div>
   <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${res(r[i])}</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
