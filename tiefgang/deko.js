@@ -20,9 +20,9 @@ const schweb=(d,o,inhalt)=>`<g class="d-schweb" style="--d:${d}s;--o:-${o}s">${i
 const wieg=(d,o,inhalt)=>`<g class="d-wieg" style="--d:${d}s;--o:-${o}s">${inhalt}</g>`;
 const blase=(x,r,d,o)=>`<circle class="d-steig" style="--d:${d}s;--o:-${o}s" cx="${x}" cy="500" r="${r}" fill="#cfe0ff" opacity=".38"/>`;
 return `<svg class="deko" viewBox="0 0 1360 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${strahlen}
-${zug(230,1,75,14,schwarm(230,92,'#a9dcff',1,9,.95))}${zug(1120,-1,110,30,schweb(9,2,schildi(1120,150,.9,-1)))}${zug(640,1,60,33,fisch(640,140,.75,'#ffd23f','#ff9d2e'))}${zug(120,1,82,60,fisch(120,205,.7,'#ff8a5c','#fff'))}
-${zug(980,1,95,70,schweb(11,4,rochen(980,250,.95,'#6d93e8')))}${zug(760,-1,88,20,schwarm(760,300,'#5f86dc',-1,7,.85))}
-${schweb(10,1,qualle(390,270,.85,'#f59ad0',.75))}${schweb(8,5,qualle(455,310,.55,'#c9b3ff',.7))}${schweb(12,7,qualle(1210,360,.8,'#7ff0ff',.75))}
+${zug(230,1,75,14,schwarm(230,150,'#a9dcff',1,9,.95))}${zug(1120,-1,110,30,schweb(9,2,schildi(1120,205,.9,-1)))}${zug(640,1,60,33,fisch(640,172,.75,'#ffd23f','#ff9d2e'))}${zug(120,1,82,40,fisch(120,248,.7,'#ff8a5c','#fff'))}
+${zug(980,1,95,70,schweb(11,4,rochen(980,292,.95,'#6d93e8')))}${zug(760,-1,88,20,schwarm(760,325,'#5f86dc',-1,7,.85))}
+${schweb(10,1,qualle(390,285,.85,'#f59ad0',.75))}${schweb(8,5,qualle(455,310,.55,'#c9b3ff',.7))}${schweb(12,7,qualle(1210,360,.8,'#7ff0ff',.75))}
 ${zug(230,1,130,25,schweb(9,3,angler(230,408,.95)))}${zug(1060,-1,150,50,schweb(7,1,angler(1060,438,.6,-1)))}
 <g fill="#7ff0ff" opacity=".5">${[[90,380],[520,400],[640,440],[800,420],[930,390],[1300,430],[420,440],[1140,470]].map(([x,y],i)=>`<circle class="d-funkel" style="--d:${4+i%3}s;--o:-${i}s" cx="${x}" cy="${y}" r="2.6"/>`).join('')}</g>
 ${boden('#16255c','#101c49')}<path d="M0 470Q50 430 96 486T180 540H0zM1360 450Q1310 430 1270 486T1190 540H1360z" fill="#16255c"/>
