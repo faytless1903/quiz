@@ -113,7 +113,7 @@ starte({
   <g>${g.kan.map((id,o)=>id===null?'':strasseBild(o,farbe(id))).join('')}</g>
   <g>${h?haendlerBild(h.x-50,h.y+12,farbe(g.haendler.id)):''}${r?raeuberBild(r.x+(g.zahl[g.raeuber]?50:10),r.y+12):''}${p?piratBild(p.x,p.y):''}</g>
   <g>${g.sch.map((id,o)=>id===null?'':schiffBild(o,farbe(id))).join('')}</g>
-  <g>${g.eck.map((b,o)=>{if(!b)return '';const{x,y}=ECKE[o],m=g.sr&&g.mauer[o],k=g.sr&&R.BER.find(k=>g.metro[k]?.o===o);return (m?mauerBild(x,y):'')+haus(x,y-(m?9:0),farbe(b.id),b.s)+(k?metroBild(x-16,y-(m?9:0),FKF[k]):'')}).join('')}${g.sr?g.rit.map((r,o)=>r?ritterBild(ECKE[o].x,ECKE[o].y,farbe(r.id),r):'').join(''):''}</g>
+  <g>${g.eck.map((b,o)=>{if(!b)return '';const{x,y}=ECKE[o],m=g.sr&&g.mauer[o],k=g.sr&&R.BER.find(k=>g.metro[k]?.o===o);return (m?mauerBild(x,y):'')+haus(x,y-(m?9:0),farbe(b.id),b.s)+(k?metroBild(x,y-(m?9:0),FKF[k]):'')}).join('')}${g.sr?g.rit.map((r,o)=>r?ritterBild(ECKE[o].x,ECKE[o].y,farbe(r.id),r):'').join(''):''}</g>
   ${ui.von!=null&&(ui.wo||ui.spiel)?this.gewaehlt(B):''}<g>${ort}</g></svg>`},
  gewaehlt(B){const[x,y]=ui.wo==='schiffweg'?mitteK(ui.von):ui.spiel?[B.FELD[ui.von].x,B.FELD[ui.von].y+ZAHLY]:[B.ECKE[ui.von].x,B.ECKE[ui.von].y];return `<circle cx="${x}" cy="${y}" r="45" fill="none" stroke="#ff2f6d" stroke-width="9"/>`},
 
