@@ -1,6 +1,7 @@
 // Siedler: Oberfläche. Die Regeln stehen in regeln.js, die Zeichnungen in bilder.js, die Computergegner in bot.js.
 const R=REGELN_SIEDLER,RS=R.RS,K8=R.K8;
 // ui: was gerade auf diesem Bildschirm offen ist, gilt nur bis zum nächsten Phasenwechsel. Reiter und Hand bleiben, wie man sie stellt.
+let gesehen=null;                       // letzter Wurf, der auf diesem Bildschirm schon gerollt ist
 let ui={z:-1},festK='',festB='',reiter='bauen',handAuf=false,handZu=0;      // handZu: Zeitgeber, solange die Hand gerade einklappt
 const TEXTE={
  ritter:'Versetze den Räuber und zieh einem Spieler an diesem Feld eine Karte. Drei Ritter bringen die größte Rittermacht.',
@@ -198,6 +199,9 @@ starte({
   return `<div class="feld"><h2>Dein Angebot</h2><p>Du gibst</p>${chips(a.gib)}<p>Du bekommst</p>${chips(a.will)}
   <div class="aws">${R.andere(g,me).map(id=>{const w=a.aw[id];return `<div><b>${sname(id)}</b>${!w?'<span>überlegt</span>':w.nein?'<span>lehnt ab</span>':w.ja?`<button class="main" data-an="${id}" ${frei?'':'disabled'}>Tauschen</button>`
    :`<p>Gegenangebot: Du gibst ${chips(w.will)} und bekommst ${chips(w.gib)}</p><button class="main" data-an="${id}" data-v="${w.v}" ${frei&&R.hat(i.k,w.will)?'':'disabled'}>Annehmen</button>`}</div>`}).join('')}</div><button id="b-rueck" ${frei?'':'disabled'}>Angebot zurückziehen</button></div>`},
+
+ // Neuer Wurf: Würfel in der Mitte rollen lassen. Beim Einsteigen oder Neuladen nicht, da ist der Wurf schon alt.
+ nach(){const g=S.g,k=S.rd+'-'+g.wnr;if(gesehen===k)return;const neu=gesehen!==null&&g.wnr>0&&g.wurf;gesehen=k;if(neu)WuerfelShow.zeig(g,g.am===me?'Du würfelst':sname(g.am)+' würfelt')},
 
  /* ---------- Klicks ---------- */
  klick(b,d){

@@ -39,6 +39,15 @@
 .hand>.kt{animation:karte .32s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:calc(60ms + var(--i,0)*28ms)}.hand.zu>.kt{animation:none}
 .hand>:nth-child(3){--i:1}.hand>:nth-child(4){--i:2}.hand>:nth-child(5){--i:3}.hand>:nth-child(6){--i:4}.hand>:nth-child(7){--i:5}.hand>:nth-child(8){--i:6}.hand>:nth-child(9){--i:7}.hand>:nth-child(10){--i:8}.hand>:nth-child(11){--i:9}.hand>:nth-child(12){--i:10}.hand>:nth-child(13){--i:11}.hand>:nth-child(14){--i:12}.hand>:nth-child(15){--i:13}.hand>:nth-child(16){--i:14}.hand>:nth-child(17){--i:15}
 @keyframes auf{from{opacity:0;transform:translate(-40px,30px) scale(.55)}}@keyframes zu{to{opacity:0;transform:translate(-40px,30px) scale(.55)}}@keyframes karte{from{opacity:0;transform:translateY(60px) rotate(-9deg)}}
+/* Würfel in der Bildschirmmitte */
+.wshow{--g:clamp(74px,min(11vw,15vh),124px);position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;animation:wein .18s}.wshow.fort{opacity:0;transition:opacity .28s}
+.wbox{display:grid;justify-items:center;gap:clamp(12px,2.4vh,24px);padding:clamp(18px,3vh,30px) clamp(24px,3.4vw,52px);border-radius:34px;background:#0a2259f7;border:4px solid #fff;box-shadow:0 24px 70px #000a}
+.wbox p{font-size:clamp(18px,1.6vw,25px);font-weight:700}.wreihe{display:flex;gap:clamp(18px,2.4vw,36px);perspective:900px}
+.w3{width:var(--g);height:var(--g)}.w3k{position:relative;width:100%;height:100%;transform-style:preserve-3d}.w3k i{position:absolute;inset:0;background:#fff;border-radius:18%;display:grid;place-items:center;backface-visibility:hidden;box-shadow:inset 0 0 0 3px #0c245922}.w3k svg{width:82%;height:82%}
+.w3.rot i{background:#e8304f}.w3.gelb i{background:#ffd23f}
+.wsum{display:flex;align-items:center;gap:16px;min-height:clamp(64px,11vh,104px);opacity:0;transform:scale(.4)}.liegt .wsum{opacity:1;transform:none;transition:transform .32s cubic-bezier(.2,.9,.3,1.6),opacity .15s}
+.wsum b{font:800 clamp(64px,11vh,104px)/1 Outfit,sans-serif;color:#ffd76a}.wsum.sieben b{color:#ff8d7c}.wsum span{font-size:clamp(18px,1.7vw,27px);font-weight:700}
+@keyframes wein{from{opacity:0}}.rollt .wurf{visibility:hidden}
 #b-hand2{position:absolute;right:9px;top:9px;min-height:36px;width:36px;padding:0;background:var(--bg)}
 .kt{--b:clamp(48px,min(5.4vw,12vh),92px);position:relative;flex:0 1 var(--b);width:var(--b);aspect-ratio:5/7;padding:0;background:none;border-radius:13%/9.3%;min-height:0}
 .kt>svg{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(-2px 1px 0 #0c2459)}
@@ -69,6 +78,7 @@
 <script src="regeln.js?v=2"></script>
 <script src="bilder.js?v=2"></script>
 <script src="bot.js?v=2"></script>
-<script src="spiel.js?v=4"></script>
+<script src="wuerfel.js?v=1"></script>
+<script src="spiel.js?v=5"></script>
 </body>
 </html>
