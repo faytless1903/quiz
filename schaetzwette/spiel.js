@@ -57,6 +57,13 @@ starte({
   ${leiste(p=>[p.plus?`+${p.plus} ${p.plus===1?'Punkt':'Punkte'}`:'keine Punkte',p.plus>0])}${fuss(weiterText())}`;
  },
  nach(){const x=$('tipp'+S.z),l=$('lesen');if(x&&l&&!x.oninput){x.oninput=()=>{const v=eingabe(S.g.f,x.value);l.textContent=!x.value.trim()?'\u00a0':v==null?'Das ist keine Zahl.':'Du meinst: '+wert(S.g.f,v)};x.focus({preventScroll:true})}},
+ // Bots schätzen um die richtige Antwort herum, meist grob und nur selten genau
+ bot(){const g=H.g;if(g?.ph!=='tipp')return;for(const p of botsDa())if(g.tips[p.id]==null&&botDran(p,4,14)){botTut(p,{v:this.botZahl(g.f,g.v)});if(H.g.ph!=='tipp')return}},
+ botZahl(f,v){
+  const n=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+  if(f.y){const jetzt=new Date().getFullYear();return Math.max(0,Math.min(jetzt,Math.round(v+n()*grenzen(f,v)[1]*.9)))}
+  const x=v*Math.exp(n()*.5),st=10**(Math.floor(Math.log10(x||1))-1);if(!v)return Math.floor(Math.random()*3);
+  return Number.isInteger(v)&&x<100?Math.max(1,Math.round(x)):+(Math.round(x/st)*st).toPrecision(2)},
  absenden(f){if(f!=='f-tipp')return;const v=eingabe(S.g.f,$('tipp'+S.z).value);if(v==null){$('lesen').textContent='Gib eine Zahl ein.';return}sende({v})},
  auto(){const x=$('tipp'+S.z),v=x&&eingabe(S.g.f,x.value);if(v!=null&&x)sende({v})}
 });

@@ -73,12 +73,19 @@ const free=(name,id)=>{let n=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===n))
 function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
 function addPlayer(id,name){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,plus:0,in:false,on:true,weg:false,n:0,at:Date.now(),f:figur(id,H.pl)})}
 function loadCfg(){const o=store.get('cfg')||{},c={};for(const f of G.opts)c[f.k]=f.a.some(x=>x[0]===o[f.k])?o[f.k]:f.d;c.cat=G.cats?.some(x=>x.id===o.cat)?o.cat:'*';return c}
-function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name);setHash(code);claim();link();push()}
+function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name);if(Q&&G.bot)for(const b of Q.bots(G.max||10)){addPlayer(b.id,b.name);H.pl.at(-1).bot=true}setHash(code);claim();link();push()}
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
 function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frage=H.z0;p.plus=0;p.hint=''}}
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
 function phase(ph,sek){H.g.ph=ph;H.z++;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
 function punkte(p,x){if(p){p.pts+=x;p.plus+=x}}
+// Bots kommen in der Lobby dazu und spielen in jedem Spiel mit, das G.bot hat. Sie laufen beim Admin und gelten als immer verbunden.
+const BOTS=['Emma','Paul','Mia','Ben','Lea','Finn','Ida','Leo','Nora'];
+function neuerBot(){const n=BOTS.find(b=>!H.pl.some(p=>p.raw==='Bot '+b));if(!n||H.pl.length>=10)return;addPlayer('bot-'+rid(8),'Bot '+n);H.pl.at(-1).bot=true;push()}
+// Bedenkzeit: erst nach min bis max Sekunden ist der Bot mit dieser Sache dran (was unterscheidet mehrere in einer Phase)
+function botDran(p,min,max,was=''){const m=(H.merk??={})[p.id]??={},k=H.z+was;if(m.k!==k){m.k=k;m.ab=Date.now()+(min+Math.random()*(max-min))*1000}return Date.now()>=m.ab}
+const botTut=(p,a)=>{G.act(p,a);G.weiter();push()};
+const botsDa=()=>H.pl.filter(p=>p.bot&&p.in);
 function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;G.neu();push()}
 function schluss(){H.phase='end';H.g=null;H.end=0;H.z++}
 function toLobby(){H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
@@ -88,7 +95,7 @@ function ziehe(liste,id,anz){
  for(const x of l)was[id(x)]=nr;store.set('seen',was);return mix(l);
 }
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
- pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok})=>({id,name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
+ pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
  g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0}}
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
@@ -100,7 +107,8 @@ function hostMsg(m){
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
  if(m.t==='hi'&&m.id){let p=P(m.id);
-  if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
+  if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
+   if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
   p.at=Date.now();p.left=false;const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
@@ -110,7 +118,7 @@ function hostMsg(m){
 }
 function leaveCheck(){
  let ch=false;const now=Date.now();
- for(const p of H.pl)if(p.id!==me&&p.on&&now-p.at>16000){p.on=false;ch=true}
+ for(const p of H.pl)if(p.id!==me&&!p.bot&&p.on&&now-p.at>16000){p.on=false;ch=true}
  if(H.phase==='lobby'){const l=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||l!==H.pl.length}
  if(ch&&H.phase==='play')G.weiter();
  if(ch)push();
@@ -172,7 +180,7 @@ function create(){const c=setup.cfg,da=S.pl.filter(p=>p.on).length,tile=(id,k,t)
  return `<div class="wrap"><div class="bar">${zurueck()}<h1 class="q">${e(G.titel)}</h1></div><div class="create"><section>
  ${G.cats?`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p><div class="tiles">${tile('*','<path d="M5 14h8l20 22h10M37 30l6 6-6 6M5 36h8l5-6M28 19l5-5h10M37 8l6 6-6 6"/>','Zufall aus allen')}${G.cats.map(x=>tile(x.id,x.icon,x.t)).join('')}</div>`:regelliste()}</section>
  <aside>${G.opts.map(f=>`<h2>${f.t}</h2><div class="seg" role="group" aria-label="${f.t}">${f.a.map(([v,t])=>`<button data-opt="${f.k}" data-v="${v}" aria-pressed="${c[f.k]===v}">${t}</button>`).join('')}</div>`).join('')}
- <button id="b-make" class="main" style="margin-top:12px" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
+ <button id="b-make" class="main" style="margin-top:12px" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}${G.bot?' In der Lobby kannst du Bots hinzufügen.':''}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
 const regelliste=()=>`<ol class="regeln">${G.regeln.map(r=>`<li>${e(r)}</li>`).join('')}</ol>`;
 const leute=()=>`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`;
 function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pk=p=>p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';
@@ -196,13 +204,15 @@ function klick(ev){
  if(i==='b-new'){if(nameOk())newRoom(store.get('name'),loadCfg())}
  else if(i==='b-re')resume();
  else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch()}
+ else if(i==='b-bot'&&H)neuerBot();
+ else if(d.botweg&&H){H.pl=H.pl.filter(p=>p.id!==d.botweg);push()}
  else if(d.cat){setup.cfg.cat=d.cat;draw()}
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
  else if(i==='b-weiter'){if(H?.phase==='play'){G.zeit();push()}}
- else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me})});
- else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
+ else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me})});
+ else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
 }
 function absenden(ev){ev.preventDefault();const f=ev.target.id;
@@ -210,7 +220,7 @@ function absenden(ev){ev.preventDefault();const f=ev.target.id;
  else if(f==='f-join'){if(nameOk())betritt($('code').value)}
  else G.absenden?.(f)}
 function takt(){n++;
- if(H){leaveCheck();
+ if(H){leaveCheck();if(H.phase==='play')G.bot?.();
   if(H.phase==='play'&&H.end&&Date.now()>H.end+900){G.zeit();push()}
   else if(n%5===0){S=pub();net?.send({t:'state',s:S})}
  }else if(role==='guest'){

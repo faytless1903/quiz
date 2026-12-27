@@ -106,6 +106,23 @@ starte({
   if(p==='wahl')return{...o,k:g.k,weg:g.weg};
   return{...o,kat:g.k[g.f%6],feld:wertVon(g.f),wert:g.wert,risiko:g.risiko,erst:g.erst,wer:g.wer,q:p==='setz'?'':g.q.q,a:p==='aufl'?g.q.a[0]:'',vers:g.vers,aus:this.aus(),bz:p==='buzz'?g.bz.map(b=>b.id):[],sperre:g.sperre};
  },
+ // ---------- Bots: Leichte Fragen wissen sie oft, schwere selten. Beim Buzzern lassen sie den anderen etwas Zeit.
+ bot(){
+  const g=H.g,ph=g?.ph;if(!g)return;
+  const weiss=p=>{const m=(H.merk??={})[p.id]??={};if(m.q!==g.q.q){m.q=g.q.q;m.w=Math.random()<(ph[0]==='f'?.45:[.8,.68,.55,.42,.3][Math.floor(g.f/6)])}return m.w};
+  const falsch=()=>mix((ph[0]==='f'?KAT.find(k=>k.t===g.fk).f:g.fr[g.f%6]).map(x=>x.a[0]).filter(t=>!stimmt(t,g.q.a)))[0]||'keine Ahnung';
+  for(const p of botsDa()){
+   if(ph==='wahl'&&p.id===g.dran){if(botDran(p,2,4)){const l=g.weg.map((x,i)=>x?-1:i).filter(i=>i>=0);botTut(p,{f:mix(l)[0]})}}
+   else if(ph==='setz'&&p.id===g.wer){if(botDran(p,2,4))botTut(p,{s:Math.round(this.hoch(p)*(.3+Math.random()*.4)/50)*50})}
+   else if(ph==='buzz'&&this.kann().includes(p)&&!g.bz.some(b=>b.id===p.id)){const m=(H.merk??={})[p.id]??={};
+    if(m.bz!==H.z){m.bz=H.z;m.los=Date.now()+g.sperre;m.ms=1800+Math.random()*6000;m.ja=weiss(p)||Math.random()<.15}
+    if(m.ja&&Date.now()>=m.los+m.ms)botTut(p,{b:Math.round(m.ms)})}
+   else if(ph==='antw'&&p.id===g.wer){if(botDran(p,2.5,5))botTut(p,weiss(p)?{t:g.q.a[0]}:g.erst?{p:1}:{t:falsch()})}
+   else if(ph==='fsetz'&&g.fin.includes(p.id)&&g.set[p.id]==null){if(botDran(p,3,8))botTut(p,{s:Math.round(p.pts*(.2+Math.random()*.6))})}
+   else if(ph==='ffrag'&&g.fin.includes(p.id)&&!g.ft[p.id]){if(botDran(p,5,13))botTut(p,{t:weiss(p)?g.q.a[0]:falsch()})}
+   else continue;
+   if(H.g!==g||g.ph!==ph)return}
+ },
  // ---------- Anzeige
  zeige(){
   const g=S.g,i=ich(),p=g.ph,host=role==='host';
