@@ -55,14 +55,14 @@ function connect(room,on){
   const lost=()=>{if(over)return;over=true;clearInterval(beat);clearTimeout(guard);ok=false;w.onmessage=null;try{w.close()}catch{}if(stop)return;on.link(false);setTimeout(open,wait);wait=Math.min(wait*1.8,8000)};
   const watch=()=>{clearTimeout(guard);guard=setTimeout(lost,10000)};watch();
   w.onopen=()=>{ref=0;raw(topic,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}});beat=setInterval(()=>{if(w.readyState!==1)return lost();raw('phoenix','heartbeat',{});watch()},25000)};
-  w.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch{return}
+  w.onmessage=m=>{if(stop)return;let d;try{d=JSON.parse(m.data)}catch{return}
    if(ok)clearTimeout(guard);if(d.topic!==topic)return;
    if(d.event==='phx_reply'&&!ok&&d.payload?.status==='ok'){ok=true;clearTimeout(guard);wait=600;on.link(true)}
    else if(d.event==='phx_error'||d.event==='phx_close'||(d.event==='phx_reply'&&!ok))lost();
    else if(d.event==='broadcast'&&d.payload?.payload)on.msg(d.payload.payload)};
   w.onclose=lost;
  };
- const api={send(p){if(ok&&ws.readyState===1)raw(topic,'broadcast',{type:'broadcast',event:'m',payload:p})},
+ const api={send(p){if(['hi','bye','raus','da'].includes(p.t))p.um=Date.now();if(ok&&ws.readyState===1)raw(topic,'broadcast',{type:'broadcast',event:'m',payload:p})},
   close(){stop=true;clearInterval(beat);setTimeout(()=>{try{ws.close()}catch{}},250)}};
  open();return api;
 }
@@ -74,7 +74,7 @@ function addPlayer(id,name){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,na
 function loadCfg(){const o=store.get('cfg')||{},c={};for(const f of G.opts)c[f.k]=f.a.some(x=>x[0]===o[f.k])?o[f.k]:f.d;c.cat=G.cats?.some(x=>x.id===o.cat)?o.cat:'*';return c}
 function newRoom(name,cfg){role='host';code=rid(5);H={code,phase:'lobby',nf:0,cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name);setHash(code);claim();link();push()}
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
-function rein(){for(const p of H.pl){p.in=p.on&&!p.weg;p.plus=0;p.hint=''}}
+function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frage=H.z0;p.plus=0;p.hint=''}}
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
 function phase(ph,sek){H.g.ph=ph;H.z++;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
 function punkte(p,x){if(p){p.pts+=x;p.plus+=x}}
@@ -96,13 +96,15 @@ function handle(id,a,z,nr){
  push();
 }
 function hostMsg(m){
+  // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
+  if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
  if(m.t==='hi'&&m.id){let p=P(m.id);
   if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
   p.at=Date.now();p.left=false;const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
- else if(m.t==='da'){const p=P(m.id);if(p){p.weg=false;push()}}
+ else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.g&&p.frage===H.z0)p.in=true;push()}}
  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;p.left=true;leaveCheck()}
 }
 function leaveCheck(){
@@ -122,7 +124,7 @@ function link(){
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=(p.f|0)%10});
     if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
     S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';
-    const i=ich();if(!i)hello();else{if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
+    const i=ich();if(!i)hello();else{if(i.weg&&!inLobby())net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
     draw()}
    else if(m.t==='voll'&&m.id===me&&!ich()){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
    else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
@@ -137,8 +139,20 @@ function sende(a){const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P
 function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
 function join(c){code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
  role='guest';S=H=setup=offen=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw()}
-function boot(){const c=location.hash.slice(1).toUpperCase(),s=store.get('save');if(!/^[A-Z0-9]{5}$/.test(c))return draw();if(s?.role==='host'&&s.code===c&&s.me===me)return resume();if(neuTab&&s?.role==='guest'&&s.code===c){me=s.me;store.set('id',me,sessionStorage)}join(c)}
-function quit(silent){if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';store.set('save',null);clearHash()}
+// Raum betreten, per Link oder Code. War man dort schon Admin oder Mitspieler, geht es an derselben Stelle weiter.
+function betritt(c){
+  c=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');const s=store.get('save');
+  if(s?.me&&s.code===c&&c){
+    if(s.role==='host')return s.me===me?resume():offenAnderswo(c).then(ja=>ja?join(c):resume());
+    if(neuTab&&s.role==='guest'){me=s.me;store.set('id',me,sessionStorage)}}
+  join(c);
+}
+// Läuft diese Lobby gerade in einem anderen Tab dieses Browsers?
+const offenAnderswo=c=>new Promise(ok=>{if(!bc)return ok(true);const f=ev=>{if(ev.data?.hier===c)fertig(true)},fertig=x=>{clearTimeout(t);bc.removeEventListener('message',f);ok(x)},t=setTimeout(fertig,500,false);bc.addEventListener('message',f);bc.postMessage({frage:c})});
+function boot(){const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
+// Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
+function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
+function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
 
 /* ---------- Darstellung ---------- */
 const chipZeit=()=>S.left?`<span class="chip" id="time">${rest()} s</span>`:'';
@@ -154,7 +168,7 @@ function home(){const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
  <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(store.get('name')||'')}"></label>
  <button id="b-new" class="main">Lobby erstellen</button>
  <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>
- ${re?`<div class="or"><button id="b-re">Weiter im letzten Spiel (${e(sv.code)})</button></div>`:''}
+ ${re?`<div class="or"><button id="b-re">Zurück in den Raum ${e(sv.code)}</button></div>`:''}
  ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}<p class="note">${e(G.leute)}</p></section></div>`}
 function create(){const c=setup.cfg,ed=setup.edit,tile=(id,k,t)=>`<button class="tile" data-cat="${id}" aria-pressed="${c.cat===id}">${k?`<svg viewBox="0 0 48 48" aria-hidden="true">${k}</svg>`:''}<span>${e(t)}</span></button>`;
  return `<div class="wrap"><div class="bar"><h1 class="q">${ed?'Lobby einstellen':'Lobby erstellen'}</h1><button id="b-back">Zurück</button></div><div class="create"><section>
@@ -170,7 +184,7 @@ function lobby(){const h=role==='host',da=S.pl.filter(p=>p.on).length;
  <form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(store.get('name')||'')}"><button>Name ändern</button></form>
  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul></section>
  <section>${G.cats?`<h2>Kategorie</h2><p class="picked">${e(S.cat)}</p>`:'<h2>Einstellungen</h2>'}<p style="margin:14px 0 20px">${G.opts.map(f=>`${f.t}: ${f.a.find(x=>x[0]===S.cfg[f.k])?.[1]??''}`).join(', ')}</p>
- ${S.phase!=='lobby'?'<p class="note" style="margin-bottom:10px">Das Spiel läuft noch. Du kannst ab der nächsten Frage wieder mitspielen.</p><button id="b-da" class="main">Zurück ins Spiel</button>'
+ ${S.phase==='play'?'<p class="note" style="margin-bottom:10px">Das Spiel läuft noch.</p><button id="b-da" class="main">Zurück ins Spiel</button>'
  :h?`<button id="b-start" class="main" style="width:100%;min-height:58px;font-size:20px" ${da<G.min?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad" style="margin-top:8px">Es fehlt noch mindestens ein Mitspieler.</p>`:da<(G.gut||0)?`<p class="note" style="margin-top:8px">${e(G.wenig)}</p>`:''}<button id="b-edit" style="width:100%;margin-top:10px">Einstellungen ändern</button>`:'<p class="bad">Warte, bis der Admin startet.</p>'}</section></div></div>`}
 function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pk=p=>p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';
  return `<div class="wrap"><div class="bar"><h1 class="q">${r.length<2?(r[0]?pk(r[0]):'Spiel vorbei'):w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1><button id="b-exit">Verlassen</button></div>
@@ -209,7 +223,7 @@ function klick(ev){
 }
 function absenden(ev){ev.preventDefault();const f=ev.target.id;
  if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello()}
- else if(f==='f-join'){if(nameOk())join($('code').value)}
+ else if(f==='f-join'){if(nameOk())betritt($('code').value)}
  else G.absenden?.(f)}
 function takt(){n++;
  if(H){leaveCheck();
@@ -235,7 +249,7 @@ function starte(spiel){
  document.body.insertAdjacentHTML('afterbegin','<p id="off" role="status" hidden>Keine Verbindung zum Server. Ich verbinde neu …</p><main id="app"></main>');
  $('app').addEventListener('click',klick);$('app').addEventListener('submit',absenden);
  bc=window.BroadcastChannel?new BroadcastChannel('quiz-'+G.key):null;
- if(bc)bc.onmessage=({data:m})=>{if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
+ if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
  setInterval(takt,1000);setInterval(uhr,200);
  addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest')hello()});
  addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});

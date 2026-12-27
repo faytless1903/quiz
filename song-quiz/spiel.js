@@ -75,14 +75,14 @@ function connect(room,on){
     const lost=()=>{if(over)return;over=true;clearInterval(beat);clearTimeout(guard);ok=false;w.onmessage=null;try{w.close()}catch{}if(stop)return;on.link(false);setTimeout(open,wait);wait=Math.min(wait*1.8,8000)};
     const watch=()=>{clearTimeout(guard);guard=setTimeout(lost,10000)};watch();
     w.onopen=()=>{ref=0;raw(topic,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}});beat=setInterval(()=>{if(w.readyState!==1)return lost();raw('phoenix','heartbeat',{});watch()},25000)};
-    w.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch{return}
+    w.onmessage=m=>{if(stop)return;let d;try{d=JSON.parse(m.data)}catch{return}
       if(ok)clearTimeout(guard);if(d.topic!==topic)return;
       if(d.event==='phx_reply'&&!ok&&d.payload?.status==='ok'){ok=true;clearTimeout(guard);wait=600;on.link(true);while(out.length)api.send(out.shift())}
       else if(d.event==='phx_error'||d.event==='phx_close'||(d.event==='phx_reply'&&!ok))lost();
       else if(d.event==='broadcast'&&d.payload?.payload)on.msg(d.payload.payload)};
     w.onclose=lost;
   };
-  const api={send(p){if(ok&&ws.readyState===1)raw(topic,'broadcast',{type:'broadcast',event:'m',payload:p});else if(p.t==='say')out.push(p)},
+  const api={send(p){if(['hi','bye','raus','rein'].includes(p.t))p.um=Date.now();if(ok&&ws.readyState===1)raw(topic,'broadcast',{type:'broadcast',event:'m',payload:p});else if(p.t==='say')out.push(p)},
     close(){stop=true;clearInterval(beat);setTimeout(()=>{try{ws.close()}catch{}},250)}};
   open();return api;
 }
@@ -143,6 +143,8 @@ function pub(){
 }
 function push(){S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function hostMsg(m){
+  // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
+  if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
     if(!p){if(H.pl.length>=MAX)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);return push()}
@@ -170,13 +172,13 @@ function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
   net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';if(!S.pl.some(p=>p.id===me))hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!inLobby())net?.send({t:'rein',id:me});if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
       else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
 }
 const tab=rid(8),bc=window.BroadcastChannel?new BroadcastChannel('sq'):null;
 const claim=()=>{if(role==='host')bc?.postMessage({code,tab})};
-if(bc)bc.onmessage=({data:m})=>{if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=null;role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
+if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=null;role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
 const hello=()=>net?.send({t:'hi',id:me,name:myName()||'Gast',need:!S});
 const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}},clearHash=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 function resume(){
@@ -185,12 +187,24 @@ function resume(){
   // Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
   if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}
 }
-function boot(){const c=location.hash.slice(1).toUpperCase(),s=store.get('save');if(!/^[A-Z0-9]{5}$/.test(c))return draw();if(s?.role==='host'&&s.code===c&&s.me===me)return resume();if(neu&&s?.role==='guest'&&s.code===c){me=s.me;store.set('id',me,sessionStorage)}join(c)}
+// Raum betreten, per Link oder Code. War man dort schon Admin oder Mitspieler, geht es an derselben Stelle weiter.
+function betritt(c){
+  c=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');const s=store.get('save');
+  if(s?.me&&s.code===c&&c){
+    if(s.role==='host')return s.me===me?resume():offenAnderswo(c).then(ja=>ja?join(c):resume());
+    if(neu&&s.role==='guest'){me=s.me;store.set('id',me,sessionStorage)}}
+  join(c);
+}
+// Läuft diese Lobby gerade in einem anderen Tab dieses Browsers?
+const offenAnderswo=c=>new Promise(ok=>{if(!bc)return ok(true);const f=ev=>{if(ev.data?.hier===c)fertig(true)},fertig=x=>{clearTimeout(t);bc.removeEventListener('message',f);ok(x)},t=setTimeout(fertig,500,false);bc.addEventListener('message',f);bc.postMessage({frage:c})});
+function boot(){const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 function join(c){
   code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
   role='guest';S=H=setup=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw();
 }
-function quit(silent){if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=null;role=H=S=setup=null;msg='';weg='';store.set('save',null);clearHash()}
+// Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
+function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
+function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=null;role=H=S=setup=null;msg='';weg='';clearHash()}
 const secs=()=>Math.max(0,Math.ceil((dead-Date.now())/1000));
 setInterval(()=>{
   n++;
@@ -246,7 +260,7 @@ function home(){
   <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(myName())}"></label>
   <button id="b-new" class="main">Lobby erstellen</button>
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>
-  ${re?`<div class="or"><button id="b-re">Weiter im letzten Spiel (${e(sv.code)})</button></div>`:''}
+  ${re?`<div class="or"><button id="b-re">Zurück in den Raum ${e(sv.code)}</button></div>`:''}
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <p class="note">Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p></section></div>`;
 }
@@ -327,7 +341,7 @@ app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
   if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';if(H)say(me,v);else net?.send({t:'say',id:me,x:v})}
   else if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello()}
-  else if(nameOk())join($('code').value)});
+  else if(nameOk())betritt($('code').value)});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.replace(/\|/g,'/').split('\n')){if(!l.trim())continue;const m=l.match(/^(.+?)\s*(?:;|\t| [–-] )\s*(.+)$/);if(!m||!flat(m[1])||!flat(m[2]))bad.push(l.trim());else rows.push(clip(m[1],80)+'|'+clip(m[2],60))}
