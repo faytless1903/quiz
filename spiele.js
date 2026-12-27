@@ -36,5 +36,11 @@ const GAMES=[
 <g fill="#fff"><rect x="28" y="26" width="314" height="42" rx="13"/><rect x="28" y="76" width="314" height="42" rx="13"/><rect x="28" y="126" width="314" height="42" rx="13"/></g><g fill="#12357f"><rect x="28" y="176" width="314" height="42" rx="13"/><rect x="28" y="226" width="314" height="42" rx="13"/></g>
 <g font-family="Outfit,sans-serif" font-weight="800" font-size="25" text-anchor="middle"><g fill="#12357f"><text x="54" y="56">5</text><text x="54" y="106">4</text></g><text x="54" y="156" fill="#e4503b">3</text><g fill="#a9c3f7"><text x="54" y="206">2</text><text x="54" y="256">1</text></g></g>
 <path d="M84 47h190M84 97h140M84 147h170" stroke="#a9c3f7" stroke-width="11" stroke-linecap="round"/>
-<circle cx="270" cy="164" r="50" fill="#5bc0ff" fill-opacity=".45" stroke="#0c2459" stroke-width="12"/><path d="M306 202l38 42" stroke="#0c2459" stroke-width="19" stroke-linecap="round"/></svg>`}
+<circle cx="270" cy="164" r="50" fill="#5bc0ff" fill-opacity=".45" stroke="#0c2459" stroke-width="12"/><path d="M306 202l38 42" stroke="#0c2459" stroke-width="19" stroke-linecap="round"/></svg>`},
+  {ordner:'fotoraten/',titel:'Fotoraten',text:'Das Foto zoomt langsam heraus. Erkenne es zuerst und buzzere.',
+   bild:`<svg viewBox="0 0 370 290" aria-hidden="true"><rect width="370" height="290" fill="#b79bff"/>
+<g transform="rotate(-6 150 140)"><rect x="34" y="34" width="216" height="212" rx="14" fill="#fff"/><rect x="50" y="50" width="184" height="150" rx="6" fill="#0c2766"/>
+<path d="M142 92c-13-11-46-6-46 24 0 32 22 62 38 62 5 0 5-3 8-3s3 3 8 3c16 0 38-30 38-62 0-30-33-35-46-24z" fill="#ff5a45"/><path d="M142 92c0-14 6-24 17-28" fill="none" stroke="#8a5a2c" stroke-width="7" stroke-linecap="round"/><path d="M148 80c8-14 24-14 32-8-8 12-22 14-32 8z" fill="#7be08a"/></g>
+<rect x="72" y="104" width="54" height="44" rx="6" fill="none" stroke="#fff" stroke-width="6"/><path d="M134 100l20-18M134 152l20 18M64 100L44 82M64 152l-20 18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="284" cy="238" rx="66" ry="24" fill="#0c2459"/><path d="M234 226a50 46 0 0 1 100 0q-50 24-100 0z" fill="#ff5a45"/><path d="M252 206q8-14 24-17" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/></svg>`}
 ];
