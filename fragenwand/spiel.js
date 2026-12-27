@@ -16,7 +16,7 @@ function buzzern(){
 starte({
  key:'wand',titel:'Fragenwand',min:2,
  opts:[{k:'r',t:'Runden vor dem Finale',a:[[1,'1'],[2,'2']],d:2},{k:'t',t:'Zeit zum Antworten',a:[[10,'10 s'],[15,'15 s'],[25,'25 s']],d:15}],
- regeln:['Wer dran ist, wählt ein Feld und antwortet zuerst. Je mehr Punkte, desto schwerer die Frage.','Erst wenn das falsch war oder er es nicht weiß, dürfen die anderen buzzern, auch mit der Leertaste. Der Schnellste tippt die Antwort.','Richtig: Du bekommst die Punkte und wählst das nächste Feld. Falsch: Die Punkte werden abgezogen. „Weiß ich nicht“ kostet nichts.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
+ regeln:['Wer dran ist, wählt ein Feld und antwortet zuerst. Ausgewählt wird reihum. Je mehr Punkte, desto schwerer die Frage.','Erst wenn das falsch war oder er es nicht weiß, dürfen die anderen buzzern, auch mit der Leertaste. Der Schnellste tippt die Antwort.','Richtig: Du bekommst die Punkte. Falsch: Die Punkte werden abgezogen. „Weiß ich nicht“ kostet nichts.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
  // ---------- Ablauf (nur beim Admin)
  ph(p,s){H.g.dauer=s;phase(p,s)},
  neu(){const n=H.cfg.r,l=ziehe(KAT,k=>'k:'+k.t,n*6+1).map(k=>k.t);H.g={r:0,rn:n,kat:l,dran:mix(H.pl.filter(p=>p.on))[0].id};this.runde()},
@@ -25,11 +25,12 @@ starte({
   g.fr=g.k.map(t=>KAT.find(k=>k.t===t).s.map(x=>ziehe(x,y=>y.q,1)[0]));
   // Risikofelder liegen in den drei unteren Reihen, in Runde 2 in verschiedenen Spalten
   g.risk=mix([0,1,2,3,4,5]).slice(0,g.r).map(c=>c+6*(2+Math.floor(Math.random()*3)));
-  if(g.r>1){const a=aktiv();g.dran=a.sort((x,y)=>x.pts-y.pts)[0]?.id||g.dran}   // Runde 2 beginnt, wer am wenigsten hat
   this.wand();
  },
  wand(){const g=H.g;if(g.weg.every(x=>x))return g.r<g.rn?this.runde():this.finale();rein();this.dranDa();this.ph('wahl',40)},
- dranDa(){const g=H.g,a=aktiv();if(!a.some(p=>p.id===g.dran))g.dran=mix(a)[0]?.id||me},
+ // Das Auswählen geht reihum in der Reihenfolge der Spielerliste, egal wer richtig lag
+ naechster(id){const l=H.pl,i=l.findIndex(p=>p.id===id);for(let k=1;k<=l.length;k++){const p=l[(i+k)%l.length];if(p.on&&!p.weg)return p.id}return me},
+ dranDa(){const g=H.g;if(!aktiv().some(p=>p.id===g.dran))g.dran=this.naechster(g.dran)},
  oeffne(f){
   const g=H.g;g.f=f;g.weg[f]=1;g.q=g.fr[f%6][Math.floor(f/6)];g.wert=wertVon(f);g.vers=[];g.wahl=g.dran;g.risiko=g.risk.includes(f);g.erst=false;g.wer=null;
   if(g.risiko){g.wer=g.dran;this.ph('setz',40)}
@@ -48,9 +49,8 @@ starte({
  rechne(){
   const g=H.g;let fertig=null;
   for(const v of g.vers){const x=fertig||v.frei?0:v.ok?g.wert:-g.wert;v.nix=!!fertig;punkte(P(v.id),x-v.x);v.x=x;if(v.ok&&!fertig)fertig=v.id}
-  g.dran=fertig||g.wahl;
  },
- aufl(){this.ph('aufl',H.g.vers.some(v=>v.t&&!v.ok)?10:6)},
+ aufl(){H.g.dran=this.naechster(H.g.wahl);this.ph('aufl',H.g.vers.some(v=>v.t&&!v.ok)?10:6)},
  // ---------- Finale
  finale(){
   const g=H.g;rein();g.fin=aktiv().filter(p=>p.pts>0).map(p=>p.id);if(!g.fin.length)return schluss();
