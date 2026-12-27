@@ -1,4 +1,4 @@
-// Fragen für Tiefgang. Erste Zeile: Frage. Danach je Stufe eine Zeile: Punkte und gültige Antworten.
+// Fragen für Tauchgang. Erste Zeile: Frage. Danach je Stufe eine Zeile: Punkte und gültige Antworten.
 // Komma trennt Antworten, Schrägstrich trennt Schreibweisen derselben Antwort (die erste wird angezeigt). ¦ steht für einen echten Schrägstrich.
 const TEXT=`Nenne ein Land in Europa
 10 Deutschland, Frankreich, Italien, Spanien, Österreich, Schweiz, Polen, England, Großbritannien/Vereinigtes Königreich/UK

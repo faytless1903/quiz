@@ -1,4 +1,4 @@
-// Unterwasserwelt für Tiefgang: oben helles Wasser mit Fischen, unten Tiefsee. Reine Deko, liegt hinter den Karten.
+// Unterwasserwelt für Tauchgang: oben helles Wasser mit Fischen, unten Tiefsee. Reine Deko, liegt hinter den Karten.
 // Bewegung per CSS: d-zug schwimmt quer durch, d-schweb schwebt, d-wieg wiegt sich, d-steig steigt auf.
 const DEKO=(()=>{
 const fisch=(x,y,s,c,d,r=1,o=1)=>`<g transform="translate(${x} ${y}) scale(${s*r} ${s})" opacity="${o}"><path d="M-26 0L-50-17Q-43 0-50 17Z" fill="${d}"/><path d="M-6-18Q6-34 18-15z" fill="${d}"/><ellipse rx="33" ry="20" fill="${c}"/><path d="M4-19.500Q-3 0 4 19.500L-6 19.500Q-14 0-6-19.500z" fill="${d}"/><path d="M2 4q-13 3-10 13q12 0 14-10z" fill="${d}"/><circle cx="19" cy="-4" r="4.600" fill="#fff"/><circle cx="20.500" cy="-4" r="2.500" fill="#0c2459"/></g>`;

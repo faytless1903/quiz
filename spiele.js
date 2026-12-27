@@ -37,7 +37,7 @@ const GAMES=[
 <g font-family="Outfit,sans-serif" font-weight="800" font-size="25" text-anchor="middle"><g fill="#12357f"><text x="54" y="56">5</text><text x="54" y="106">4</text></g><text x="54" y="156" fill="#e4503b">3</text><g fill="#a9c3f7"><text x="54" y="206">2</text><text x="54" y="256">1</text></g></g>
 <path d="M84 47h190M84 97h140M84 147h170" stroke="#a9c3f7" stroke-width="11" stroke-linecap="round"/>
 <circle cx="270" cy="164" r="50" fill="#5bc0ff" fill-opacity=".45" stroke="#0c2459" stroke-width="12"/><path d="M306 202l38 42" stroke="#0c2459" stroke-width="19" stroke-linecap="round"/></svg>`},
-  {ordner:'tiefgang/',titel:'Tiefgang',text:'Finde seltene Antworten und tauche möglichst tief.',
+  {ordner:'tiefgang/',titel:'Tauchgang',text:'Finde seltene Antworten und tauche möglichst tief.',
    bild:`<svg viewBox="0 0 370 290" aria-hidden="true"><rect width="370" height="290" fill="#5bc0ff"/><path d="M0 58q23-18 46 0t46 0 46 0 46 0 46 0 46 0 46 0 48 0v232H0z" fill="#2f6bff"/><path d="M0 130h370v160H0z" fill="#1b49b8"/><path d="M0 208h370v82H0z" fill="#0a1d52"/>
 <path d="M0 130h370M0 208h370" stroke="#ffffff55" stroke-width="3" stroke-dasharray="4 11" stroke-linecap="round"/><path d="M78 56v40M184 56v176M292 56v104" stroke="#fff" stroke-width="5" opacity=".6"/>
 <g><circle cx="78" cy="104" r="25" fill="#7be08a"/><circle cx="70" cy="100" r="3.4" fill="#0c2459"/><circle cx="86" cy="100" r="3.4" fill="#0c2459"/><path d="M70 112h16" stroke="#0c2459" stroke-width="3.6" stroke-linecap="round"/></g>

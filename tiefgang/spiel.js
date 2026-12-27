@@ -1,5 +1,5 @@
-// Tiefgang: Je seltener die richtige Antwort, desto tiefer taucht man und desto mehr Punkte gibt es.
-// Spielart 1 (Tauchgang): Alle antworten gleichzeitig. Spielart 2 (Luftblase): reihum, bis die Blase bei jemandem platzt.
+// Tauchgang: Je seltener die richtige Antwort, desto tiefer taucht man und desto mehr Punkte gibt es.
+// Spielart 1 (Gleichzeitig): Alle antworten gleichzeitig. Spielart 2 (Luftblase): reihum, bis die Blase bei jemandem platzt.
 const STUFE={10:['An der Oberfläche',.1],30:['Flaches Wasser',.32],60:['Dämmerzone',.56],85:['Tiefsee',.8],100:['Meeresgrund',1]};
 const EXTRA=300,MAXLEBEN=5,MINZUG=8000;        // Luftblase: Punkte für ein Extraleben, höchstens so viele Leben, Mindestzeit pro Zug (ms)
 // Sucht die Antwort in der Liste. Genaue Treffer gehen vor, sonst zählt die ähnlichste mit wenigen Tippfehlern.
@@ -13,17 +13,17 @@ function finde(f,text){
 const frageZu=q=>FR.find(f=>f.q===q);
 const herzen=n=>`<span class="hz" aria-label="${n} Leben">${'♥'.repeat(n)}</span>`;
 const lebt=id=>{const p=P(id);return H.g.leben[id]>0&&!!p?.on&&!p.weg};
-const ALLE=[{k:'m',t:'Spielart',a:[[1,'Tauchgang'],[2,'Luftblase']],d:1},{k:'n',t:'Fragen',a:[[5,'5'],[7,'7'],[10,'10'],[15,'15']],d:7},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[25,'25 s'],[40,'40 s']],d:25},{k:'l',t:'Leben',a:[[1,'1'],[2,'2'],[3,'3']],d:2}];
+const ALLE=[{k:'m',t:'Spielart',a:[[1,'Gleichzeitig'],[2,'Luftblase']],d:1},{k:'n',t:'Fragen',a:[[5,'5'],[7,'7'],[10,'10'],[15,'15']],d:7},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[25,'25 s'],[40,'40 s']],d:25},{k:'l',t:'Leben',a:[[1,'1'],[2,'2'],[3,'3']],d:2}];
 starte({
- key:'tief',titel:'Tiefgang',
+ key:'tief',titel:'Tauchgang',
  get min(){return setup?.cfg.m===2?2:1},
  get opts(){const m=setup?.cfg.m;return ALLE.filter(o=>!m||o.k==='m'||(m===2)===(o.k==='l'))},
- regeln:['Zu jeder Frage gibt es viele richtige Antworten. Je seltener deine ist, desto tiefer tauchst du: 10 bis 100 Punkte.','Steht eine Antwort nicht in der Liste, darfst du es gleich noch einmal versuchen. Kleine Tippfehler sind egal.','Tauchgang: Alle antworten gleichzeitig und verdeckt. Die erste gültige Antwort zählt.','Luftblase: Ihr antwortet reihum, nichts darf doppelt kommen. Platzt die Blase bei dir, verlierst du ein Leben. Wer übrig bleibt, gewinnt.'],
+ regeln:['Zu jeder Frage gibt es viele richtige Antworten. Je seltener deine ist, desto tiefer tauchst du: 10 bis 100 Punkte.','Steht eine Antwort nicht in der Liste, darfst du es gleich noch einmal versuchen. Kleine Tippfehler sind egal.','Gleichzeitig: Alle antworten zur selben Zeit und verdeckt. Die erste gültige Antwort zählt.','Luftblase: Ihr antwortet reihum, nichts darf doppelt kommen. Platzt die Blase bei dir, verlierst du ein Leben. Wer übrig bleibt, gewinnt.'],
  neu(){
   if(H.cfg.m===2){const r=mix(aktiv0()).map(p=>p.id);H.g={m:2,n:0,reihe:r,leben:Object.fromEntries(r.map(i=>[i,H.cfg.l])),luft:{},raus:[],dran:r[r.length-1]};return this.runde()}
   const l=ziehe(FR,x=>x.q,H.cfg.n).map(f=>f.q);H.g={m:1,n:0,total:l.length,l};this.frage();
  },
- // ---------- Tauchgang
+ // ---------- Gleichzeitig
  frage(){const g=H.g;g.q=g.l[g.n++];g.tips={};g.falsch={};g.tiefer=[];rein();phase('tauch',H.cfg.t)},
  aufl(){
   const g=H.g,da=new Set(Object.values(g.tips).map(t=>t.t));for(const[id,t]of Object.entries(g.tips))punkte(P(id),t.x);
