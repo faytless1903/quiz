@@ -5,25 +5,26 @@
 <title>Quiz</title>
 <meta name="description" content="Quizspiele für zwei bis zehn Leute, direkt im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#560716">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237d0f24'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='Impact,sans-serif' font-size='25' fill='%23fff4e6'%3EQ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&display=swap">
+<meta name="theme-color" content="#12357f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='24' fill='%23fff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:#7d0f24;color:#fff4e6;font:500 17px/1.45 Barlow,"Segoe UI",sans-serif}
-header{background:#560716;padding:clamp(28px,6vw,64px) max(5vw,16px,50vw - 580px)}
-h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:clamp(52px,9vw,96px)}
-header p{margin-block:10px 0;font-size:19px;color:#f3c4bd}
-main{padding:clamp(24px,4vw,44px) max(5vw,16px,50vw - 580px) 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
-a{display:flex;flex-direction:column;background:#fff4e6;color:#2b050c;border-radius:18px;overflow:hidden;text-decoration:none;box-shadow:0 8px 0 #3b040e;transition:transform .15s}
+body{margin:0;min-height:100vh;background:#12357f;color:#fff;font:500 18px/1.45 Outfit,"Segoe UI",sans-serif;padding:clamp(32px,5vw,64px) max(6vw,16px,50vw - 580px)}
+h1{margin:0;font-size:clamp(68px,9vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em}
+header p{margin:8px 0 0;font-size:clamp(18px,2vw,22px);color:#cfe0ff}
+main{margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+a,.leer{border-radius:32px;overflow:hidden}
+a{display:flex;flex-direction:column;background:#2f6bff;color:#fff;text-decoration:none;transition:transform .15s}
 a:hover{transform:translateY(-4px)}
-a:focus-visible{outline:4px solid #ffb01f;outline-offset:4px}
-a svg{display:block;width:100%;background:#2b050c}
-a div{padding:16px 18px 20px}
-h2{font-size:30px}
-a p{margin:7px 0 0}
+a:focus-visible{outline:4px solid #fff;outline-offset:4px}
+a svg{display:block;width:100%}
+a div{padding:22px 28px 28px}
+h2{margin:0;font-size:clamp(28px,3vw,38px);line-height:1.1;font-weight:700}
+a p{margin:4px 0 0}
+.leer{background:#0c2766;color:#a9c3f7;display:grid;place-items:center;min-height:160px;font-weight:600}
+@media(min-width:900px){a:first-child{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 </style>
 </head>
@@ -33,13 +34,17 @@ a p{margin:7px 0 0}
 <script>
 // Neues Spiel: Ordner anlegen und hier einen Eintrag ergänzen.
 const GAMES=[
-  {ordner:'higher-lower/',titel:'Higher or Lower',text:'Zieh die Karte auf die richtige Seite des Zahlenstrahls. 1 bis 10 Spieler.',
-   bild:`<svg viewBox="0 0 320 190" aria-hidden="true"><path d="M24 40h136" stroke="#6fc3ff" stroke-width="5"/><path d="M160 40h136" stroke="#ffb01f" stroke-width="5"/><path d="M34 30L22 40l12 10M286 30l12 10-12 10" fill="none" stroke-width="5" stroke="#fff4e6"/><path d="M160 28v24" stroke="#fff4e6" stroke-width="5"/>
-   <rect x="28" y="72" width="76" height="98" rx="9" fill="#6fc3ff" transform="rotate(-6 66 121)"/><rect x="216" y="72" width="76" height="98" rx="9" fill="#ffb01f" transform="rotate(6 254 121)"/><rect x="116" y="60" width="88" height="118" rx="10" fill="#fff4e6"/>
-   <path d="M158 70h4l2 40h-8zM154 110h12l3 24h-18zM148 134h24l2 6h-28zM149 140h11q-3 14-13 28h-13q12-14 15-28zM171 140h-11q3 14 13 28h13q-12-14-15-28z" fill="#8c5a3c"/>
-   <path d="M66 98v44M48 126l18 20 18-20M254 146v-44M236 118l18-20 18 20" fill="none" stroke="#2b050c" stroke-width="8"/></svg>`}
+  {ordner:'higher-lower/',titel:'Higher or Lower',text:'Zieh die Karte auf die richtige Seite. 1 bis 10 Spieler.',
+   bild:`<svg viewBox="0 0 760 290" aria-hidden="true">
+<rect width="380" height="290" fill="#5bc0ff"/><rect x="380" width="380" height="290" fill="#ff7a66"/>
+<path d="M60 48h640" stroke="#0c2459" stroke-width="8" stroke-linecap="round"/>
+<path d="M78 30L58 48l20 18M682 30l20 18-20 18" fill="none" stroke="#0c2459" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-5 170 180)"><rect x="100" y="92" width="140" height="172" rx="18" fill="#fff"/><path d="M150 236v-66h40v66zM154 170v-34h32v34zM154 136l16-28 16 28z" fill="#c9983f"/><circle cx="170" cy="154" r="11" fill="#fff"/><path d="M170 147v8l5 3" stroke="#0c2459" stroke-width="3" fill="none"/></g>
+<rect x="300" y="78" width="160" height="196" rx="20" fill="#fff"/><path d="M377 96h6l6 62h-18zM368 158h24l8 42h-40zM354 200h52l4 12h-60zM357 212h22q-6 26-26 46h-24q20-20 28-46zM403 212h-22q6 26 26 46h24q-20-20-28-46z" fill="#12357f"/>
+<g transform="rotate(5 590 180)"><rect x="520" y="92" width="140" height="172" rx="18" fill="#fff"/><path d="M587 104h6v30h-6zM580 134h20v28h-20zM572 162h36v32h-36zM564 194h52v44h-52z" fill="#7d8da8"/><path d="M590 104h3v30h7v28h8v32h8v44h-26z" fill="#5c6c88"/></g>
+</svg>`}
 ];
-document.getElementById('games').innerHTML=GAMES.map(g=>`<a href="${g.ordner}">${g.bild}<div><h2>${g.titel}</h2><p>${g.text}</p></div></a>`).join('');
+document.getElementById('games').innerHTML=GAMES.map(g=>`<a href="${g.ordner}">${g.bild}<div><h2>${g.titel}</h2><p>${g.text}</p></div></a>`).join('')+'<div class="leer">Platz für das nächste Spiel</div>';
 </script>
 </body>
 </html>
