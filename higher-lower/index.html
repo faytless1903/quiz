@@ -154,8 +154,8 @@ textarea{min-height:190px;resize:vertical}
 </form></dialog>
 <script>
 // Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
-const SUPABASE_WS='wss://deutodqxafjzrsnqqszg.supabase.co/realtime/v1/websocket';
-const SUPABASE_KEY='sb_publishable_5oGDLEsXLHzjh5fx8AKoqg_jJzYVRpF';
+const SUPABASE_WS='wss://qyqiijnfuakxqhtilivk.supabase.co/realtime/v1/websocket';
+const SUPABASE_KEY='sb_publishable_7b2rN3dIpoQl95c8Ei0UWw_MQ1vzLWU';
 
 // Kategorien: t Titel, lo/hi Wörter, u Einheit, y Jahreszahl, ca gerundet, d "Name|Wert"
 const CATS=[
@@ -519,16 +519,18 @@ function connect(room,on){
 
 /* ---------- Spielleitung (läuft nur beim Gastgeber) ---------- */
 const P=id=>H.pl.find(p=>p.id===id);
+const free=(name,id)=>{let n=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===n))n=name.slice(0,13)+' '+i++;return n};
+function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
 function addPlayer(id,name){
-  name=clip(name,16)||'Gast';let n=name,i=2;while(H.pl.some(p=>p.name===n))n=name.slice(0,13)+' '+i++;
-  H.pl.push({id,name:n,pts:0,lives:0,in:false,on:true,at:Date.now(),f:H.nf++%10});
+  name=clip(name,16)||'Gast';const n=free(name,id);
+  H.pl.push({id,raw:name,name:n,pts:0,lives:0,in:false,on:true,at:Date.now(),f:H.nf++%10});
 }
 function newRoom(name,mode){
   role=mode;const old=store.get('cfg')||{},ids=allCats().map(c=>c.id);
   const cats=(old.cats||ids).filter(c=>ids.includes(c));
   code=mode==='host'?rid(5):'';
   H={code,phase:'lobby',nf:0,cfg:{cats:cats.length?cats:ids,games:old.games||4,lives:old.lives||2,timer:old.timer??30,cards:old.cards||10},pl:[],deck:[],gi:0,g:null};
-  addPlayer(me,name);link();push();
+  addPlayer(me,name);if(code)setHash(code);link();push();
 }
 function startMatch(){H.pl.forEach(p=>p.pts=0);H.gi=0;H.deck=[];startGame()}
 function startGame(){
@@ -560,7 +562,7 @@ function act(id,k,dir){
   g.last={who:p.name,k,ok,up,out:p.lives<1,c:(g.last?.c||0)+1};turnOn();push();
 }
 function pub(){
-  const g=H.g;return{code:H.code,phase:H.phase,cfg:H.cfg,gi:H.gi,
+  const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
     pl:H.pl.map(({id,name,pts,lives,on,f,in:i})=>({id,name,pts,lives,on,f,in:i})),
     g:g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0})},left:H.phase==='play'&&H.cfg.timer?Math.max(0,H.end-Date.now()):0}
@@ -572,8 +574,8 @@ function push(){
 function hostMsg(m){
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
-    if(!p){if(H.pl.length>=10)return;addPlayer(String(m.id).slice(0,20),m.name);push();return}
-    p.at=Date.now();if(!p.on){p.on=true;push()}
+    if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
+    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}
   }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.dir)}
   else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;leaveCheck()}
 }
@@ -590,13 +592,18 @@ function link(){
   net?.close();net=null;linked=false;if(role==='local')return;
   net=connect(code,{link(v){linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&m.s?.pl){const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';if(!S.pl.some(p=>p.id===me))hello();else store.set('save',{role,code,me,at:seen});if(!same)draw()}
+      if(m.t==='state'&&m.s?.pl){const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';if(!S.pl.some(p=>p.id===me))hello();else{const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:seen})}if(!same)draw()}
+      else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Der Raum ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
       else if(m.t==='end'){quit(true);msg='Der Gastgeber hat den Raum geschlossen.';draw()}}});
 }
 const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast'});
+const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}};
+function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;if(code)setHash(code);link();push()}
+// Einladungslink: ohne Umweg in die Lobby. Lädt der Gastgeber neu, macht er als Gastgeber weiter.
+function boot(){const c=ONLINE?location.hash.slice(1).toUpperCase():'',s=store.get('save');if(!/^[A-Z0-9]{5}$/.test(c))return draw();if(s?.role==='host'&&s.code===c&&s.me===me)resume();else join(c)}
 function join(c){
   code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
-  role='guest';S=null;H=null;seen=0;joinAt=Date.now();msg='';link();draw();
+  role='guest';S=null;H=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw();
 }
 let joinAt=0,n=0,drag=null,noClick=0;
 function quit(silent){
@@ -625,15 +632,14 @@ const heart=o=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-6 8
 const hosting=()=>role!=='guest';
 
 function home(){
-  const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local'||ONLINE),h=ONLINE?location.hash.slice(1).toUpperCase():'';
-  const inv=/^[A-Z0-9]{5}$/.test(h)?h:'';
+  const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local'||ONLINE);
   return `<div class="home"><section class="demo"><h1>Higher or Lower</h1>
   <div class="duel"><div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M56 6h8l3 58h-14zM49 64h22l5 40H44zM40 104h40l3 9H37zM41 113h17q-5 22-20 49H20q17-24 21-49zM79 113H62q5 22 20 49h18q-17-24-21-49z" fill="#8c5a3c"/><path d="M60 6h4l3 58h-7zM60 64h11l5 40H60z" fill="#6b3f28"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Eiffelturm</b><span>330 m</span></div>
   <div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M58 2h4v46h-4z" fill="#c7253e"/><path d="M58 12h4v8h-4zM58 28h4v8h-4z" fill="#fff"/><path d="M55 60h10l5 102H50z" fill="#b9b4ad"/><path d="M60 60h5l5 102H60z" fill="#8f8a84"/><circle cx="60" cy="58" r="15" fill="#d9dde0"/><path d="M60 43a15 15 0 0 1 0 30q9-14 0-30z" fill="#9ba3a8"/><path d="M45 56h30v5H45z" fill="#2b4a5e"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Berliner Fernsehturm</b><span>${teaser?'368 m':'?'}</span></div></div>
   ${teaser?`<p class="say ${teaser==='hi'?'good':'wrong'}">${teaser==='hi'?'Richtig, der Fernsehturm ist höher.':'Leider nein, der Fernsehturm ist höher.'}</p>`:'<div class="pick"><button id="t-lo" class="lo">Niedriger</button><button id="t-hi" class="hi">Höher</button></div>'}</section>
   <section class="start">${ONLINE?'<a class="home-l" href="../">Alle Spiele</a>':''}<h1 class="mob">Higher or Lower</h1>
   <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(store.get('name')||'')}"></label>
-  ${ONLINE?`${inv?`<button id="b-inv" class="main" data-c="${inv}">Raum ${inv} beitreten</button>`:''}<button id="b-new" class="${inv?'':'main'}">Raum erstellen</button>
+  ${ONLINE?`<button id="b-new" class="main">Raum erstellen</button>
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>`
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
   <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
@@ -644,7 +650,8 @@ function lobby(){
   const h=hosting(),c=S.cfg,o=(id,l,v,a)=>`<label for="${id}">${l}<select id="${id}">${a.map(([x,t])=>`<option value="${x}" ${x==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
   return `<div class="wrap"><div class="bar"><h1>Higher or Lower</h1><button id="b-quit">Verlassen</button></div><div class="lobby"><section>
   ${S.code?`<div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status"></span></div>`:''}
-  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me&&S.code?' (du)':''}${p.on?'':' – offline'}</span>${role==='local'&&S.pl.length>1?`<button class="link" data-rm="${e(p.id)}">Entfernen</button>`:''}</li>`).join('')}</ul>
+  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me&&S.code?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>${role==='local'&&S.pl.length>1?`<button class="link" data-rm="${e(p.id)}">Entfernen</button>`:''}</li>`).join('')}</ul>
+  ${S.code?`<form id="f-name" class="join" style="margin-top:14px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(store.get('name')||'')}"><button>Name ändern</button></form>`:''}
   ${role==='local'?`<form id="f-add" class="join" style="margin-top:10px"><input id="add" maxlength="16" placeholder="Name" aria-label="Name des Mitspielers"><button ${S.pl.length>9?'disabled':''}>Hinzufügen</button></form>`:''}</section>
   <section><h2>Kategorien</h2>${h?`<div class="cats">${allCats().map(x=>`<label for="c-${e(x.id)}"><input type="checkbox" id="c-${e(x.id)}" data-cat="${e(x.id)}" ${c.cats.includes(x.id)?'checked':''}>${e(x.t)}${own.includes(x)?`<button class="link" data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">Löschen</button>`:''}</label>`).join('')}</div>
   <button class="link" id="b-own">Eigene Kategorie anlegen</button>
@@ -680,9 +687,9 @@ function final(){
 }
 function draw(){
   if(drag){drag.late=true;return}
-  const f=document.activeElement,id=f?.id,keep=['name','code','add'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart;
+  const f=document.activeElement,id=f?.id,keep=['name','code','add','myname'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart;
   app.style.height=role?'':'100%';
-  app.innerHTML=!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
+  app.innerHTML=!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save')?.role==='host'&&store.get('save').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
@@ -694,10 +701,9 @@ app.addEventListener('click',ev=>{
   if(i==='t-lo'||i==='t-hi'){teaser=i.slice(2);draw()}
   else if(i==='b-new'){if(v=nameOk())newRoom(v,'host')}
   else if(i==='b-local'){if(v=nameOk())newRoom(v,'local')}
-  else if(i==='b-inv'){if(nameOk())join(d.c)}
-  else if(i==='b-re'){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;link();push()}
+  else if(i==='b-re'){net?.close();net=null;resume()}
   else if(i==='b-quit'){quit();draw()}
-  else if(i==='b-copy'){const u=location.href.split('#')[0]+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
+  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
   else if(i==='b-start')startMatch();
   else if(i==='b-next'){if(H.gi>=H.cfg.games)H.phase='end',push();else startGame();scrollTo(0,0)}
   else if(i==='b-again'){H.phase='lobby';H.g=null;push()}
@@ -727,6 +733,7 @@ app.addEventListener('change',ev=>{const t=ev.target;if(!H)return;
   if(t.dataset.cat){const s=new Set(H.cfg.cats);t.checked?s.add(t.dataset.cat):s.delete(t.dataset.cat);if(s.size)H.cfg.cats=[...s];setCfg()}
   else if(/^s-/.test(t.id)){H.cfg[t.id.slice(2)]=+t.value;setCfg()}});
 app.addEventListener('submit',ev=>{ev.preventDefault();
+  if(ev.target.id==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello();return}
   if(ev.target.id==='f-join'){if(nameOk())join($('code').value)}
   else{const v=clip($('add').value,16);if(v){$('add').value='';addPlayer(rid(12),v);push();$('add').focus()}}});
 $('o-x').onclick=()=>$('dlg').close();
@@ -738,8 +745,8 @@ $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   $('o-e').textContent=err;if(err)return;
   const w=i=>clip($(i).value,50),c={id:'own'+rid(6),t:w('o-t'),lo:w('o-lo'),hi:w('o-hi'),u:w('o-u'),d:rows.map(r=>r.join('|')).join('\n')};
   own.push(c);store.set('own',own);H.cfg.cats.push(c.id);$('own').reset();$('dlg').close();setCfg()};
-addEventListener('hashchange',()=>{if(!role)draw()});
-draw();
+addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
+boot();
 }
 </script>
 </body>
