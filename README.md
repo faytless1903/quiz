@@ -10,6 +10,10 @@
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
 
+## Fotoraten
+
+`fotoraten/fotos.js` enthält pro Zeile ein Foto von Wikimedia Commons: Kategorie, gültige Antworten (mit Strichpunkt), Pfad, Maße, Startpunkt des Zooms in Prozent, Anfangsvergrößerung, Fotograf und Lizenz. Die Fotos liegen nicht im Projekt, die Browser laden sie direkt von Wikimedia.
+
 ## Fragenwand
 
 `fragenwand/fragen.js`: Kategorien mit Hinweisen in fünf Schwierigkeiten und je einer Finalfrage. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.

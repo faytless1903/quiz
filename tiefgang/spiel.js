@@ -73,7 +73,7 @@ starte({
   const taucher=(p,k)=>{const t=a&&g.tips[p.id],f=a&&!t&&g.falsch[p.id];
    return `<div class="tau ${t?'st'+t.x:''} ${p.ok&&!a?'ab':''}" style="--f:${t?STUFE[t.x][1]:0};--i:${k}"><div class="tk">${face(p.f)}<span><small>${e(p.name)}</small><b>${t?e(t.t):a?(f?e(f):'–'):p.ok?'abgetaucht':'überlegt'}</b>${f?'<small>nicht in der Liste</small>':''}</span>${t?`<em>+${t.x}</em>`:f&&host?`<button data-gilt="${e(p.id)}">Gelten lassen</button>`:''}</div></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+
-  `<div class="meer ${n>5?'viele':''}" style="--n:${n}"><svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
+  `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
   ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort, je seltener desto besser"><button class="main">Abtauchen</button></form>`:''}
   <p class="sub ${i?.hint&&!a?'bad':''}" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':i?.hint?e(i.hint):'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.'}</p>
@@ -84,12 +84,14 @@ starte({
   const sitz=(id,k)=>{const p=S.pl.find(p=>p.id===id),w=-Math.PI/2+k*2*Math.PI/n,l=g.leben[id]||0,x=g.wort[id],an=!p0&&g.dran===id;
    return `<div class="sitz ${an?'an':''} ${l<1||!p?.on||p.weg?'raus':''} ${p0&&g.opfer===id?'opfer':''}" style="--x:${(50+39*Math.cos(w)).toFixed(1)}%;--y:${(50+(n>6?41:38)*Math.sin(w)).toFixed(1)}%">${face(p?.f||0)}<span><b>${e(nm(id))}</b>${l>0?herzen(l):'<small>raus</small>'}<small class="w">${an?'überlegt …':x?`${e(x.t)} <em>+${x.x}</em>`:'–'}</small><i style="--l:${Math.min(100,(g.luft[id]||0)/EXTRA*100)}%"></i></span></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Runde ${g.n}</span>`)+
-  `<div class="becken"><div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
+  `<div class="becken">${DEKO}<div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
   ${mein?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button></form>`:''}
   <p class="sub ${i?.hint&&!p0?'bad':''}" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):mein&&i.hint?e(i.hint):g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
   ${host&&p0?fuss('Weiter'):''}`;
  },
- nach(){const x=$('tief'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ // Damit die Fische bei neuer Frage weiterschwimmen statt neu zu starten, beginnt die Bewegung an der laufenden Uhrzeit.
+ nach(){const d=document.querySelector('.deko');if(d&&!d.da){d.da=1;document.documentElement.style.setProperty('--t',`-${(performance.now()/1000).toFixed(2)}s`)}
+  const x=$('tief'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
  klick(b,d){if(d.gilt)sende({gilt:d.gilt})},
  absenden(f){if(f!=='f-tief')return;const x=$('tief'+S.z),t=clip(x.value,40);if(!t)return;x.value='';sende({t})},
  auto(){const x=$('tief'+S.z);if(x&&S.g.m===1&&clip(x.value,40))sende({t:x.value})}
