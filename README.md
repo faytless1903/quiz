@@ -26,6 +26,7 @@
 ## Siedler
 
 - `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/spiel.js`: Oberfläche.
+- Erweiterungen: `see` (Seefahrer, Szenario „Zu neuen Ufern“ für 3 und 4 Spieler) und `sr` (Städte & Ritter), einzeln oder zusammen wählbar. Die Karten stehen in `PLAN` in `regeln.js`.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
 
 ## Decknamen
