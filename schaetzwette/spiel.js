@@ -9,12 +9,16 @@ function lies(t){
 }
 // Bei Einheit „Mio.“ zählt eine Eingabe wie „83 Mio“ als 83
 const eingabe=(g,t)=>{let x=lies(t);if(x!=null&&/^Mio/.test(g.u)&&/[a-z]/i.test(t))x=x/1e6;return x};
-const LOHN=[3,2,1];                              // Punkte für Platz 1, 2 und 3
+const LOHN=[3,2,1];                              // Punkte für Platz 1, 2 und 3, wenn die Schätzung nah genug dran ist
+// Bis „nah“ gibt es volle Punkte, bis „fern“ einen weniger, darüber nichts. Zahlen: 20 % und 50 % der richtigen Antwort.
+// Jahreszahlen: 5 und 15 Jahre, bei lange zurückliegenden Ereignissen entsprechend mehr.
+const grenzen=(f,v)=>{if(f.y){const alt=new Date().getFullYear()-v;return[Math.max(5,alt*.1),Math.max(15,alt*.25)]}return[v*.2,Math.max(v*.5,Number.isInteger(v)?1:0)]};
+function lohn(f,v,d,platz){const[nah,fern]=grenzen(f,v),x=(LOHN[platz-1]||0)-(d>nah*1.000001?1:0),p=d>fern*1.000001?0:Math.max(0,x);return platz===1?Math.max(1,p):p}
 const TOPF={mix:FRAGEN};for(const k of KAT)TOPF[k.id]=k.d.split('\n').map(l=>{const i=l.lastIndexOf('|');return{id:k.id+':'+l.slice(0,i),k:k.id,name:l.slice(0,i),v:+l.slice(i+1)}});
 starte({
  key:'schaetz2',titel:'Schätzrunde',min:2,cats:[{id:'mix',t:'Gemischte Fragen',icon:'<path d="M17 17q0-9 8-9t8 8q0 6-8 9v6M25 40v.1"/>'},...KAT.map(c=>({id:c.id,t:c.t,icon:ICON[c.id]}))],
  text:'Keiner weiß es genau. Wer am nächsten dran ist, punktet.',
- regeln:['Alle schätzen gleichzeitig und verdeckt dieselbe Zahl.','Die beste Schätzung bekommt 3 Punkte, die zweitbeste 2, die drittbeste 1.','Wer gleich nah dran ist, bekommt gleich viele Punkte.'],
+ regeln:['Alle schätzen gleichzeitig und verdeckt dieselbe Zahl.','Die beste Schätzung bekommt 3 Punkte, die zweitbeste 2, die drittbeste 1.','Mehr als 20 % daneben gibt 1 Punkt weniger, mehr als 50 % gar nichts. Bei Jahreszahlen zählt der Abstand in Jahren.','Die beste Schätzung bekommt immer mindestens 1 Punkt.'],
  leute:'Für 2 bis 10 Spieler.',
  opts:[{k:'n',t:'Fragen',a:[[10,'10'],[15,'15'],[20,'20'],[30,'30']],d:10},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[40,'40 s'],[60,'60 s']],d:40}],
  neu(){
@@ -31,7 +35,7 @@ starte({
  aufl(){
   const g=H.g,von={},weit=v=>+Math.abs(v-g.v).toPrecision(9);for(const[id,v]of Object.entries(g.tips))(von[v]??=[]).push(id);
   const l=Object.keys(von).map(v=>({v:+v,von:von[v],d:weit(+v)})).sort((a,b)=>a.d-b.d);
-  for(const f of l){f.platz=1+l.filter(x=>x.d<f.d).reduce((s,x)=>s+x.von.length,0);f.pkt=LOHN[f.platz-1]||0;for(const id of f.von)punkte(P(id),f.pkt)}
+  for(const f of l){f.platz=1+l.filter(x=>x.d<f.d).reduce((s,x)=>s+x.von.length,0);f.pkt=lohn(g.f,g.v,f.d,f.platz);for(const id of f.von)punkte(P(id),f.pkt)}
   g.felder=l;phase('aufl',0);
  },
  act(p,a){const g=H.g;if(g.ph==='tipp'&&typeof a.v==='number'&&isFinite(a.v)&&a.v>=0&&a.v<1e15&&g.tips[p.id]==null)g.tips[p.id]=a.v},
@@ -49,7 +53,7 @@ starte({
   const wer=x=>x.von.map(id=>S.pl.find(p=>p.id===id)).filter(Boolean),n=Math.max(1,g.felder.length);
   const weg=x=>!x.d?'genau richtig':f.y?`${x.d===1?'1 Jahr':x.d+' Jahre'} daneben`:wert(f,x.d)+' daneben';
   return kopf(`${e(f.name)}${f.q?': '+e(f.q):''}`,chips)+`<p class="loes">Richtig ist: ${f.ca?'ca. ':''}${e(wert(f,g.v))}</p>
-  <div class="feldbox" style="display:grid"><div class="felder" style="--n:${n}">${g.felder.map(x=>`<div class="feld ${x.platz===1?'sieg':''}"><div class="k"><span class="koepfe">${wer(x).map(p=>face(p.f)).join('')}</span><small>${e(wer(x).map(p=>p.name).join(', '))}</small><b>${e(wert(f,x.v))}</b><i>${e(weg(x))}</i></div><span class="z">${x.pkt?`+${x.pkt} ${x.pkt===1?'Punkt':'Punkte'}`:'0 Punkte'}</span></div>`).join('')||'<p class="sub" style="text-align:center">Niemand hat geschätzt.</p>'}</div></div>
+  <div class="feldbox" style="display:grid"><div class="felder" style="--n:${n}">${g.felder.map(x=>`<div class="feld ${x.platz===1?'sieg':''}"><div class="k"><span class="koepfe">${wer(x).map(p=>face(p.f)).join('')}</span><small>${e(wer(x).map(p=>p.name).join(', '))}</small><b>${e(wert(f,x.v))}</b><i>${e(weg(x))}</i></div><span class="z">${x.pkt?`+${x.pkt} ${x.pkt===1?'Punkt':'Punkte'}`:x.platz<4?'zu weit weg':'0 Punkte'}</span></div>`).join('')||'<p class="sub" style="text-align:center">Niemand hat geschätzt.</p>'}</div></div>
   ${leiste(p=>[p.plus?`+${p.plus} ${p.plus===1?'Punkt':'Punkte'}`:'keine Punkte',p.plus>0])}${fuss(weiterText())}`;
  },
  nach(){const x=$('tipp'+S.z),l=$('lesen');if(x&&l&&!x.oninput){x.oninput=()=>{const v=eingabe(S.g.f,x.value);l.textContent=!x.value.trim()?'\u00a0':v==null?'Das ist keine Zahl.':'Du meinst: '+wert(S.g.f,v)};x.focus({preventScroll:true})}},
