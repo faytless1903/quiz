@@ -1,7 +1,7 @@
 // Fotos von Wikimedia Commons, sie werden beim Spielen von dort geladen.
 // Kategorie|Lösung;weitere gültige Antworten|Pfad auf Commons|Breite|Höhe|Startpunkt x %|y %|Vergrößerung am Anfang|Fotograf|Lizenz
 const FOTOS=`
-ding|Ampel;Verkehrsampel|9/91/Modern_British_LED_Traffic_Light.jpg|2112|2816|48|45|12|Unisouth|CC BY 3.0
+ding|Ampel;Verkehrsampel|9/91/Modern_British_LED_Traffic_Light.jpg|2112|2816|52|27|12|Unisouth|CC BY 3.0
 ding|Büroklammer;Büroklammern|9/94/Wanzijia.jpg|2440|2115|40|60|14|Hawyih|gemeinfrei
 ding|Dartscheibe;Dart;Darts;Dartpfeile;Dartpfeil;Zielscheibe|f/fb/Darts_in_a_dartboard.jpg|3008|2000|35|60|14|PeterPan23|gemeinfrei
 ding|Espressokocher;Mokkakanne;Bialetti;Kaffeekocher|4/4f/Moka_Express_Bialetti.png|1126|1294|42|75|8|Bialetti Industrie|CC BY-SA 4.0
@@ -24,7 +24,7 @@ ding|Schachfiguren;Schach;Schachfigur|4/4e/Chess_pieces_close_up.jpg|6720|4480|5
 ding|Schere|9/97/Standard_household_scissors.jpg|1800|1800|72|48|12|Doggerelblogger|CC BY-SA 4.0
 ding|Schreibmaschine|b/b7/MEK_II-371.jpg|3617|3450|45|30|14|GodeNehler|CC BY-SA 4.0
 ding|Schwamm;Spülschwamm;Putzschwamm|7/75/Éponge_type_3_(1).jpg|3388|2343|50|40|14|Lionel Allorge|CC BY-SA 3.0
-ding|Spielkarten;Karten;Spielkarte;Pokerkarten|5/58/AcetoFive.JPG|3648|2736|45|50|14|Ron Maijen|CC BY-SA 3.0
+ding|Spielkarten;Karten;Spielkarte;Pokerkarten|5/58/AcetoFive.JPG|3648|2736|67|53|14|Ron Maijen|CC BY-SA 3.0
 ding|Stacheldraht;Stacheldrahtzaun|e/e8/Rusted_barbed_wire.jpg|4000|2667|50|55|14|Prosthetic Head|CC BY-SA 4.0
 ding|Streichholz;Zündholz|6/60/Friction_d'une_allumette.jpg|4432|3324|62|50|14|Yann SEGALEN|CC BY-SA 4.0
 ding|Taschenuhr;Uhr|f/fe/Pocket_Watch_(Savonette).jpg|5862|3908|40|55|14|ElooKoN|CC BY-SA 4.0
@@ -97,7 +97,7 @@ tiere|Meeresschildkröte;Schildkröte;Wasserschildkröte|6/6e/Chelonia_mydas_is_
 tiere|Nashorn;Breitmaulnashorn|f/ff/081_White_rhinoceros_(male)_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg|3845|2563|60|45|14|Giles Laurent|CC BY-SA 4.0
 tiere|Nilpferd;Flusspferd;Hippo|f/f2/Portrait_Hippopotamus_in_the_water.jpg|4117|2745|60|35|14|Muhammad Mahdi Karim|CC BY-SA 4.0
 tiere|Oktopus;Krake;Tintenfisch|5/57/Octopus2.jpg|2704|2058|55|50|14|albert kok|CC BY-SA 3.0
-tiere|Panda;Pandabär;Großer Panda|0/0f/Grosser_Panda.JPG|4272|2848|50|60|14|J. Patrick Fischer|CC BY-SA 3.0
+tiere|Panda;Pandabär;Großer Panda|0/0f/Grosser_Panda.JPG|4272|2848|50|48|14|J. Patrick Fischer|CC BY-SA 3.0
 tiere|Papagei;Ara|e/ec/Ara_ararauna_Luc_Viatour.jpg|2936|2267|35|28|14|Luc Viatour|CC BY 2.0
 tiere|Pfau;Pfauenfeder;Pfauenfedern|c/c5/Peacock_Plumage.jpg|5184|3174|57|75|14|Jatin Sindhu|CC BY-SA 4.0
 tiere|Pinguin|0/08/South_Shetland-2016-Deception_Island–Chinstrap_penguin_(Pygoscelis_antarctica)_04.jpg|2312|3468|60|38|10|Godot13|CC BY-SA 4.0
