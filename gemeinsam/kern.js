@@ -46,6 +46,12 @@ const aktiv=()=>H.pl.filter(p=>p.in&&p.on);
 const ich=()=>S?.pl.find(p=>p.id===me);
 const rest=()=>S?.left?Math.max(0,Math.ceil((dead-Date.now())/1000)):0;
 
+// Lebenszeichen: Jede Nachricht zählt bei Supabase einmal fürs Senden und einmal je Empfänger, deshalb nur so oft wie nötig.
+// Läuft gerade ein Spiel, meldet sich die Lobby dahinter noch seltener. Wer länger als FERN nichts von sich hören lässt, gilt als offline
+// (über 60 s, weil Browser Tabs im Hintergrund nur einmal pro Minute arbeiten lassen).
+let gesendet=0,warRuhe=false;
+const ruhe=()=>IST_LOBBY&&!!S?.spiel,TAKT=()=>ruhe()?60000:20000,FERN=()=>ruhe()?200000:70000;
+
 /* ---------- Verbindung ---------- */
 function connect(room,on){
  let ws,ref=0,beat,wait=600,stop=false,ok=false;const topic='realtime:quiz-'+G.key+'-'+room;
@@ -97,7 +103,7 @@ function ziehe(liste,id,anz){
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
  pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
  g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0}}
-function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
+function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;gesendet=Date.now();net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
  if(H.phase==='play'&&p.in&&z===H.z){G.act(p,a);G.weiter()}
@@ -114,12 +120,13 @@ function hostMsg(m){
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
  else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.g&&p.frage===H.z0)p.in=true;push()}}
- else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;p.left=true;leaveCheck()}
+ else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=m.zu?Date.now()-FERN()-1:0;p.left=true;leaveCheck()}
 }
 function leaveCheck(){
  let ch=false;const now=Date.now();
- for(const p of H.pl)if(p.id!==me&&!p.bot&&p.on&&now-p.at>16000){p.on=false;ch=true}
- if(H.phase==='lobby'){const l=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||l!==H.pl.length}
+ if(warRuhe!==ruhe()){warRuhe=ruhe();for(const p of H.pl)if(p.on)p.at=now}
+ for(const p of H.pl)if(p.id!==me&&!p.bot&&p.on&&now-p.at>FERN()){p.on=false;ch=true}
+ if(H.phase==='lobby'){const l=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<FERN()+60000));ch=ch||l!==H.pl.length}
  if(ch&&H.phase==='play')G.weiter();
  if(ch)push();
 }
@@ -127,7 +134,7 @@ function leaveCheck(){
 /* ---------- Mitspielen ---------- */
 function link(){
  net?.close();net=null;linked=false;lostAt=Date.now();
- net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
+ net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
   msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(role==='host')return hostMsg(m);
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=(p.f|0)%10});
@@ -140,7 +147,7 @@ function link(){
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
-const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S,a:offen});
+const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen})}; // neu: aktuellen Stand anfordern
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
@@ -193,7 +200,7 @@ function draw(){const app=$('app');
   if(Q&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};
  const v=!role?'h':!S?'w':!Q?'l':setup?'c':S.phase==='lobby'?'l':S.phase==='end'?'e':'g';
  const html=v==='c'?create():v==='h'?G.home?.()||'':v==='w'?`<div class="wrap"><div class="bar">${Q?zurueck():'<button id="b-quit">Abbrechen</button>'}<h1>${Q?e(G.titel):'Raum '+e(code)}</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
- :v==='l'?(Q?warteraum(e(G.titel),regelliste(),leute()):G.lobby()):v==='e'?final():`<div class="wrap spiel">${role==='guest'?`<p id="lag" class="bad" ${Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>`:''}${G.zeige()}</div>`;
+ :v==='l'?(Q?warteraum(e(G.titel),regelliste(),leute()):G.lobby()):v==='e'?final():`<div class="wrap spiel">${role==='guest'?`<p id="lag" class="bad" ${Date.now()-seen>FERN()?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>`:''}${G.zeige()}</div>`;
  app.style.height=v==='h'?'100%':'';
  if(v!==letzte){letzte=v;app.innerHTML=html;scrollTo(0,0)}else{const t=document.createElement('template');t.innerHTML=html;abgleich(app,t.content)}
  if(v==='g')G.nach?.();G.immer?.();
@@ -222,11 +229,11 @@ function absenden(ev){ev.preventDefault();const f=ev.target.id;
 function takt(){n++;
  if(H){leaveCheck();if(H.phase==='play')G.bot?.();
   if(H.phase==='play'&&H.end&&Date.now()>H.end+900){G.zeit();push()}
-  else if(n%5===0){S=pub();net?.send({t:'state',s:S})}
+  else if(Date.now()-gesendet>=TAKT()-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
  }else if(role==='guest'){
-  const drin=!!ich();if(n%(offen?1:drin?5:2)===0)hello();
+  const drin=!!ich();if(Date.now()-gesendet>=(offen?1000:drin?TAKT():Date.now()-joinAt>30000?10000:2000)-500)hello();
   if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
-  const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>15000)}
+  const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN())}
  $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
 }
 // Kurz vor Ablauf wird abgeschickt, was schon eingetippt ist
@@ -246,7 +253,8 @@ function starte(spiel){
  bc=!Q&&window.BroadcastChannel?new BroadcastChannel('quiz-'+G.key):null;
  if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
  setInterval(takt,1000);setInterval(uhr,200);
- addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest')hello()});
+ addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
+ addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: gleich als offline melden
  if(!Q)addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
  boot();
 }

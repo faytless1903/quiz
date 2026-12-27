@@ -42,7 +42,7 @@ starte({
   <section class="wahl"><h2>${h?'Was wollt ihr spielen?':'Spiele'}</h2><div class="spiele">${GAMES.map(x=>kachel(x,x===(l||g),h&&!l?'button':'div').replace('class="spiel-k"',`class="spiel-k ${x===(l||g)?'an':''}"`)).join('')}</div>
   <div class="los"><p><b>${e((l||g).titel)}</b><span>${e((l||g).text)}${bots&&!(l||g).bots?' <em>Bots spielen hier nicht mit.</em>':''}</span></p>${l?'<button id="b-da" class="main go">Zurück ins Spiel</button>'
    :h?`<button id="b-los" class="main go" ${fehlt||viele?'disabled':''}>${fehlt?`Ab ${g.min} Spielern`:viele?`Bis ${g.max} Spieler`:'Spielen'}</button>`:`<span class="bad">${e(admin)} sucht das Spiel aus.</span>`}</div>
-  ${!h&&Date.now()-seen>15000?'<p class="bad">Der Admin ist gerade nicht erreichbar.</p>':''}</section></div></div>`},
+  ${!h&&Date.now()-seen>FERN()?'<p class="bad">Der Admin ist gerade nicht erreichbar.</p>':''}</section></div></div>`},
  benannt(){tauf=false},
  immer:zeigeSpiel,
  fertig:()=>false,weiter(){},act(){},

@@ -301,8 +301,8 @@ function giveUp(p){
 function toLobby(){H.phase='lobby';H.g=null;push()}
 function leaveCheck(){
   let ch=false;const now=Date.now();
-  for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>16000){p.on=false;ch=true}
-  if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||n!==H.pl.length}
+  for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>FERN){p.on=false;ch=true}
+  if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<FERN+60000));ch=ch||n!==H.pl.length}
   if(H.phase==='play'&&isOver()){turnOn();ch=true}
   else if(H.phase==='play'&&(!P(H.g.turn)?.on||P(H.g.turn).weg)&&H.pl.some(p=>p.on&&!p.weg&&p.in&&p.lives>0)){turnOn();ch=true}
   if(ch)push();
@@ -311,14 +311,16 @@ function leaveCheck(){
 /* ---------- Mitspielen ---------- */
 function link(){
   net?.close();net=null;linked=false;if(role==='local')return;
-  lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
+  lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
       if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=(p.f|0)%10});
         if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-        const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
+        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}}});
 }
-const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S});
+// Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
+const TAKT=20000,FERN=70000;let gesendet=0;
+const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu})};
 function resume(){const s=store.get('save2');me=s.me;store.set('id',me,sessionStorage);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;link();push()}
 // Raum, Kennung und Name kommen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
 function boot(){
@@ -342,16 +344,17 @@ setInterval(()=>{
   n++;
   if(H){leaveCheck();
     if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
-    else if(role==='host'&&n%6===0){S=pub();net?.send({t:'state',s:S})}
+    else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
   }else if(role==='guest'){
-    const inside=S?.pl.some(p=>p.id===me);if(n%(inside?5:2)===0)hello();
+    const inside=S?.pl.some(p=>p.id===me);if(Date.now()-gesendet>=(inside?TAKT:Date.now()-joinAt>30000?10000:2000)-500)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
-    const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>15000);
+    const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
   const t=$('time');if(t&&S?.left)t.textContent=Math.max(0,Math.ceil((dead-Date.now())/1000))+' s';
 },1000);
-addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='guest')hello()});
+addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='guest'&&Date.now()-seen>3000)hello(true)});
+addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
 
 /* ---------- Darstellung ---------- */
 const FC=['#ff8a5c','#ffd23f','#7be08a','#6fc3ff','#f59ad0','#c9b3ff','#ffffff','#5fd6c4','#e8c08a','#b7e04c'];
@@ -388,7 +391,7 @@ function game(){
     :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
   const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${tried(y).length?'must':''}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
   return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}</div>
-  <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
+  <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <p class="turn">${turn}</p>
   <div class="board ${mine&&sel!=null?'legen':''}" id="board" style="--n:${lie.length}"><span class="dir">${cap(e(g.lo))}</span>${row}<span class="dir hi-dir">${cap(e(g.hi))}</span></div>
   <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}${L?.out?' '+e(L.who)+' scheidet aus.':''}</p>

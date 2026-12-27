@@ -165,8 +165,8 @@ function hostMsg(m){
 function toLobby(){H.phase='lobby';H.run='';H.cur=null;H.err='';H.end=0;push()}
 function leaveCheck(){
   let ch=false;const t=Date.now();
-  for(const p of H.pl)if(p.id!==me&&p.on&&t-p.at>16000){p.on=false;ch=true}
-  if(H.phase==='lobby'){const k=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&t-p.at<60000));ch=ch||k!==H.pl.length}
+  for(const p of H.pl)if(p.id!==me&&p.on&&t-p.at>FERN){p.on=false;ch=true}
+  if(H.phase==='lobby'){const k=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&t-p.at<FERN+60000));ch=ch||k!==H.pl.length}
   if(ch)H.phase==='play'&&allDone()?reveal():push();
 }
 
@@ -179,13 +179,15 @@ function clean(s){       // Nachrichten kommen von außen: nur erwartete Werte �
 }
 function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
-  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
+  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
       if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
     }});
 }
-const hello=()=>net?.send({t:'hi',id:me,name:Q.name||'Gast',need:!S});
+// Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
+const TAKT=20000,FERN=70000;let gesendet=0;
+const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:Q.name||'Gast',need:!S||!!neu})};
 function resume(){
   const s=store.get('save');
   role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());link();
@@ -206,16 +208,17 @@ const secs=()=>Math.max(0,Math.ceil((dead-Date.now())/1000));
 setInterval(()=>{
   n++;
   if(H){if(H.end&&Date.now()>=H.end&&['load','play','reveal'].includes(H.phase))step();
-    if(n%4===0)leaveCheck();if(H&&n%24===0){S=pub();net?.send({t:'state',s:S})}}
+    if(n%4===0)leaveCheck();if(H&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}}
   else if(role==='guest'){
-    if(n%(S?.pl.some(p=>p.id===me)?20:8)===0)hello();
+    if(Date.now()-gesendet>=(S?.pl.some(p=>p.id===me)?TAKT:Date.now()-joinAt>30000?10000:2000)-200)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
-    const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>15000);
+    const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);tick();
 },250);
 function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
-addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest')hello()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
+addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
 
 /* ---------- Ton ---------- */
 const STILL='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
