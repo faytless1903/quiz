@@ -21,10 +21,10 @@ function zeigeSpiel(){
 }
 const kachel=(g,an,tag)=>`<${tag} class="spiel-k" ${tag==='button'?`data-spiel="${g.ordner}" aria-pressed="${an}"`:''}>${g.bild}<span>${e(g.titel)}</span></${tag}>`;
 starte({
- key:'lobby',titel:'Quiz',min:1,opts:[],
+ key:'lobby',titel:'Quizless',min:1,opts:[],
  mehr:()=>({spiel:H.spiel||null,wahl:H.wahl||GAMES[0].ordner,siege:H.siege||{}}),
  home(){const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
-  return `<div class="wrap anfang"><section><h1>Quiz</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,false,'div')).join('')}</div></section>
+  return `<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,false,'div')).join('')}</div></section>
   <section class="rein"><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label>
   <button id="b-new" class="main go">Lobby erstellen</button>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
