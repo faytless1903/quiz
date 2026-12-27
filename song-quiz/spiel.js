@@ -92,13 +92,18 @@ const P=id=>H.pl.find(p=>p.id===id);
 const free=(name,id)=>{let x=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===x))x=name.slice(0,13)+' '+i++;return x};
 function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
 function addPlayer(id,name){name=clip(name,16)||'Gast';const f=[0,1,2,3,4,5,6,7,8,9].find(f=>!H.pl.some(p=>p.f===f))??0;H.pl.push({id,raw:name,name:free(name,id),pts:0,on:true,at:Date.now(),f,ti:0,ar:0})}
-function loadCfg(){const o=store.get('cfg')||{};return{cat:allCats().some(c=>c.id===o.cat)?o.cat:'',songs:[5,10,15,20].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
+// Gewählte Playlists, leer = Zufall aus allen. „cat“ stammt aus alten Speicherständen mit nur einer Playlist.
+const known=o=>allCats().map(c=>c.id).filter(id=>(Array.isArray(o.cats)?o.cats:[o.cat]).includes(id));
+function loadCfg(){const o=store.get('cfg')||{};return{cats:known(o),songs:[5,10,15,20].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
 function newRoom(cfg){role='host';code=rid(5);H={code,phase:'lobby',cfg,pl:[],nr:0,rd:0,cur:null,q:[],log:[],li:0,hist:[],end:0};addPlayer(me,myName());setHash(code);claim();link();push()}
 function note(x){H.log.push({i:++H.li,...x});H.log=H.log.slice(-40)}
 function startMatch(){
   // Noch nie gespielte Songs zuerst, danach die, deren letztes Spiel am längsten her ist
-  const cho=allCats().filter(c=>c.id===H.cfg.cat),was=store.get('seen')||{},once=new Set,key=l=>flat(bare(l.split('|')[0])+l.split('|')[1]);
-  H.q=mix((cho.length?cho:allCats()).flatMap(c=>c.d.split('\n'))).filter(l=>!once.has(key(l))&&once.add(key(l))).sort((a,b)=>(was[key(a)]||0)-(was[key(b)]||0));
+  const cho=allCats().filter(c=>H.cfg.cats.includes(c.id)),was=store.get('seen')||{},once=new Set,key=l=>flat(bare(l.split('|')[0])+l.split('|')[1]),
+    fresh=l=>mix(l).sort((a,b)=>(was[key(a)]||0)-(was[key(b)]||0));
+  // Mehrere Playlists kommen gleich oft dran, egal wie lang sie sind: pro Durchgang ein Song aus jeder, in zufälliger Reihenfolge
+  const rows=(cho.length?cho.map(c=>c.d.split('\n')):[allCats().flatMap(c=>c.d.split('\n'))]).map(fresh);H.q=[];
+  while(rows.some(r=>r.length))for(const r of mix(rows)){let l;while((l=r.shift())&&once.has(key(l)));if(l){once.add(key(l));H.q.push(l)}}
   H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.left=false});H.nr=0;H.rd++;H.hist=[];H.log=[];H.err='';nextSong();
 }
 async function nextSong(){
@@ -137,7 +142,7 @@ function say(id,text){
 }
 function pub(){
   const c=H.cur,open=H.phase==='reveal';
-  return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:allCats().find(c=>c.id===H.cfg.cat)?.t||'',nr:H.nr,rd:H.rd,err:H.err||'',
+  return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t).join(' + '),nr:H.nr,rd:H.rd,err:H.err||'',
     pl:H.pl.map(({id,name,pts,on,f,ti,ar,left})=>({id,name,pts,on,f,ti,ar,left:!!left})),log:H.log,url:c?.url||'',
     cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],left:H.end?Math.max(0,H.end-Date.now()):0};
 }
@@ -183,7 +188,7 @@ const hello=()=>net?.send({t:'hi',id:me,name:myName()||'Gast',need:!S});
 const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}},clearHash=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 function resume(){
   const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);
-  role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());setHash(code);claim();link();
+  role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());setHash(code);claim();link();
   // Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
   if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}
 }
@@ -265,11 +270,11 @@ function home(){
   <p class="note">Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p></section></div>`;
 }
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
-// Vor jedem Spiel wählt der Admin eine Playlist
+// Vor jedem Spiel wählt der Admin eine oder mehrere Playlists
 function create(){
-  const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${c.cat===id}">${e(t)}</button>`;
-  return `<div class="wrap"><div class="bar"><h1>Playlist wählen</h1><button id="b-back">Zurück zur Lobby</button></div><div class="create"><section>
-  <div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
+  const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${id?c.cats.includes(id):!c.cats.length}">${e(t)}</button>`;
+  return `<div class="wrap"><div class="bar"><h1>Playlists wählen</h1><button id="b-back">Zurück zur Lobby</button></div><div class="create"><section>
+  <p class="note">Du kannst mehrere auswählen, sie werden gleichmäßig gemischt.</p><div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
   <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">Spiel starten</button></aside></div></div>`;
 }
 function lobby(){
@@ -278,7 +283,7 @@ function lobby(){
   <form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(myName())}"><button>Name ändern</button></form></section>
   <section>${ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`}
   ${S.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(S.err)}</p>`:''}
-  ${H?'<button id="b-start" class="main wide go">Playlist wählen und starten</button>':running()?'<p class="bad">Das aktuelle Spiel läuft noch.</p><button id="b-rein" class="main wide">Wieder mitspielen</button>':'<p class="bad">Warte, bis der Admin eine Playlist wählt und startet.</p>'}
+  ${H?'<button id="b-start" class="main wide go">Playlists wählen und starten</button>':running()?'<p class="bad">Das aktuelle Spiel läuft noch.</p><button id="b-rein" class="main wide">Wieder mitspielen</button>':'<p class="bad">Warte, bis der Admin Playlists wählt und startet.</p>'}
   <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul></section></div></div>`;
 }
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
@@ -323,7 +328,7 @@ app.addEventListener('click',ev=>{
   else if(i==='b-re'){net?.close();net=null;resume()}
   else if(i==='b-back'){setup=null;draw()}
   else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch();scrollTo(0,0)}
-  else if(d.tile!=null){setup.cfg.cat=d.tile;draw()}
+  else if(d.tile!=null){const c=setup.cfg,t=d.tile;c.cats=!t?[]:c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-exit'){
     if(running()&&H&&S.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Spiel für alle beenden?';setTimeout(()=>{if(b.isConnected)b.textContent='Verlassen'},4000);return}
@@ -335,7 +340,7 @@ app.addEventListener('click',ev=>{
   else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
   else if(i==='b-again'){toLobby();pick()}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
-  else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);if(setup.cfg.cat===d.del)setup.cfg.cat='';if(H?.cfg.cat===d.del)H.cfg.cat='';draw()}
+  else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);for(const c of [setup.cfg,H.cfg])c.cats=c.cats.filter(x=>x!==d.del);draw()}
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.value;store.set('vol',+ev.target.value)}});
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
@@ -347,6 +352,6 @@ $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.replace(/\|/g,'/').split('\n')){if(!l.trim())continue;const m=l.match(/^(.+?)\s*(?:;|\t| [–-] )\s*(.+)$/);if(!m||!flat(m[1])||!flat(m[2]))bad.push(l.trim());else rows.push(clip(m[1],80)+'|'+clip(m[2],60))}
   const err=bad.length?`Diese Zeile passt nicht zum Format „Titel; Interpret“: ${bad[0]}`:new Set(rows).size<5?'Es braucht mindestens 5 verschiedene Songs.':'';
   $('o-e').textContent=err;if(err)return;
-  const c={id:'own'+rid(6),t:clip($('o-t').value,40),d:[...new Set(rows)].join('\n')};own.push(c);store.set('own',own);setup.cfg.cat=c.id;$('own').reset();$('dlg').close();draw()};
+  const c={id:'own'+rid(6),t:clip($('o-t').value,40),d:[...new Set(rows)].join('\n')};own.push(c);store.set('own',own);setup.cfg.cats=[...setup.cfg.cats,c.id];$('own').reset();$('dlg').close();draw()};
 addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
 boot();
