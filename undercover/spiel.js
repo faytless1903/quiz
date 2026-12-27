@@ -12,7 +12,7 @@ starte({
   g.n++;const u=r.length>=7?2:1,o=H.cfg.w&&r.length>=4?1:0,rl=mix(r.map((_,i)=>i<u?'u':i<u+o?'o':'b'));
   g.rolle=Object.fromEntries(r.map((id,i)=>[id,rl[i]]));
   g.reihe=mix(r);while(g.rolle[g.reihe[0]]==='o')g.reihe=mix(r);
-  g.worte=mix(ziehe(PAARE,x=>x[0]+x[1],1)[0]);g.leben=Object.fromEntries(r.map(i=>[i,true]));g.hin=Object.fromEntries(r.map(i=>[i,[]]));
+  g.worte=mix(ziehe(r.some(i=>P(i).bot)?PAARE.filter(x=>hinweiseZu(x)):PAARE,x=>x[0]+x[1],1)[0]);g.leben=Object.fromEntries(r.map(i=>[i,true]));g.hin=Object.fromEntries(r.map(i=>[i,[]]));
   g.rd=0;g.raus=null;g.gew='';g.wahl={};this.hinweise();
  },
  wort(id){const g=H.g;return g.rolle[id]==='o'?'':g.worte[g.rolle[id]==='u'?1:0]},
@@ -39,6 +39,19 @@ starte({
    else this.gib(t)}
   else if(g.ph==='wahl'&&lebt(p.id)&&a.w!==p.id&&g.leben[a.w]===true)g.wahl[p.id]=a.w;
   else if(g.ph==='rate'&&g.raus===p.id&&glatt(clip(a.t,40))){g.tipp=clip(a.t,40);passt(g.tipp,[g.worte[0]])?this.ende('o'):this.pruef()}
+ },
+ // Bots nehmen Hinweise aus hinweise.js: mal einen, der auf beide Wörter passt, mal einen nur zum eigenen Wort
+ bot(){
+  const g=H.g,ph=g?.ph;if(!['hinweis','wahl','rate'].includes(ph))return;const h=hinweiseZu(g.worte);
+  for(const p of botsDa()){const id=p.id;
+   if(ph==='hinweis'&&g.dran===id){if(!botDran(p,3,7))continue;
+    const da=Object.values(g.hin).flat().map(glatt),w=glatt(this.wort(id)),gut=t=>{const x=glatt(t);return !da.includes(x)&&!(w&&(x.includes(w)||x.length>3&&w.includes(x)))},eig=mix(h?.[this.wort(id)]||[]).filter(gut),bei=mix(h?.beide||[]).filter(gut),all=mix(ALLGEMEIN).filter(gut);
+    const t=g.rolle[id]==='o'?all[0]:(Math.random()<.5?[...eig,...bei]:[...bei,...eig])[0]||all[0];p.hint='';if(t)this.act(p,{t});if(g.gab.length&&g.dran===id||!t)this.gib('–');push()}
+   else if(ph==='wahl'&&lebt(id)&&!g.wahl[id]){if(!botDran(p,6,16))continue;
+    const l=g.reihe.filter(i=>i!==id&&lebt(i)),v=g.rolle[id]==='b'&&Math.random()<.35?l.filter(i=>g.rolle[i]!=='b'):[];botTut(p,{w:mix(v.length?v:l)[0]})}
+   else if(ph==='rate'&&g.raus===id){if(botDran(p,4,9))botTut(p,{t:Math.random()<.35?g.worte[0]:mix(PAARE)[0][0]})}
+   else continue;
+   if(H.g!==g||g.ph!==ph)return}
  },
  fertig(id){const g=H.g;return g.ph==='wahl'?!!g.wahl[id]:g.ph==='hinweis'?g.gab.includes(id):false},
  weiter(){

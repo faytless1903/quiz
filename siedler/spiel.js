@@ -14,11 +14,16 @@ starte({
  key:'siedler',titel:'Siedler',min:3,max:4,
  regeln:['Jeder gründet zwei Siedlungen mit je einer Straße. Die zweite bringt die ersten Rohstoffe.','Würfle. Alle Felder mit dieser Zahl liefern: 1 Karte pro Siedlung, 2 pro Stadt daneben.','Handle mit den anderen, der Bank oder über Häfen. Baue Straßen, Siedlungen und Städte.','Bei einer 7 zieht der Räuber um. Wer mehr als 7 Karten hat, wirft die Hälfte ab.','Längste Handelsstraße (ab 5) und größte Rittermacht (ab 3) bringen je 2 Siegpunkte.','Wer in seinem Zug 10 Siegpunkte hat, gewinnt.'],
  opts:[{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[90,'90 s'],[180,'3 min']],d:0}],
- neu(){H.g=R.neu(H.pl.map(p=>p.id));rein();this.takt()},
+ neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id));rein();this.takt()},
  takt(){const g=H.g,t=H.cfg.t;phase(g.ph,!t||g.ph==='ende'?0:g.ph==='zug'?t:Math.min(t,60))},
  danach(nr){const g=H.g;for(const p of H.pl)p.pts=g.sp[p.id]?R.punkte(g,p.id,g.ph==='ende'):0;if(g.nr!==nr)this.takt()},
  act(p,a){const g=H.g,nr=g.nr;if(R.tun(g,p.id,a))this.danach(nr)},
  fertig:()=>false,
+ // Läuft jede Sekunde beim Admin: Höchstens ein Bot handelt, damit man den Zügen folgen kann. Abwerfen und Antworten geht sofort.
+ bot(){const g=H.g;if(!g||g.ph==='ende')return;let was=false;H.merk??={};
+  for(const p of H.pl){if(!p.bot||!g.sp[p.id])continue;const zug=R.dran(g)===p.id&&g.ph!=='abwurf',a=SIEDLER_BOT.wahl(g,p.id,H.merk[p.id]??={},Date.now()),nr=g.nr;
+   if(!a)continue;if(!R.tun(g,p.id,a)&&(!zug||!R.auto(g)))continue;this.danach(nr);was=true;if(zug||g.nr!==nr)break}
+  if(was)push()},
  // Wer nicht da ist, wirft bei einer 7 automatisch ab, damit niemand warten muss
  weiter(){const g=H.g;if(g?.ph!=='abwurf')return;const nr=g.nr;for(const id of Object.keys(g.ab)){const p=P(id);if(!p?.on||!p.in)R.auto(g,id)}this.danach(nr)},
  // Zeit abgelaufen oder der Admin spielt für jemanden weiter, der fehlt

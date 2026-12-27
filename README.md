@@ -2,6 +2,7 @@
 
 - `index.html`, `lobby.js`: Startseite und zentrale Lobby. Sie lädt das gewählte Spiel in einem Rahmen.
 - `spiele.js`: Liste aller Spiele mit Kachelbild. Neues Spiel: Ordner anlegen und hier eintragen.
+- Bots kommen in der Lobby dazu. Ein Spiel nimmt sie auf, wenn es in `spiele.js` `bots:true` hat und in `spiel.js` eine Funktion `bot()`, die jede Sekunde beim Admin läuft.
 - `gemeinsam/huelle.js`: Verbindung zwischen Lobby und Spiel, muss in jedem Spiel zuerst geladen werden.
 - `gemeinsam/kern.js`, `gemeinsam/stil.css`: Grundgerüst für Lobby und Spiele. Higher or Lower und Song-Quiz haben ein eigenes.
 - Nach Änderungen die Versionsnummer `?v=` in den HTML-Dateien erhöhen, sonst zeigt der Browser bis zu 10 Minuten den alten Stand.
@@ -24,7 +25,7 @@
 
 ## Siedler
 
-- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/spiel.js`: Oberfläche.
+- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/spiel.js`: Oberfläche.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
 
 ## Decknamen

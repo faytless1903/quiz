@@ -79,11 +79,11 @@ for(const t of ['pointerup','pointercancel'])addEventListener(t,ev=>{if(ev.point
 starte({
  key:'scrib',titel:'Scribble',min:2,gut:3,wenig:'Zu zweit geht es, ab 3 Spielern macht es mehr Spaß.',
  opts:[{k:'n',t:'Runden',a:[[1,'1'],[2,'2'],[3,'3'],[5,'5']],d:2},{k:'t',t:'Zeit zum Zeichnen',a:[[60,'60 s'],[80,'80 s'],[120,'120 s']],d:80},{k:'s',t:'Wörter',a:[[1,'leicht'],[0,'gemischt'],[2,'schwer']],d:0},{k:'h',t:'Buchstaben aufdecken',a:[[0,'nein'],[1,'ja']],d:1}],
- regeln:['Reihum zeichnet einer ein Wort. Er sucht es sich aus drei Vorschlägen aus.','Alle anderen raten gleichzeitig, so oft sie wollen. Je schneller richtig, desto mehr Punkte: 30 bis 100.','Der Zeichner bekommt den Durchschnitt der Punkte aller Ratenden. Gut zeichnen lohnt sich also.','Buchstaben und Zahlen zeichnen ist verboten.'],
+ regeln:['Reihum zeichnet einer ein Wort. Er sucht es sich aus drei Vorschlägen aus.','Alle anderen raten gleichzeitig, so oft sie wollen. Je schneller richtig, desto mehr Punkte: 30 bis 100.','Der Zeichner bekommt den Durchschnitt der Punkte aller Ratenden. Gut zeichnen lohnt sich also.','Buchstaben und Zahlen zeichnen ist verboten. Bots raten nur mit, sie zeichnen nicht.'],
  neu(){H.g={rd:0,total:H.cfg.n,todo:[]};this.naechster()},
  naechster(){
   const g=H.g;if(H.pl.filter(p=>da(p.id)).length<2)return schluss();
-  do{if(!g.todo.length){if(g.rd>=g.total)return schluss();g.rd++;g.todo=mix(H.pl.filter(p=>da(p.id))).map(p=>p.id)}g.dran=g.todo.shift()}while(!da(g.dran));
+  do{if(!g.todo.length){if(g.rd>=g.total)return schluss();g.rd++;g.todo=mix(H.pl.filter(p=>da(p.id)&&!p.bot)).map(p=>p.id)}g.dran=g.todo.shift()}while(!da(g.dran));
   g.zug=Date.now();g.tipps=[];g.ok={};g.auf=[];g.wort='';const s=H.cfg.s,z=(k,n)=>ziehe(LISTE[k],x=>x,n);
   g.worte=s===1?z('leicht',3):s===2?z('schwer',3):[...z('leicht',1),...z('mittel',1),...z('schwer',1)];rein();phase('wahl',20);
  },
@@ -102,6 +102,12 @@ starte({
   if(g.ph==='wahl'){if(!da(g.dran))this.naechster()}
   else if(g.ph==='mal'){const r=aktiv().filter(p=>p.id!==g.dran);if(!da(g.dran)||r.every(p=>g.ok[p.id]))this.zeig()}},
  zeit(){const g=H.g;g.ph==='wahl'?this.los(Math.random()*3|0):g.ph==='mal'?this.zeig():this.naechster()},
+ // Bots raten nur mit und zeichnen nie. Sie sehen das Bild nicht: Sobald etwas gezeichnet ist, treffen sie irgendwann oder eben nicht.
+ bot(){const g=H.g;if(g?.ph!=='mal'||!bild.ops.length)return;const alle=Object.values(LISTE).flat();
+  for(const p of botsDa()){if(g.ok[p.id])continue;const m=(H.merk??={})[p.id]??={};if(m.zug!==g.zug){m.zug=g.zug;m.n=0;m.loes=Math.random()<.65?g.t0+H.cfg.t*1000*(.3+Math.random()*.6):0}
+   if(m.loes&&Date.now()>=m.loes)botTut(p,{t:g.wort});
+   else if(m.n<4&&botDran(p,8,20,'r'+m.n)){m.n++;const x=mix(alle)[0];if(abstand(glatt(x),glatt(g.wort))>2)botTut(p,{t:x})}
+   if(H.g?.ph!=='mal')return}},
  // Nach der halben Zeit und nach drei Vierteln werden Buchstaben aufgedeckt
  tipp(){const g=H.g;if(!H.cfg.h||g?.ph!=='mal')return;const b=[...g.wort].map((c,i)=>/[\p{L}\d]/u.test(c)?i:-1).filter(i=>i>=0),k=Math.min(4,Math.floor(b.length/3)),r=(Date.now()-g.t0)/(H.cfg.t*1000),soll=r>.75?k:r>.5?Math.ceil(k/2):0;
   if(g.auf.length<soll){while(g.auf.length<soll)g.auf.push(mix(b.filter(i=>!g.auf.includes(i)))[0]);push()}},

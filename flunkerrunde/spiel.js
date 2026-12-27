@@ -44,6 +44,12 @@ starte({
   ${leiste(p=>ph===1?(p.ok?['hat gewählt',1]:['überlegt noch']):[p.plus?`+${p.plus} ${p.plus===1?'Punkt':'Punkte'}`:'keine Punkte',p.plus>0])}${host||ph===2?fuss(ph===1?'Zeit beenden':weiterText()):''}`;
  },
  nach(){const x=$('luege'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ // Bots nehmen glaubwürdige Lügen aus der Sammlung zur Frage und finden die Wahrheit in gut einem Drittel der Fälle
+ bot(){const g=H.g,ph=g?.ph;if(ph!=='luege'&&ph!=='wahl')return;
+  for(const p of botsDa()){if(this.fertig(p.id)||!botDran(p,ph==='wahl'?5:6,ph==='wahl'?14:18))continue;
+   if(ph==='luege'){const alle=mix(g.f.pc),da=Object.values(g.lue);botTut(p,{t:alle.find(t=>!da.some(x=>passt(x,[t])))||alle[0]})}
+   else{const l=g.opt.map((o,i)=>i).filter(i=>!g.opt[i].ids.includes(p.id)),w=l.find(i=>g.opt[i].wahr);botTut(p,{w:Math.random()<.36?w:mix(l.filter(i=>i!==w))[0]??w})}
+   if(H.g?.ph!==ph)return}},
  schick(){const x=$('luege'+S.z),t=x&&schoen(x.value);if(!t||!glatt(t))return;store.set('luege',{k:code+S.rd+'-'+S.g.n,t},sessionStorage);sende({t})},
  klick(b,d){if(d.wahl!=null){store.set('wahl',{z:code+S.z,w:+d.wahl},sessionStorage);sende({w:+d.wahl})}},
  absenden(f){if(f==='f-luege')this.schick()},
