@@ -1153,7 +1153,7 @@ const heart=o=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-6 8
 const hosting=()=>role!=='guest';
 
 function home(){
-  const sv=store.get('save2'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local'||ONLINE);
+  const sv=store.get('save2'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local')!==ONLINE;
   return `<div class="home"><section class="demo"><h1>Higher or Lower</h1>
   <div class="duel"><div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M56 6h8l3 58h-14zM49 64h22l5 40H44zM40 104h40l3 9H37zM41 113h17q-5 22-20 49H20q17-24 21-49zM79 113H62q5 22 20 49h18q-17-24-21-49z" fill="#8c5a3c"/><path d="M60 6h4l3 58h-7zM60 64h11l5 40H60z" fill="#6b3f28"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Eiffelturm</b><span>330 m</span></div>
   <div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M58 2h4v46h-4z" fill="#c7253e"/><path d="M58 12h4v8h-4zM58 28h4v8h-4z" fill="#fff"/><path d="M55 60h10l5 102H50z" fill="#b9b4ad"/><path d="M60 60h5l5 102H60z" fill="#8f8a84"/><circle cx="60" cy="58" r="15" fill="#d9dde0"/><path d="M60 43a15 15 0 0 1 0 30q9-14 0-30z" fill="#9ba3a8"/><path d="M45 56h30v5H45z" fill="#2b4a5e"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Berliner Fernsehturm</b><span>368 m</span></div></div></section>
@@ -1162,7 +1162,7 @@ function home(){
   ${ONLINE?`<button id="b-new" class="main">Lobby erstellen</button>
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button>Beitreten</button></div></form>`
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
-  <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
+  ${ONLINE&&!re?'':`<div class="or">${ONLINE?'':'<button id="b-local" class="main">An einem Gerät spielen</button>'}${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>`}
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und die Karte bleibt offen. Der nächste Spieler darf sie oder eine andere Karte einordnen. Wer kein Leben mehr hat, scheidet aus. Schluss ist, wenn nur noch einer Leben übrig hat oder alle Karten liegen.</p></section></div>`;
 }
