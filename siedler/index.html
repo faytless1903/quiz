@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="../gemeinsam/stil.css?v=5">
 <style>
-:root{--bg:#0e2f78;--deep:#0a2259;--line:#4a73cc}
+:root{--bg:#0f3a80;--deep:#0a2356;--line:#4a73cc}
+body{background:radial-gradient(circle at 50% 46%,#2f9fd6,#15649c 58%,#0e4a7c) fixed}
 .spiel{max-width:none;padding:12px clamp(12px,1.4vw,26px)}
 .sied{flex:none;display:grid;grid-template-columns:clamp(236px,17.5vw,310px) minmax(0,1fr) clamp(264px,20vw,350px);grid-template-rows:minmax(0,1fr);gap:clamp(10px,1vw,18px);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:540px}
 .links,.rechts{display:flex;flex-direction:column;gap:9px;min-height:0}.rechts{overflow-y:auto;padding-top:8px;scrollbar-width:thin}.rechts>*{flex:none}
@@ -21,7 +22,7 @@
 .sp.dran{border-color:#ffd76a;background:#163f98}.sp.fehlt{opacity:.55}.sp .av{grid-row:1/9;width:42px;height:42px}.sp b{font-size:clamp(16px,1.15vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp em{font:800 clamp(25px,1.9vw,33px)/1 Outfit,sans-serif;grid-column:3;grid-row:1/9}.sp small{grid-column:2;font-size:14px;color:var(--soft)}.sp .dk{background:#7a4be8;color:#fff;border-radius:6px;padding:0 7px;margin-left:5px;font-weight:800;font-style:normal}.sp .ehre{color:#ffd76a;font-weight:700}
 .mini{grid-column:2;display:flex;gap:4px;align-items:center;margin-top:2px}.mini i{font:800 13px/19px Outfit,sans-serif;width:22px;text-align:center;border-radius:6px;color:#fff}.mini small{margin-left:4px;white-space:nowrap}
-.log{flex:1 1 0;min-height:0;overflow:hidden;font-size:14.5px;color:var(--soft);display:grid;gap:4px;align-content:start;-webkit-mask:linear-gradient(#000 65%,transparent);mask:linear-gradient(#000 65%,transparent)}.log b{color:#fff}.log p:first-child{color:#fff}
+.log{flex:1 1 0;min-height:0;overflow:hidden;background:#0a2356cc;border-radius:15px;padding:9px 12px;font-size:14.5px;color:var(--soft);display:grid;gap:4px;align-content:start;-webkit-mask:linear-gradient(#000 65%,transparent);mask:linear-gradient(#000 65%,transparent)}.log b{color:#fff}.log p:first-child{color:#fff}
 .info{background:#ffd76a;color:#0c2459;font-weight:700;border-radius:12px;padding:6px 13px;align-self:flex-start}
 .chs{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;vertical-align:middle}.chs b{margin-left:4px}.ch{width:32px;height:32px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.ch svg{width:100%;height:100%;display:block}
 .log .ch{width:21px;height:21px;border-radius:6px}.log .chs{gap:2px}
@@ -77,9 +78,9 @@
 <script src="../gemeinsam/huelle.js?v=6"></script>
 <script src="../gemeinsam/kern.js?v=9"></script>
 <script src="regeln.js?v=3"></script>
-<script src="bilder.js?v=2"></script>
+<script src="bilder.js?v=3"></script>
 <script src="bot.js?v=2"></script>
 <script src="wuerfel.js?v=2"></script>
-<script src="spiel.js?v=7"></script>
+<script src="spiel.js?v=8"></script>
 </body>
 </html>
