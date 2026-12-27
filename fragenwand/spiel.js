@@ -1,9 +1,8 @@
-// Fragenwand: Feld wählen, buzzern, antworten. Zwei Runden mit je 6 Kategorien, versteckte Risikofelder und ein Finale mit Einsatz.
+// Fragenwand: Wer ein Feld wählt, antwortet zuerst. Liegt er falsch, dürfen die anderen buzzern. Zwei Runden mit je 6 Kategorien, versteckte Risikofelder und ein Finale mit Einsatz.
 // Beim Buzzern zählt die Zeit, die jeder ab der Freigabe auf seinem eigenen Bildschirm gebraucht hat, nicht die Leitung.
 const SAMMELN=400,VORSPRUNG=800,BUZZZEIT=12;   // ms warten auf weitere Buzzer, ms Sperre nach falscher Antwort, Sekunden zum Buzzern
 const wertVon=f=>(Math.floor(f/6)+1)*100*(H||S).g.r;
 const pz=n=>zahl(n).replace('-','−'),pm=n=>(n>0?'+':'')+pz(n);
-const leseZeit=q=>Math.min(4500,1000+q.length*32);
 const stimmt=(t,a)=>passt(String(t).replace(/^\s*(was|wer|wo) (ist|sind|war|waren) /i,''),a);
 const wer=id=>S.pl.find(p=>p.id===id)?.name||'?';
 let bzZ='',bzAb=0,bzFrei=0,bzWar=true;          // Buzzer auf diesem Gerät: Phase, Freigabe, eigene Freigabe nach Frühstart
@@ -16,8 +15,8 @@ function buzzern(){
 }
 starte({
  key:'wand',titel:'Fragenwand',min:2,
- opts:[{k:'v',t:'Wer antwortet zuerst?',a:[[1,'Alle buzzern'],[2,'Wer wählt']],d:1},{k:'r',t:'Runden vor dem Finale',a:[[1,'1'],[2,'2']],d:2},{k:'t',t:'Zeit zum Antworten',a:[[10,'10 s'],[15,'15 s'],[25,'25 s']],d:15}],
- regeln:['Wer dran ist, wählt ein Feld. Je mehr Punkte, desto schwerer die Frage.','Alle dürfen buzzern, auch mit der Leertaste. Wer am schnellsten war, tippt die Antwort. Mit „Wer wählt“ antwortet zuerst, wer das Feld gewählt hat.','Richtig: Du bekommst die Punkte und wählst das nächste Feld. Falsch: Die Punkte werden abgezogen und die anderen dürfen buzzern.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
+ opts:[{k:'r',t:'Runden vor dem Finale',a:[[1,'1'],[2,'2']],d:2},{k:'t',t:'Zeit zum Antworten',a:[[10,'10 s'],[15,'15 s'],[25,'25 s']],d:15}],
+ regeln:['Wer dran ist, wählt ein Feld und antwortet zuerst. Je mehr Punkte, desto schwerer die Frage.','Erst wenn das falsch war oder er es nicht weiß, dürfen die anderen buzzern, auch mit der Leertaste. Der Schnellste tippt die Antwort.','Richtig: Du bekommst die Punkte und wählst das nächste Feld. Falsch: Die Punkte werden abgezogen. „Weiß ich nicht“ kostet nichts.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
  // ---------- Ablauf (nur beim Admin)
  ph(p,s){H.g.dauer=s;phase(p,s)},
  neu(){const n=H.cfg.r,l=ziehe(KAT,k=>'k:'+k.t,n*6+1).map(k=>k.t);H.g={r:0,rn:n,kat:l,dran:mix(H.pl.filter(p=>p.on))[0].id};this.runde()},
@@ -34,8 +33,7 @@ starte({
  oeffne(f){
   const g=H.g;g.f=f;g.weg[f]=1;g.q=g.fr[f%6][Math.floor(f/6)];g.wert=wertVon(f);g.vers=[];g.wahl=g.dran;g.risiko=g.risk.includes(f);g.erst=false;g.wer=null;
   if(g.risiko){g.wer=g.dran;this.ph('setz',40)}
-  else if(H.cfg.v===2){g.wer=g.dran;g.erst=true;this.ph('antw',H.cfg.t+10)}
-  else this.buzz(leseZeit(g.q.q));
+  else{g.wer=g.dran;g.erst=true;this.ph('antw',H.cfg.t+10)}   // wer wählt, antwortet immer zuerst
  },
  aus(){return H.g.vers.map(v=>v.id)},
  kann(){const x=this.aus();return aktiv().filter(p=>!x.includes(p.id))},
@@ -141,7 +139,7 @@ starte({
     const raus=!i?.in?'Du bist ab der nächsten Frage dabei':g.aus.includes(me)?'Du hast schon geantwortet':'';const meins=offen||g.bz.includes(me);
     u=`<button id="b-buzz" class="buzz" ${raus||meins||!frei()?'disabled':''}>${raus||(meins?'Gebuzzert!':frei()?'Buzzern (Leertaste)':'Gleich …')}</button>`;
    }else u=mein?(offen?'<p class="wart">Deine Antwort ist unterwegs.</p>':`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Antworten</button>${g.erst?'<button type="button" id="b-pass">Weiß ich nicht</button>':''}</form>`)
-    :`<p class="wart">${e(wer(g.wer))} antwortet …${g.erst?'<small>Danach könnt ihr buzzern.</small>':''}</p>`;
+    :`<p class="wart">${e(wer(g.wer))} antwortet …${g.erst?'<small>Wenn das nicht stimmt, dürft ihr buzzern.</small>':''}</p>`;
   }
   return kopf(`${e(g.kat)} für ${pz(p==='antw'&&g.risiko||p==='aufl'&&g.risiko?g.wert:g.feld)}`,this.chip(g))+k+this.balken()+`<div class="unten">${u}${host&&(p==='aufl'||p==='buzz')?`<button id="b-weiter" class="${p==='aufl'?'main':'still'}">${p==='aufl'?'Weiter':'Auflösen'}</button>`:''}${p==='aufl'&&!host?`<p class="wart">${e(wer(g.dran))} wählt als Nächstes.</p>`:''}</div>`
   +this.spieler(g,q=>{const v=g.vers.find(v=>v.id===q.id);return g.wer===q.id&&p!=='aufl'?(p==='setz'?'setzt':'antwortet'):v?(v.nix?'zählt nicht':v.x?pm(v.x):'passt'):g.bz.includes(q.id)?'gebuzzert':''},p==='aufl'?'':g.wer);
