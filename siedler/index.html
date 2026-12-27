@@ -47,6 +47,12 @@
 .w3.rot i{background:#e8304f}.w3.gelb i{background:#ffd23f}
 .wsum{display:flex;align-items:center;gap:16px;min-height:clamp(64px,11vh,104px);opacity:0;transform:scale(.4)}.liegt .wsum{opacity:1;transform:none;transition:transform .32s cubic-bezier(.2,.9,.3,1.6),opacity .15s}
 .wsum b{font:800 clamp(64px,11vh,104px)/1 Outfit,sans-serif;color:#ffd76a}.wsum.sieben b{color:#ff8d7c}.wsum span{font-size:clamp(18px,1.7vw,27px);font-weight:700}
+/* Erträge und „ist dran“ */
+.wertrag{display:grid;gap:7px;justify-items:center;opacity:0;transform:translateY(16px);font-size:clamp(16px,1.3vw,20px)}.liegt .wertrag{opacity:1;transform:none;transition:.32s .22s}
+.wertrag>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}.wertrag .mein{background:#fff;color:#0c2459;border-radius:16px;padding:8px 18px;font-size:clamp(18px,1.6vw,25px);font-weight:800}.wertrag .mein .ch{width:clamp(38px,3.2vw,50px);height:clamp(38px,3.2vw,50px)}.wertrag .chs{gap:6px}.frei{color:#ffd76a}.mein .frei{color:#b36b00}
+.wzug{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 20px;max-width:88vw;padding:clamp(16px,2.8vh,28px) clamp(26px,3.4vw,54px);border-radius:30px;background:#0a2259f7;border:4px solid #fff;box-shadow:0 24px 70px #000a;animation:wzug .42s cubic-bezier(.2,.9,.3,1.4)}
+.wzug b{font:800 clamp(28px,3.4vw,54px)/1.1 Outfit,sans-serif}.wzug .av{width:clamp(48px,4.6vw,76px);height:clamp(48px,4.6vw,76px)}.wzug span{flex-basis:100%;text-align:center;font-size:clamp(17px,1.5vw,24px);font-weight:600}.wzug.ich{background:#ffd76a;color:#0c2459;border-color:#fff}
+@keyframes wzug{from{transform:translateX(-60vw)}}
 @keyframes wein{from{opacity:0}}.rollt .wurf{visibility:hidden}
 #b-hand2{position:absolute;right:9px;top:9px;min-height:36px;width:36px;padding:0;background:var(--bg)}
 .kt{--b:clamp(48px,min(5.4vw,12vh),92px);position:relative;flex:0 1 var(--b);width:var(--b);aspect-ratio:5/7;padding:0;background:none;border-radius:13%/9.3%;min-height:0}
@@ -75,10 +81,10 @@
 <body>
 <script src="../gemeinsam/huelle.js?v=5"></script>
 <script src="../gemeinsam/kern.js?v=8"></script>
-<script src="regeln.js?v=2"></script>
+<script src="regeln.js?v=3"></script>
 <script src="bilder.js?v=2"></script>
 <script src="bot.js?v=2"></script>
-<script src="wuerfel.js?v=1"></script>
-<script src="spiel.js?v=5"></script>
+<script src="wuerfel.js?v=2"></script>
+<script src="spiel.js?v=6"></script>
 </body>
 </html>

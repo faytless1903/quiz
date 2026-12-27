@@ -1,7 +1,7 @@
 // Siedler: Oberfläche. Die Regeln stehen in regeln.js, die Zeichnungen in bilder.js, die Computergegner in bot.js.
 const R=REGELN_SIEDLER,RS=R.RS,K8=R.K8;
 // ui: was gerade auf diesem Bildschirm offen ist, gilt nur bis zum nächsten Phasenwechsel. Reiter und Hand bleiben, wie man sie stellt.
-let gesehen=null;                       // letzter Wurf, der auf diesem Bildschirm schon gerollt ist
+let gesehen=null;                       // Zug und Wurf, die auf diesem Bildschirm schon gezeigt wurden
 let ui={z:-1},festK='',festB='',reiter='bauen',handAuf=false,handZu=0;      // handZu: Zeitgeber, solange die Hand gerade einklappt
 const TEXTE={
  ritter:'Versetze den Räuber und zieh einem Spieler an diesem Feld eine Karte. Drei Ritter bringen die größte Rittermacht.',
@@ -33,8 +33,9 @@ starte({
  act(p,a){const g=H.g,nr=g.nr;if(R.tun(g,p.id,a))this.danach(nr)},
  fertig:()=>false,
  // Läuft jede Sekunde beim Admin: Höchstens ein Bot handelt, damit man den Zügen folgen kann. Antworten geht sofort.
- bot(){const g=H.g;if(!g||g.ph==='ende')return;let was=false;H.merk??={};
-  for(const p of H.pl){if(!p.bot||!g.sp[p.id])continue;const zug=R.dran(g)===p.id&&g.ph!=='warten',a=SIEDLER_BOT.wahl(g,p.id,H.merk[p.id]??={},Date.now()),nr=g.nr;
+ bot(){const g=H.g;if(!g||g.ph==='ende')return;let was=false;H.merk??={};const show=Einblendung.an();
+  for(const p of H.pl){if(!p.bot||!g.sp[p.id])continue;const zug=R.dran(g)===p.id&&g.ph!=='warten';if(zug&&show)continue;      // erst weiterspielen, wenn alle den Wurf gesehen haben
+   const a=SIEDLER_BOT.wahl(g,p.id,H.merk[p.id]??={},Date.now()),nr=g.nr;
    if(!a)continue;if(!R.tun(g,p.id,a)){if(!zug&&g.ph!=='warten')continue;R.auto(g,zug?undefined:p.id)}this.danach(nr);was=true;if(zug||g.nr!==nr)break}
   if(was)push()},
  // Wer nicht da ist, antwortet auf Forderungen automatisch, damit niemand warten muss
@@ -200,8 +201,14 @@ starte({
   <div class="aws">${R.andere(g,me).map(id=>{const w=a.aw[id];return `<div><b>${sname(id)}</b>${!w?'<span>überlegt</span>':w.nein?'<span>lehnt ab</span>':w.ja?`<button class="main" data-an="${id}" ${frei?'':'disabled'}>Tauschen</button>`
    :`<p>Gegenangebot: Du gibst ${chips(w.will)} und bekommst ${chips(w.gib)}</p><button class="main" data-an="${id}" data-v="${w.v}" ${frei&&R.hat(i.k,w.will)?'':'disabled'}>Annehmen</button>`}</div>`}).join('')}</div><button id="b-rueck" ${frei?'':'disabled'}>Angebot zurückziehen</button></div>`},
 
- // Neuer Wurf: Würfel in der Mitte rollen lassen. Beim Einsteigen oder Neuladen nicht, da ist der Wurf schon alt.
- nach(){const g=S.g,k=S.rd+'-'+g.wnr;if(gesehen===k)return;const neu=gesehen!==null&&g.wnr>0&&g.wurf;gesehen=k;if(neu)WuerfelShow.zeig(g,g.am===me?'Du würfelst':sname(g.am)+' würfelt')},
+ // Einblendungen in der Mitte: wer dran ist, was gewürfelt wurde und wer was bekommt. Beim Einsteigen oder Neuladen nicht.
+ nach(){
+  const g=S.g,zug=S.rd+'-'+(g.ph==='gruenden'?'g'+g.runde+(g.letzte===null):g.runde),wurf=S.rd+'-'+g.wnr,alt=gesehen;gesehen={zug,wurf};if(!alt||g.ph==='ende')return;
+  const ich=g.am===me,p=S.pl.find(x=>x.id===g.am);
+  if(alt.zug!==zug&&(g.ph!=='gruenden'||ich&&g.letzte===null))Einblendung.zug(ich?'Du bist dran!':sname(g.am)+' ist dran',ich,gesicht(p?.f||0,farbe(g.am)),g.ph==='gruenden'?'Setze eine '+(g.sr&&g.runde>=g.reihe.length?'Stadt':'Siedlung'):'');
+  if(alt.wurf!==wurf&&g.wurf)Einblendung.wurf(g,ich?'Du würfelst':sname(g.am)+' würfelt',this.ertrag(g))},
+ ertrag(g){if(!g.ertr)return '';const k=x=>chips(x)+(x.frei?`<b class="frei">${x.frei} nach Wahl</b>`:''),mein=g.ertr[me],l=g.reihe.filter(id=>id!==me&&g.ertr[id]);if(!mein&&!l.length)return '<p>Niemand bekommt etwas.</p>';
+  return `${g.sp[me]?`<div class="mein"><span>${mein?'Du bekommst':'Du bekommst nichts'}</span>${mein?k(mein):''}</div>`:''}${l.map(id=>`<div><span>${sname(id)}</span>${k(g.ertr[id])}</div>`).join('')}`},
 
  /* ---------- Klicks ---------- */
  klick(b,d){

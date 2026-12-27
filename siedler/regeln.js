@@ -68,7 +68,7 @@ function neu(ids,opt={}){
   raeuber:sr?-1:rs,rstart:rs,pirat:see?FELD.findIndex(f=>f.art==='X'):-1,
   eck:Array(ECKE.length).fill(null),kan:Array(KANTE.length).fill(null),sch:Array(KANTE.length).fill(null),bank:vorrat,
   stapel:sr?[]:misch([...Array(14).fill('ritter'),...Array(5).fill('sieg'),'strassen','strassen','erfindung','erfindung','monopol','monopol']),
-  sp:{},wurf:null,wnr:0,letzte:null,frei:0,nach:'zug',gespielt:false,strasse:null,armee:null,soll:{},folge:[],opf:[],an:null,anr:0,log:[],sieger:null,
+  sp:{},wurf:null,wnr:0,ertr:null,letzte:null,frei:0,nach:'zug',gespielt:false,strasse:null,armee:null,soll:{},folge:[],opf:[],an:null,anr:0,log:[],sieger:null,
   neuS:[],bewegt:false};
  if(sr)Object.assign(g,{rit:Array(ECKE.length).fill(null),mauer:Array(ECKE.length).fill(false),metro:{wiss:null,hand:null,poli:null},barb:0,angriffe:0,ereignis:null,haendler:null,kran:false,flotte:[],hafen:null,nurR:'',bischof:false,wer:null,verrat:null,
   fs:Object.fromEntries(BER.map(b=>[b,misch(Object.entries(FK[b]).flatMap(([c,z])=>Array(z).fill(c)))]))});
@@ -171,8 +171,8 @@ function ertrag(g,n){
  // Reicht der Vorrat nicht, bekommt niemand diese Karte. Ausnahme: Es betrifft nur einen Spieler, der bekommt den Rest.
  for(const r of K8){const wer=g.reihe.filter(id=>soll[id][r]),n=wer.reduce((s,id)=>s+soll[id][r],0);
   if(n>g.bank[r]){if(wer.length===1)soll[wer[0]][r]=g.bank[r];else wer.forEach(id=>soll[id][r]=0);log(g,null,`Zu wenig ${NAME[r]} im Vorrat.`)}}
- let was=false;for(const id of g.reihe){if(summe(soll[id])){gib(g,id,soll[id]);log(g,id,'bekommt',soll[id]);was=true}}
- for(const id of g.reihe){if(gold[id]){nehmen(g,id,gold[id]);was=true}else if(g.sr&&g.sp[id].stufe.wiss>=3&&!summe(soll[id])){nehmen(g,id,1);was=true}}
+ g.ertr={};let was=false;for(const id of g.reihe){if(summe(soll[id])){g.ertr[id]={...soll[id]};gib(g,id,soll[id]);log(g,id,'bekommt',soll[id]);was=true}}
+ for(const id of g.reihe){const n=gold[id]||(g.sr&&g.sp[id].stufe.wiss>=3&&!summe(soll[id])?1:0);if(n){nehmen(g,id,n);(g.ertr[id]||={}).frei=n;was=true}}
  if(!was)log(g,null,'Niemand bekommt etwas.')}
 const limit=(g,id)=>7+(g.sr?2*(3-g.sp[id].mauern):0);
 const SCHRITT={
@@ -183,7 +183,7 @@ const SCHRITT={
   for(const id of g.reihe){const s=summe(g.sp[id].k);if(s>limit(g,id))g.soll[id]={art:'abwurf',n:Math.floor(s/2)}}g.folge.unshift('raeuber')},
  raeuber(g){if(g.sr&&!g.angriffe)return void log(g,null,'Der Räuber wartet noch auf die Barbaren.');g.nurR='';g.bischof=false;phase(g,'raeuber');return true}};
 function werfen(g,fest){
- const[a,b]=fest||[1+wuerfel(6),1+wuerfel(6)];g.wurf=[a,b];g.wnr++;g.nach='zug';g.folge=['ertrag'];
+ const[a,b]=fest||[1+wuerfel(6),1+wuerfel(6)];g.wurf=[a,b];g.wnr++;g.ertr=null;g.nach='zug';g.folge=['ertrag'];
  if(g.sr){const e=wuerfel(6);g.ereignis=e<3?'schiff':BER[e-3];g.folge.unshift('ereignis')}
  log(g,dran(g),`würfelt ${a+b}.`);lauf(g)}
 function naechster(g){
