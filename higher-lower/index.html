@@ -1030,14 +1030,17 @@ function startGame(){
   const all0=allCats(),cho=all0.filter(c=>H.cfg.cats.includes(c.id)),pick=cho.length?cho:all0;H.deck=H.deck.filter(i=>pick.some(c=>c.id===i));
   if(!H.deck.length)H.deck=mix(pick.map(c=>c.id)).sort((a,b)=>(a===H.lastCat)-(b===H.lastCat));
   const c=allCats().find(x=>x.id===H.deck[0])||pick[0];H.deck.shift();H.lastCat=c.id;
-  const used=new Set,all=[];for(const l of mix(c.d.split('\n'))){const i=l.lastIndexOf('|'),v=+l.slice(i+1);if(!used.has(v)){used.add(v);all.push({n:l.slice(0,i),v})}}
+  // Noch nie gespielte Karten zuerst, danach die, deren letztes Spiel am längsten her ist. Gilt auch über neue Lobbys hinweg.
+  const old=store.get('seen')||{},was=old[c.id]||{},rows=mix(c.d.split('\n')).map(l=>{const i=l.lastIndexOf('|');return{n:l.slice(0,i),v:+l.slice(i+1)}}).sort((a,b)=>(was[a.n]||0)-(was[b.n]||0));
+  const used=new Set,all=[];for(const x of rows)if(!used.has(x.v)){used.add(x.v);all.push(x)}
   let n=Math.min((H.cfg.cards||10)+1,all.length);
   // Startkarte: irgendeine aus der mittleren Hälfte. Sie ist nur der erste Wert, danach zählen alle gleich.
   const it=all.slice(0,n).sort((a,b)=>a.v-b.v).map(x=>({...x,s:0}));
   it[Math.floor(n/4+Math.random()*n/2)].s=1;
+  const nr=Math.max(0,...Object.values(was))+1;for(const x of it)was[x.n]=nr;store.set('seen',{...old,[c.id]:was});
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.left=false});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,last:null,turn:mix(H.pl)[0].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 // Wer kein Leben mehr hat, scheidet aus. Ende: alle Karten liegen oder nur noch einer hat Leben (allein: keiner mehr).
