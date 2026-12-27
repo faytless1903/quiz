@@ -1,5 +1,103 @@
-// Songlisten. Eine Zeile pro Song: Titel|Interpret|weitere gültige Interpreten (mit ;)|weitere gültige Titel (mit ;)
+// Playlists. Eine Zeile pro Song: Titel|Interpret|weitere gültige Interpreten (mit ;)|weitere gültige Titel (mit ;)
 const CATS=[
+{id:'pop',t:'Pop',d:`Thriller|Michael Jackson
+Material Girl|Madonna
+Hung Up|Madonna
+Wrecking Ball|Miley Cyrus
+Party in the U.S.A.|Miley Cyrus
+Roar|Katy Perry
+Teenage Dream|Katy Perry
+Bleeding Love|Leona Lewis
+Rude|MAGIC!
+Diamonds|Rihanna
+We Found Love|Rihanna|Calvin Harris
+Don't Stop the Music|Rihanna
+Moves Like Jagger|Maroon 5|Christina Aguilera
+Sugar|Maroon 5
+Love Story|Taylor Swift
+We Are Never Ever Getting Back Together|Taylor Swift
+New Rules|Dua Lipa
+One Kiss|Calvin Harris|Dua Lipa
+Havana|Camila Cabello
+Señorita|Shawn Mendes|Camila Cabello
+Treat You Better|Shawn Mendes
+Stitches|Shawn Mendes
+What Makes You Beautiful|One Direction
+Dance Monkey|Tones and I
+Someone You Loved|Lewis Capaldi
+Thinking out Loud|Ed Sheeran
+Castle on the Hill|Ed Sheeran
+Oops!... I Did It Again|Britney Spears||Oops I Did It Again
+Womanizer|Britney Spears
+Born This Way|Lady Gaga
+Shallow|Lady Gaga|Bradley Cooper
+thank u, next|Ariana Grande||Thank you next
+7 rings|Ariana Grande||Seven rings
+Problem|Ariana Grande|Iggy Azalea
+Love Yourself|Justin Bieber|Bieber
+Set Fire to the Rain|Adele`},
+{id:'deutschrap',t:'Deutschrap',d:`Easy|Cro
+Traum|Cro
+Bye Bye|Cro
+Alles neu|Peter Fox
+Haus am See|Peter Fox
+Schwarz zu blau|Peter Fox
+Bilder im Kopf|Sido
+Mein Block|Sido
+Astronaut|Sido|Andreas Bourani;Bourani
+Für immer jung|Bushido|Karel Gott
+Alles verloren|Bushido
+Von der Skyline zum Bordstein zurück|Bushido
+Palmen aus Plastik|Bonez MC|RAF Camora;Bonez;RAF
+Ohne mein Team|Bonez MC|RAF Camora;Maxwell;Bonez;RAF
+500 PS|Bonez MC|RAF Camora;Bonez;RAF
+Was du Liebe nennst|Bausa
+Roller|Apache 207|Apache
+Komet|Udo Lindenberg|Apache 207;Apache;Lindenberg
+Lila Wolken|Marteria|Yasha;Miss Platnum
+Kids (2 Finger an den Kopf)|Marteria
+OMG!|Marteria
+Lieblingsmensch|Namika
+Die da!?|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier
+MfG|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier|Mit freundlichen Grüßen
+Sie ist weg|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier
+Jein|Fettes Brot
+Emanuela|Fettes Brot
+Bettina, zieh dir bitte etwas an|Fettes Brot||Bettina
+A-N-N-A|Freundeskreis||Anna
+Türlich, Türlich (sicher, Dicker)|Das Bo||Türlich`},
+{id:'hiphop',t:'Rap international',d:`Lose Yourself|Eminem
+The Real Slim Shady|Eminem
+Without Me|Eminem
+Stan|Eminem|Dido
+Still D.R.E.|Dr. Dre|Snoop Dogg
+The Next Episode|Dr. Dre|Snoop Dogg
+Drop It Like It's Hot|Snoop Dogg|Pharrell
+In da Club|50 Cent|Fifty Cent
+Candy Shop|50 Cent|Fifty Cent;Olivia
+P.I.M.P.|50 Cent|Fifty Cent
+Gold Digger|Kanye West|Jamie Foxx;Kanye
+Stronger|Kanye West|Kanye
+Empire State of Mind|JAY-Z|Alicia Keys
+99 Problems|JAY-Z
+Juicy|The Notorious B.I.G.|Notorious BIG;Biggie
+Hypnotize|The Notorious B.I.G.|Notorious BIG;Biggie
+California Love|2Pac|Tupac;Dr. Dre
+Hotline Bling|Drake
+God's Plan|Drake
+HUMBLE.|Kendrick Lamar
+Not Like Us|Kendrick Lamar
+SICKO MODE|Travis Scott|Drake
+goosebumps|Travis Scott|Kendrick Lamar
+Thrift Shop|Macklemore & Ryan Lewis|Macklemore
+Can't Hold Us|Macklemore & Ryan Lewis|Macklemore
+Black and Yellow|Wiz Khalifa
+See You Again|Wiz Khalifa|Charlie Puth
+Dilemma|Nelly|Kelly Rowland
+Ms. Jackson|OutKast||Miss Jackson
+Yeah!|USHER|Lil Jon;Ludacris
+Walk This Way|Run-DMC|Aerosmith
+U Can't Touch This|MC Hammer||Can't touch this`},
 {id:'80er',t:'80er',d:`99 Luftballons|Nena
 Take On Me|a-ha
 Africa|Toto
@@ -145,68 +243,6 @@ Paint The Town Red|Doja Cat
 Roses (Imanbek Remix)|SAINt JHN|Imanbek
 Die With A Smile|Lady Gaga|Bruno Mars
 APT.|ROSÉ|Bruno Mars`},
-{id:'deutschrap',t:'Deutschrap',d:`Easy|Cro
-Traum|Cro
-Bye Bye|Cro
-Alles neu|Peter Fox
-Haus am See|Peter Fox
-Schwarz zu blau|Peter Fox
-Bilder im Kopf|Sido
-Mein Block|Sido
-Astronaut|Sido|Andreas Bourani;Bourani
-Für immer jung|Bushido|Karel Gott
-Alles verloren|Bushido
-Von der Skyline zum Bordstein zurück|Bushido
-Palmen aus Plastik|Bonez MC|RAF Camora;Bonez;RAF
-Ohne mein Team|Bonez MC|RAF Camora;Maxwell;Bonez;RAF
-500 PS|Bonez MC|RAF Camora;Bonez;RAF
-Was du Liebe nennst|Bausa
-Roller|Apache 207|Apache
-Komet|Udo Lindenberg|Apache 207;Apache;Lindenberg
-Lila Wolken|Marteria|Yasha;Miss Platnum
-Kids (2 Finger an den Kopf)|Marteria
-OMG!|Marteria
-Lieblingsmensch|Namika
-Die da!?|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier
-MfG|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier|Mit freundlichen Grüßen
-Sie ist weg|Die Fantastischen Vier|Fanta 4;Fanta Vier;Fantastischen Vier
-Jein|Fettes Brot
-Emanuela|Fettes Brot
-Bettina, zieh dir bitte etwas an|Fettes Brot||Bettina
-A-N-N-A|Freundeskreis||Anna
-Türlich, Türlich (sicher, Dicker)|Das Bo||Türlich`},
-{id:'hiphop',t:'Hip-Hop',d:`Lose Yourself|Eminem
-The Real Slim Shady|Eminem
-Without Me|Eminem
-Stan|Eminem|Dido
-Still D.R.E.|Dr. Dre|Snoop Dogg
-The Next Episode|Dr. Dre|Snoop Dogg
-Drop It Like It's Hot|Snoop Dogg|Pharrell
-In da Club|50 Cent|Fifty Cent
-Candy Shop|50 Cent|Fifty Cent;Olivia
-P.I.M.P.|50 Cent|Fifty Cent
-Gold Digger|Kanye West|Jamie Foxx;Kanye
-Stronger|Kanye West|Kanye
-Empire State of Mind|JAY-Z|Alicia Keys
-99 Problems|JAY-Z
-Juicy|The Notorious B.I.G.|Notorious BIG;Biggie
-Hypnotize|The Notorious B.I.G.|Notorious BIG;Biggie
-California Love|2Pac|Tupac;Dr. Dre
-Hotline Bling|Drake
-God's Plan|Drake
-HUMBLE.|Kendrick Lamar
-Not Like Us|Kendrick Lamar
-SICKO MODE|Travis Scott|Drake
-goosebumps|Travis Scott|Kendrick Lamar
-Thrift Shop|Macklemore & Ryan Lewis|Macklemore
-Can't Hold Us|Macklemore & Ryan Lewis|Macklemore
-Black and Yellow|Wiz Khalifa
-See You Again|Wiz Khalifa|Charlie Puth
-Dilemma|Nelly|Kelly Rowland
-Ms. Jackson|OutKast||Miss Jackson
-Yeah!|USHER|Lil Jon;Ludacris
-Walk This Way|Run-DMC|Aerosmith
-U Can't Touch This|MC Hammer||Can't touch this`},
 {id:'deutsch',t:'Deutsche Hits',d:`Männer|Herbert Grönemeyer|Grönemeyer
 Bochum|Herbert Grönemeyer|Grönemeyer
 Mensch|Herbert Grönemeyer|Grönemeyer

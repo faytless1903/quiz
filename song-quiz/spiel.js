@@ -43,21 +43,26 @@ const bare=t=>t.replace(/\([^)]*\)/g,' ').trim();
 function parse(l){const[t,a,xa,xt]=l.split('|'),sp=x=>(x||'').split(';').map(s=>s.trim()).filter(Boolean);
   return{t,a,ts:[...new Set([t,bare(t),...sp(xt)])].filter(x=>flat(x)),as:[a,...sp(xa)]}}
 
-/* ---------- Hörproben von Apple ---------- */
-function apple(term){return new Promise((ok,no)=>{
+/* ---------- Hörproben von Deezer ---------- */
+function deezer(q){return new Promise((ok,no)=>{
   const cb='sq'+rid(8),s=document.createElement('script'),end=()=>{clearTimeout(t);s.remove();window[cb]=()=>{}},t=setTimeout(()=>{end();no()},9000);
-  window[cb]=d=>{end();ok(d?.results||[])};s.onerror=()=>{end();no()};
-  s.src='https://itunes.apple.com/search?'+new URLSearchParams({term,country:'DE',media:'music',entity:'song',limit:'25',callback:cb});document.head.append(s)})}
+  window[cb]=d=>{end();Array.isArray(d?.data)?ok(d.data):no()};s.onerror=()=>{end();no()};
+  s.src='https://api.deezer.com/search?'+new URLSearchParams({q,limit:'25',output:'jsonp',callback:cb});document.head.append(s)})}
 const cache=new Map;
+const FAKE=/karaoke|tribute|made famous|originally performed|in the style of|instrumental|cover version|sped up|slowed|nightcore|8d audio|ringtone/i,ALT=/\b(live|remix|mix|acoustic|akustik|unplugged|demo|mixed|medley|version|edit)\b/i;
+function best(list,q){
+  const l=list.filter(r=>https(r?.preview)&&!FAKE.test([r.title,r.album?.title,r.artist?.name].join(' '))&&hit(r.artist?.name||'',q.as)&&q.ts.some(t=>{const y=flat(bare(t))||flat(t);return [bare(r.title_short||''),bare(r.title||'').replace(/ - .*/,''),r.title||''].some(x=>flat(x)===y||flat(x)===flat(t))}));
+  return l.map((r,i)=>[(ALT.test(r.title)&&!ALT.test(q.t)?100:0)+(ALT.test(r.album?.title||'')?20:0)+i,r]).sort((a,b)=>a[0]-b[0])[0]?.[1];
+}
 // Liefert den Song mit Hörprobe, null wenn es keine passende gibt. Bei Netzfehlern schlägt der Aufruf fehl.
+// Die Links von Deezer gelten nur 15 Minuten, deshalb wird nach 8 Minuten neu gefragt.
 function find(line){
-  if(!cache.has(line)){const p=(async()=>{
-    const q=parse(line),FAKE=/karaoke|tribute|made famous|originally performed|in the style of|instrumental|cover version|sped up|slowed|nightcore|8d audio|ringtone/i,ALT=/\b(live|remix|acoustic|akustik|unplugged|demo|mixed|medley|version)\b/i;
-    const list=(await apple(bare(q.t)+' '+q.a)).filter(r=>https(r.previewUrl)&&!FAKE.test([r.trackName,r.collectionName,r.artistName].join(' '))&&hit(r.artistName,q.as)&&q.ts.some(t=>{const x=flat(bare(r.trackName||'').replace(/ - .*/,'')),y=flat(bare(t))||flat(t);return x===y||flat(r.trackName||'')===flat(t)}));
-    const r=list.map((r,i)=>[(ALT.test(r.trackName)&&!ALT.test(q.t)?100:0)+(ALT.test(r.collectionName||'')?20:0)+i,r]).sort((a,b)=>a[0]-b[0])[0]?.[1];
-    return r?{...q,url:r.previewUrl,art:https(r.artworkUrl100).replace('100x100','400x400'),link:https(r.trackViewUrl)}:null})();
-    cache.set(line,p);p.catch(()=>cache.delete(line))}
-  return cache.get(line);
+  const c=cache.get(line);if(c&&Date.now()-c.at<48e4)return c.p;
+  const p=(async()=>{
+    const q=parse(line),x=s=>s.replace(/"/g,' ').trim(),t=bare(q.t)||q.t;
+    const r=best(await deezer(`artist:"${x(q.a)}" track:"${x(t)}"`),q)||best(await deezer(x(q.a)+' '+x(t)),q);
+    return r?{...q,url:r.preview,art:https(r.album?.cover_big),link:https(r.link)}:null})();
+  cache.set(line,{p,at:Date.now()});p.catch(()=>cache.delete(line));return p;
 }
 
 /* ---------- Verbindung ---------- */
@@ -105,7 +110,7 @@ async function nextSong(){
     if(H?.run!==run)return;
     if(fails>2)break;if(!fails)s?s.line=H.q.shift():H.q.shift();else await new Promise(r=>setTimeout(r,1500));if(H?.run!==run)return;
   }
-  if(!s){H.phase=H.nr?'end':'lobby';H.err=fails?'Apple Music antwortet gerade nicht. Versuch es in einer Minute noch einmal.':'Zu dieser Liste gibt es keine passenden Hörproben.';return push()}
+  if(!s){H.phase=H.nr?'end':'lobby';H.err=fails?'Deezer antwortet gerade nicht. Versuch es in einer Minute noch einmal.':'Zu dieser Playlist gibt es keine passenden Hörproben.';return push()}
   const was=store.get('seen')||{},[t,a]=s.line.split('|');was[flat(bare(t)+a)]=Date.now();store.set('seen',was);
   H.nr++;H.cur=s;H.end=Date.now()+COUNT;note({s:'Song '+H.nr});push();
   if(H.nr<H.cfg.songs)H.q.slice(0,2).forEach(l=>find(l).catch(()=>{}));
@@ -229,7 +234,7 @@ const FC=['#ff8a5c','#ffd23f','#7be08a','#6fc3ff','#f59ad0','#c9b3ff','#ffffff',
 const face=f=>{const c=FC[f%10],m=['M14 27q7 7 14 0','M15 28h12','M14 26q7 10 14 0z','M16 29q5-5 10 0'][f%4],h=['<path d="M8 15Q21-4 34 15z"/>','<path d="M10 12l3-9 5 6 3-8 3 8 5-6 3 9z"/>','<path d="M6 14h30v-3H29V4H13v7H6z"/>','<circle cx="21" cy="5" r="3"/><path d="M20 6h2v7h-2z"/>'][(f+(f>>2))%4];
   return `<svg class="av" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="24" r="16" fill="${c}"/><path d="M21 40a16 16 0 0 0 14-24q0 17-22 22a16 16 0 0 0 8 2z" fill="#0002"/><g fill="#0c2459">${h}</g><circle cx="15" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><circle cx="27" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><path d="${m}" fill="none" stroke="#0c2459" stroke-width="2.4" stroke-linecap="round"/></svg>`};
 const disc=(spin,ring)=>`<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="#061334"/><g class="${spin?'spin':''}"><g fill="none" stroke="#1d3a7d" stroke-width="2"><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="66"/></g><path d="M120 26a94 94 0 0 1 66 28l-34 34a46 46 0 0 0-32-14zM120 214a94 94 0 0 1-66-28l34-34a46 46 0 0 0 32 14z" fill="#fff" opacity=".1"/><circle cx="120" cy="120" r="44" fill="#ffd23f"/><path d="M120 76a44 44 0 0 1 44 44h-8a36 36 0 0 0-36-36z" fill="#ff7a66"/></g>${ring?'<circle cx="120" cy="120" r="114" fill="none" stroke="#12357f" stroke-width="9"/><circle id="ring" cx="120" cy="120" r="114" fill="none" stroke="#5bc0ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="716" transform="rotate(-90 120 120)"/>':'<circle cx="120" cy="120" r="6" fill="#0c2459"/>'}</svg>`;
-const shop=x=>x.link?`<a href="${e(x.link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>`:'';
+const shop=x=>x.link?`<a href="${e(x.link)}" target="_blank" rel="noopener">Bei Deezer anhören</a>`:'';
 const vol=()=>`<label class="vol">Lautstärke<input type="range" id="vol" min="0" max="1" step=".05" value="${laut()}"></label>`;
 const inLobby=()=>role==='guest'&&S&&weg===code+S.rd;
 const running=()=>S&&['load','play','reveal'].includes(S.phase);
@@ -246,23 +251,21 @@ function home(){
   <p class="note">Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Jeweils 1 Punkt, dazu 1 Extrapunkt für den, der zuerst beides hat. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p></section></div>`;
 }
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
+// Vor jedem Spiel wählt der Admin eine Playlist
 function create(){
-  const c=setup.cfg,ed=setup.edit,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${c.cat===id}">${e(t)}</button>`;
-  return `<div class="wrap"><div class="bar"><h1>${ed?'Lobby einstellen':'Lobby erstellen'}</h1><button id="b-back">Zurück</button></div><div class="create"><section>
-  <h2>Songs</h2><p class="note">Wähle eine Liste oder lass den Zufall entscheiden.</p>
-  <div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Songliste</button></div></section>
-  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">${ed?'Übernehmen':'Lobby erstellen'}</button></aside></div></div>`;
+  const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${c.cat===id}">${e(t)}</button>`;
+  return `<div class="wrap"><div class="bar"><h1>Playlist wählen</h1><button id="b-back">Zurück zur Lobby</button></div><div class="create"><section>
+  <div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
+  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">Spiel starten</button></aside></div></div>`;
 }
 function lobby(){
-  const h=!!H,c=S.cfg;
   return `<div class="wrap"><div class="bar"><h1>Song-Quiz</h1><button id="b-quit">Lobby verlassen</button></div><div class="lobby"><section>
   <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status"></span></div>
-  <form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(myName())}"><button>Name ändern</button></form>
-  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul></section>
+  <form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(myName())}"><button>Name ändern</button></form></section>
   <section>${ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`}
-  <h2>Songs</h2><p class="picked">${e(S.cat||'Zufall aus allen')}</p><p style="margin:8px 0 20px">${c.songs} Songs, ${c.sec} Sekunden pro Song</p>
   ${S.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(S.err)}</p>`:''}
-  ${h?'<button id="b-start" class="main wide go">Spiel starten</button><button id="b-edit" class="wide">Songs und Zeit ändern</button>':running()?'<p class="bad">Das aktuelle Spiel läuft noch.</p><button id="b-rein" class="main wide">Wieder mitspielen</button>':'<p class="bad">Warte, bis der Admin startet.</p>'}</section></div></div>`;
+  ${H?'<button id="b-start" class="main wide go">Playlist wählen und starten</button>':running()?'<p class="bad">Das aktuelle Spiel läuft noch.</p><button id="b-rein" class="main wide">Wieder mitspielen</button>':'<p class="bad">Warte, bis der Admin eine Playlist wählt und startet.</p>'}
+  <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul></section></div></div>`;
 }
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
 const put=(id,h)=>{const x=$(id);if(x&&x._h!==h){x._h=h;x.innerHTML=h;return true}};
@@ -274,7 +277,7 @@ function game(){
   put('head',S.nr?`Song ${S.nr} von ${S.cfg.songs}`:'Song-Quiz');put('cat',e(S.cat||'Zufall aus allen'));
   put('stage',S.phase==='reveal'&&S.cur?`${S.cur.art?`<img class="cover" src="${e(S.cur.art)}" alt="">`:''}<p class="big">${e(S.cur.t)}</p><p class="by">${e(S.cur.a)}</p><p class="note">${shop(S.cur)}</p>${H?`<button id="b-next" class="main">${S.nr>=S.cfg.songs?'Zum Endstand':'Nächster Song'}</button>`:''}`
     :!S.url?`<div class="disc">${disc(false)}</div><p class="big">Song wird geladen</p>`
-    :`<div class="disc">${disc(S.phase==='play',true)}<span id="sec">${secs()}</span></div><p class="big">${S.phase==='load'?'Gleich geht’s los':'Welcher Song ist das?'}</p>${need}${err}<p class="note">Hörprobe von Apple Music</p>`);
+    :`<div class="disc">${disc(S.phase==='play',true)}<span id="sec">${secs()}</span></div><p class="big">${S.phase==='load'?'Gleich geht’s los':'Welcher Song ist das?'}</p>${need}${err}<p class="note">Hörprobe von Deezer</p>`);
   put('ppl',[...S.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<div class="pp ${p.on&&!p.left?'':'out'} ${p.ti&&p.ar?'all':''}">${face(p.f)}<b>${e(p.name)}</b><em aria-label="${p.pts} Punkte">${p.pts}</em><span class="pill">${!p.on?'offline':p.left?'pausiert':`<span class="${p.ti?'y':''}">Titel</span><span class="${p.ar?'y':''}">Interpret</span>`}</span></div>`).join(''));
   const lg=$('log'),down=lg.scrollHeight-lg.scrollTop-lg.clientHeight<60;
   if(put('log',S.log.map(l=>l.s?`<p class="sys">${e(l.s)}</p>`:l.y?`<p class="y">${e(l.w)} ${e(l.y)}</p>`:l.n?`<p class="near">${e(l.w)} ist nah dran</p>`:`<p><b>${e(l.w)}:</b> ${e(l.x)}</p>`).join(''))&&down)lg.scrollTop=lg.scrollHeight;
@@ -298,14 +301,14 @@ function draw(){
   for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null)try{$(id).setSelectionRange(ss,ss)}catch{}}
 }
+const pick=()=>{setup={cfg:{...H.cfg}};draw();scrollTo(0,0)};
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;
-  if(i==='b-new'){if(nameOk()){setup={cfg:loadCfg()};draw();scrollTo(0,0)}}
+  if(i==='b-new'){if(nameOk()){newRoom(loadCfg());scrollTo(0,0)}}
   else if(i==='b-re'){net?.close();net=null;resume()}
   else if(i==='b-back'){setup=null;draw()}
-  else if(i==='b-edit'){setup={edit:1,cfg:{...H.cfg}};draw();scrollTo(0,0)}
-  else if(i==='b-make'){const{edit,cfg}=setup;setup=null;store.set('cfg',cfg);if(edit){H.cfg=cfg;H.err='';push()}else newRoom(cfg);scrollTo(0,0)}
+  else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch();scrollTo(0,0)}
   else if(d.tile!=null){setup.cfg.cat=d.tile;draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-exit'){
@@ -314,9 +317,9 @@ app.addEventListener('click',ev=>{
   else if(i==='b-rein'){weg='';net?.send({t:'rein',id:me});draw()}
   else if(i==='b-quit'){if(H&&S?.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
   else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,s=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>s('Link kopiert'),()=>s(u))??s(u)}
-  else if(i==='b-start'){b.disabled=true;startMatch();scrollTo(0,0)}
+  else if(i==='b-start')pick()
   else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
-  else if(i==='b-again')toLobby();
+  else if(i==='b-again'){toLobby();pick()}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);if(setup.cfg.cat===d.del)setup.cfg.cat='';if(H?.cfg.cat===d.del)H.cfg.cat='';draw()}
 });

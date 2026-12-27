@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Prüfung</title><main id="app"></main><audio id="au"></audio><p id="off" hidden></p><dialog id="dlg"><form id="own"><button id="o-x"></button></form></dialog>
+<pre id="out">läuft</pre><script src="songs.js?v=2"></script><script src="spiel.js?v=2"></script>
+<script>(async()=>{const out=[];let ok=0,i=0;for(const c of CATS)for(const l of c.d.split('\n')){let r,n=0;while(n++<4){try{r=await find(l);break}catch{r='FEHLER';await new Promise(r=>setTimeout(r,3000))}}
+if(r&&r!=='FEHLER'){ok++;}else out.push(c.t+': '+l+(r?' FEHLER':''));$('out').textContent=++i+' geprüft, '+ok+' gefunden\n'+out.join('\n');await new Promise(r=>setTimeout(r,60))}$('out').textContent+='\nFERTIG'})()</script></html>
