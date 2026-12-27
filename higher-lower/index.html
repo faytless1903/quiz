@@ -1020,7 +1020,7 @@ function addPlayer(id,name){
   name=clip(name,16)||'Gast';const n=free(name,id);
   H.pl.push({id,raw:name,name:n,pts:0,lives:0,in:false,on:true,at:Date.now(),f:H.nf++%10});
 }
-function loadCfg(){const o=store.get('cfg2')||{},ids=allCats().map(c=>c.id);return{cats:(o.cats||[]).filter(c=>ids.includes(c)),cards:[6,10,14].includes(o.cards)?o.cards:10,timer:[0,15,30,60].includes(o.timer)?o.timer:30,games:1,lives:3}}
+function loadCfg(){const o=store.get('cfg2')||{},ids=allCats().map(c=>c.id);return{cats:(o.cats||[]).filter(c=>ids.includes(c)).slice(0,1),cards:[6,10,14].includes(o.cards)?o.cards:10,timer:[0,15,30,60].includes(o.timer)?o.timer:30,games:1,lives:3}}
 function newRoom(name,mode,cfg){
   role=mode;code=mode==='host'?rid(5):'';
   H={code,phase:'lobby',nf:0,cfg,pl:[],deck:[],gi:0,rd:0,g:null};
@@ -1158,7 +1158,7 @@ const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="
 function create(){
   const c=setup.cfg,ed=setup.mode==='edit',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`;
   return `<div class="wrap"><div class="bar"><h1 class="q">${ed?'Lobby einstellen':setup.mode==='local'?'Spiel einstellen':'Lobby erstellen'}</h1><button id="b-back">Zurück</button></div><div class="create"><section>
-  <h2>Kategorie</h2><p class="note">Wählst du mehrere, wird pro Spiel eine davon ausgelost.</p>
+  <h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>
   <div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div></section>
   <aside><h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">1 Spiel, jeder hat 3 Leben.</p><button id="b-make" class="main">${ed?'Übernehmen':setup.mode==='local'?'Weiter':'Lobby erstellen'}</button></aside></div></div>`;
 }
@@ -1169,7 +1169,7 @@ function lobby(){
   ${S.code?`<form id="f-name" class="join" style="margin-top:22px"><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" aria-label="Dein Name" value="${e(store.get('name')||'')}"><button>Name ändern</button></form>`:''}
   <h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me&&S.code?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>${role==='local'&&S.pl.length>1?`<button class="link" data-rm="${e(p.id)}">Entfernen</button>`:''}</li>`).join('')}</ul>
   ${role==='local'?`<form id="f-add" class="join" style="margin-top:10px"><input id="add" maxlength="16" placeholder="Name" aria-label="Name des Mitspielers"><button ${S.pl.length>9?'disabled':''}>Hinzufügen</button></form>`:''}</section>
-  <section><h2>${S.cats.length>1?'Kategorien':'Kategorie'}</h2><p class="picked">${S.cats.length?S.cats.map(e).join(', '):'Zufall aus allen'}</p>${S.cats.length>1?'<p class="note">Eine davon wird ausgelost.</p>':''}
+  <section><h2>Kategorie</h2><p class="picked">${S.cats.length?S.cats.map(e).join(', '):'Zufall aus allen'}</p>
   <p style="margin:14px 0 20px">${c.cards} Karten, ${c.lives} Leben, ${c.timer?c.timer+' s Bedenkzeit':'ohne Zeitlimit'}</p>
   ${h?'<button id="b-start" class="main" style="width:100%;min-height:58px;font-size:20px">Spiel starten</button><button id="b-edit" style="width:100%;margin-top:10px">Kategorie und Karten ändern</button>':'<p class="bad">Warte, bis der Admin startet.</p>'}</section></div></div>`;
 }
@@ -1221,9 +1221,9 @@ app.addEventListener('click',ev=>{
   else if(i==='b-local'){if(nameOk()){setup={mode:'local',cfg:loadCfg()};draw();scrollTo(0,0)}}
   else if(i==='b-re'){net?.close();net=null;resume()}
   else if(i==='b-back'){setup=null;draw()}
-  else if(i==='b-edit'){setup={mode:'edit',cfg:{...H.cfg,cats:[...H.cfg.cats]}};draw();scrollTo(0,0)}
+  else if(i==='b-edit'){setup={mode:'edit',cfg:{...H.cfg,cats:H.cfg.cats.slice(0,1)}};draw();scrollTo(0,0)}
   else if(i==='b-make'){const{mode,cfg}=setup;setup=null;store.set('cfg2',cfg);if(mode==='edit'){H.cfg=cfg;push()}else newRoom(store.get('name'),mode,cfg);scrollTo(0,0)}
-  else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:c.cats.includes(d.tile)?c.cats.filter(x=>x!==d.tile):[...c.cats,d.tile];draw()}
+  else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:[d.tile];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
   else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
@@ -1266,7 +1266,7 @@ $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   const err=bad.length?`Diese Zeile passt nicht zum Format „Name; Zahl“: ${bad[0]}`:new Set(rows.map(r=>r[0].toLowerCase())).size<rows.length?'Ein Name kommt doppelt vor.':new Set(rows.map(r=>r[1])).size<5?'Es braucht mindestens 5 Einträge mit verschiedenen Zahlen.':'';
   $('o-e').textContent=err;if(err)return;
   const w=i=>clip($(i).value,50),c={id:'own'+rid(6),t:w('o-t'),lo:w('o-lo'),hi:w('o-hi'),u:w('o-u'),d:rows.map(r=>r.join('|')).join('\n')};
-  own.push(c);store.set('own',own);setup.cfg.cats.push(c.id);$('own').reset();$('dlg').close();draw()};
+  own.push(c);store.set('own',own);setup.cfg.cats=[c.id];$('own').reset();$('dlg').close();draw()};
 addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
 boot();
 }
