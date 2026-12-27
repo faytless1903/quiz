@@ -34,6 +34,11 @@
 .barb{background:var(--deep);border-radius:14px;padding:5px 14px;display:flex;align-items:center;gap:14px;font-size:16px;white-space:nowrap}.bahn{flex:1;display:flex;gap:5px}.bahn i{flex:1;height:32px;border-radius:8px;background:#1b479f;display:grid;place-items:center;max-width:90px}.bahn .weg{background:#7a2440}.bahn .ziel{background:#4a73cc}.bahn svg{height:38px;margin:-3px 0}.barb .gut b{color:var(--ok)}.barb .schlecht b{color:#ff8d7c}
 .ort{cursor:pointer;outline:none}.ort:hover .puls,.ort:focus-visible .puls{animation:none;opacity:1;stroke:#ffd23f}.puls{animation:puls 1.1s ease-in-out infinite alternate}@keyframes puls{from{opacity:.5}to{opacity:1}}
 .hand{position:absolute;z-index:15;left:0;bottom:0;max-width:100%;background:var(--deep);border:3px solid #fff;border-radius:20px;padding:20px 58px 13px 20px;display:flex;gap:clamp(12px,1.3vw,22px);box-shadow:0 12px 34px #0009}
+/* Hand klappt von links unten auf, die Karten kommen nacheinander */
+.hand{transform-origin:0 100%;animation:auf .34s cubic-bezier(.2,.9,.3,1.12) backwards}.hand.zu{animation:zu .24s ease-in forwards;pointer-events:none}
+.hand>.kt{animation:karte .32s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:calc(60ms + var(--i,0)*28ms)}.hand.zu>.kt{animation:none}
+.hand>:nth-child(3){--i:1}.hand>:nth-child(4){--i:2}.hand>:nth-child(5){--i:3}.hand>:nth-child(6){--i:4}.hand>:nth-child(7){--i:5}.hand>:nth-child(8){--i:6}.hand>:nth-child(9){--i:7}.hand>:nth-child(10){--i:8}.hand>:nth-child(11){--i:9}.hand>:nth-child(12){--i:10}.hand>:nth-child(13){--i:11}.hand>:nth-child(14){--i:12}.hand>:nth-child(15){--i:13}.hand>:nth-child(16){--i:14}.hand>:nth-child(17){--i:15}
+@keyframes auf{from{opacity:0;transform:translate(-40px,30px) scale(.55)}}@keyframes zu{to{opacity:0;transform:translate(-40px,30px) scale(.55)}}@keyframes karte{from{opacity:0;transform:translateY(60px) rotate(-9deg)}}
 #b-hand2{position:absolute;right:9px;top:9px;min-height:36px;width:36px;padding:0;background:var(--bg)}
 .kt{--b:clamp(48px,min(5.4vw,12vh),92px);position:relative;flex:0 1 var(--b);width:var(--b);aspect-ratio:5/7;padding:0;background:none;border-radius:13%/9.3%;min-height:0}
 .kt>svg{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(-2px 1px 0 #0c2459)}
@@ -64,6 +69,6 @@
 <script src="regeln.js?v=2"></script>
 <script src="bilder.js?v=2"></script>
 <script src="bot.js?v=2"></script>
-<script src="spiel.js?v=3"></script>
+<script src="spiel.js?v=4"></script>
 </body>
 </html>

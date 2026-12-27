@@ -1,7 +1,7 @@
 // Siedler: Oberfläche. Die Regeln stehen in regeln.js, die Zeichnungen in bilder.js, die Computergegner in bot.js.
 const R=REGELN_SIEDLER,RS=R.RS,K8=R.K8;
 // ui: was gerade auf diesem Bildschirm offen ist, gilt nur bis zum nächsten Phasenwechsel. Reiter und Hand bleiben, wie man sie stellt.
-let ui={z:-1},festK='',festB='',reiter='bauen',handAuf=false;
+let ui={z:-1},festK='',festB='',reiter='bauen',handAuf=false,handZu=0;      // handZu: Zeitgeber, solange die Hand gerade einklappt
 const TEXTE={
  ritter:'Versetze den Räuber und zieh einem Spieler an diesem Feld eine Karte. Drei Ritter bringen die größte Rittermacht.',
  sieg:'Zählt 1 Siegpunkt. Die Karte bleibt verdeckt, bis du damit gewinnst.',strassen:'Baue sofort zwei Straßen oder Schiffe, ohne zu bezahlen.',
@@ -118,11 +118,11 @@ starte({
  /* ---------- Handkarten ---------- */
  // Eingeklappt zeigt die Hand nur Symbole mit Anzahl, ausgeklappt die Karten
  handKlein(g,i){const l=g.sr?K8:RS,d=g.sr?i.fk.length:i.dev.length+i.neu.length;
-  return `<button id="b-hand" class="hk" aria-expanded="${handAuf}"><span class="ht">Deine Karten: ${R.summe(i.k)}${g.sr?`/${R.limit(g,me)}`:''}<u>${handAuf?'Einklappen':'Ausklappen'}</u></span><span class="hz">${l.map(r=>`<span class="${i.k[r]?'':'leer'}">${chip(r)}<b>${i.k[r]}</b></span>`).join('')}</span>${d?`<span class="hd">${d===1?'1 '+(g.sr?'Fortschrittskarte':'Entwicklungskarte'):d+' '+(g.sr?'Fortschrittskarten':'Entwicklungskarten')}</span>`:''}</button>`},
+  return `<button id="b-hand" class="hk" aria-expanded="${handAuf&&!handZu}"><span class="ht">Deine Karten: ${R.summe(i.k)}${g.sr?`/${R.limit(g,me)}`:''}<u>${handAuf&&!handZu?'Einklappen':'Ausklappen'}</u></span><span class="hz">${l.map(r=>`<span class="${i.k[r]?'':'leer'}">${chip(r)}<b>${i.k[r]}</b></span>`).join('')}</span>${d?`<span class="hd">${d===1?'1 '+(g.sr?'Fortschrittskarte':'Entwicklungskarte'):d+' '+(g.sr?'Fortschrittskarten':'Entwicklungskarten')}</span>`:''}</button>`},
  hand(g,i){
   const st=(t,n,fk)=>`${[...Array(Math.min(Math.max(n,1),4)-1)].map((_,k)=>`<i style="--n:${k+1};background:${fk?FKF[R.BEREICH[t]]:KFARBE(t)}"></i>`).join('')}${karte(t,fk)}${n?`<b>${n}</b>`:''}`;
   const dev=g.sr?[...new Set(i.fk)].map(c=>[c,i.fk.filter(x=>x===c).length,0]):['ritter','strassen','erfindung','monopol','sieg'].map(c=>[c,i.dev.filter(x=>x===c).length,i.neu.filter(x=>x===c).length]).filter(x=>x[1]+x[2]);
-  return `<div class="hand"><button id="b-hand2" aria-label="Karten einklappen">✕</button>${(g.sr?K8:RS).map((r,j)=>`${j===5?'<span class="strich"></span>':''}<div class="kt ${i.k[r]?'':'leer'}" aria-label="${i.k[r]} ${R.NAME[r]}">${st(r,i.k[r])}</div>`).join('')}${dev.length?'<span class="strich"></span>':''}${dev.map(([c,a,n])=>`<button class="kt" ${g.sr?`data-fk="${c}"`:`data-karte="${c}"`} aria-label="${a+n} ${g.sr?R.FNAME[c]:KNAME[c]}">${st(c,a+n,g.sr)}${!g.sr&&!a&&c!=='sieg'?'<u>neu</u>':''}</button>`).join('')}</div>`},
+  return `<div id="hand" class="hand ${handZu?'zu':''}"><button id="b-hand2" aria-label="Karten einklappen">✕</button>${(g.sr?K8:RS).map((r,j)=>`${j===5?'<span class="strich"></span>':''}<div class="kt ${i.k[r]?'':'leer'}" aria-label="${i.k[r]} ${R.NAME[r]}">${st(r,i.k[r])}</div>`).join('')}${dev.length?'<span class="strich"></span>':''}${dev.map(([c,a,n])=>`<button class="kt" ${g.sr?`data-fk="${c}"`:`data-karte="${c}"`} aria-label="${a+n} ${g.sr?R.FNAME[c]:KNAME[c]}">${st(c,a+n,g.sr)}${!g.sr&&!a&&c!=='sieg'?'<u>neu</u>':''}</button>`).join('')}</div>`},
  // Fenster zum Ansehen und Ausspielen einer Entwicklungskarte
  spielen(g,i,frei){
   const c=ui.karte,da=i.dev.includes(c),k=ui.k||={};if(!da&&!i.neu.includes(c))return '';
@@ -202,7 +202,7 @@ starte({
  /* ---------- Klicks ---------- */
  klick(b,d){
   const g=S?.g,i=b.id;if(!g)return;const[x,y]=this.mengen(),weg=()=>({...R.leer(),...ui.weg}),neu=o=>{ui={z:ui.z,nr:ui.nr,...o};draw()};
-  if(i==='b-hand'||i==='b-hand2'){handAuf=!handAuf;ui.karte=ui.fk=null;draw()}
+  if(i==='b-hand'||i==='b-hand2'){ui.karte=ui.fk=null;if(handZu){clearTimeout(handZu);handZu=0}else if(handAuf)handZu=setTimeout(()=>{handZu=0;handAuf=false;if(S?.g)draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:240);else handAuf=true;draw()}
   else if(d.reiter){reiter=d.reiter;ui.wo=ui.von=null;draw()}
   else if(d.netz){ui.netz=d.netz;draw()}
   else if(i==='b-wurf')sende({t:'wurf'});
