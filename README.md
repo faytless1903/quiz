@@ -9,3 +9,7 @@
 ## Tiefgang
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
+
+## Scribble und Undercover
+
+`scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/paare.js` die Wortpaare (eine Zeile pro Paar). Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Scribble</title>
+<meta name="description" content="Zeichnen und Raten für 2 bis 10 Leute.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12357f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='24' fill='%23fff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../gemeinsam/stil.css?v=5">
+<style>
+.mal3{flex:1;display:grid;grid-template-columns:clamp(190px,16vw,270px) minmax(0,1fr) clamp(200px,19vw,330px);gap:12px;min-height:300px}
+.platz{grid-column:2;grid-row:1;container-type:size;display:grid;place-items:start center}.papier{position:relative;width:min(100cqw,160cqh);aspect-ratio:8/5;background:#fff;border-radius:20px;overflow:hidden}
+#blatt{display:block;width:100%;height:100%;background:#fff}#blatt.frei{cursor:crosshair;touch-action:none}
+.wahl{position:absolute;inset:0;background:#0c2766;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;font-weight:700;font-size:20px;text-align:center}.papier:has(.wahl){border:3px solid var(--line)}
+.wahl button{background:var(--card);color:var(--dark);font-size:clamp(19px,2vw,30px);min-width:min(340px,90%);min-height:clamp(46px,9vh,72px)}.denk .av{width:96px;height:96px}
+.spl{grid-column:1;grid-row:1;display:grid;gap:7px;align-content:start;overflow:auto}.sp{background:var(--deep);border:3px solid transparent;border-radius:14px;padding:5px 11px 5px 7px;display:flex;gap:9px;align-items:center;line-height:1.15}.sp span{flex:1}.sp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp small{color:var(--soft);font-size:14px}.sp small.ok{color:var(--ok);font-weight:700}.sp em{font:800 21px/1 Outfit,sans-serif}.sp .av{width:38px;height:38px}
+.sp.ich{border-color:#ffffff80}.sp.an{background:var(--act);border-color:#fff}.sp.aus{opacity:.5}
+.tps{grid-column:3;grid-row:1;overflow:auto;display:flex;flex-direction:column;contain:size}.tps>div{margin-top:auto;display:grid;gap:7px}.tps p{background:var(--deep);border-radius:12px;padding:7px 12px;font-weight:500;overflow-wrap:anywhere;line-height:1.25}.tps .g{background:var(--ok);color:#0c2459;font-weight:700}.tps .leer{color:var(--soft)}
+.unt .eing{grid-template-columns:minmax(0,1fr) auto}
+.wz{display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--deep);border-radius:18px;padding:9px 13px;align-items:center;justify-content:center}.fa{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.wz button{min-height:42px;width:42px;padding:0;border-radius:12px;background:var(--bg)}.wz button[aria-pressed=true]{outline:4px solid #fff;outline-offset:1px}.wz .tx{width:auto;padding:0 14px;font-size:16px}.wz .tx[aria-pressed=true],.wz .di[aria-pressed=true]{background:var(--act)}.di{display:grid;place-items:center}.di i{background:#fff;border-radius:50%}
+.lt{display:inline-flex;flex-wrap:wrap;gap:6px .5em;vertical-align:middle;margin-left:.2em}.lt span{display:inline-flex;gap:5px}.lt i{font-style:normal;width:.72em;height:1.15em;border-bottom:4px solid #fff;text-align:center;line-height:1.1}.lt u{text-decoration:none}
+@media(min-width:801px){.spl{contain:size}.spl.viele{gap:4px}.viele .sp{padding:0 9px 0 5px;border-width:2px}.viele .av{width:30px;height:30px}.viele .sp b{font-size:15px;line-height:1.1}.viele .sp small{font-size:12px;display:block;line-height:1.1}
+ .wz{gap:8px 14px;padding:8px 10px}.fa{gap:6px}.wz button{width:37px;min-height:37px;border-radius:10px}.wz .tx{padding:0 11px;font-size:15px}.wz button[aria-pressed=true]{outline-width:3px}}
+@media(max-width:800px){.mal3{display:flex;flex-direction:column;gap:8px;min-height:0}.platz{container-type:normal;display:block}.papier{width:100%;border-radius:14px}
+ .spl{display:flex;overflow-x:auto;gap:6px}.sp{flex:none;padding:3px 9px 3px 5px;border-radius:12px;gap:6px}.sp b{max-width:90px;font-size:15px}.sp small{font-size:12px}.sp em{font-size:17px}.sp .av{width:28px;height:28px}
+ .tps{contain:none;height:88px;order:3}.tps p{padding:4px 10px;font-size:15px}.tps>div{gap:4px}.unt .eing :is(input,button){grid-column:auto}
+ .wz{padding:8px;gap:8px}.wz button{width:38px;min-height:38px}.fa{gap:6px;justify-content:center}.wz .tx{font-size:14px;padding:0 10px}.wahl{gap:7px;font-size:16px}.wahl button{min-height:44px}.denk .av{width:60px;height:60px}}
+@media(min-width:801px) and (max-height:800px){.sp{padding:1px 9px 1px 6px}.wz{padding:6px 10px}}
+</style>
+</head>
+<body>
+<script src="../gemeinsam/huelle.js?v=5"></script>
+<script src="../gemeinsam/kern.js?v=6"></script>
+<script src="../gemeinsam/geheim.js?v=1"></script>
+<script src="woerter.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
