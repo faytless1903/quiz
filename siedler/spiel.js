@@ -105,17 +105,17 @@ starte({
   if(w)ort=w.l.map(o=>{const a=`class="ort" data-ort="${o}" tabindex="0" role="button"`;
    if(w.art==='k'){if(w.was==='schiff'){const[x,y]=mitteK(o);return `<g ${a} aria-label="Schiff hier"><path d="${strecke(o,.05)}" stroke="transparent" stroke-width="46"/><circle class="puls" cx="${x}" cy="${y}" r="20" fill="#fff" stroke="${SPF[eigen]}" stroke-width="7"/></g>`}
     return `<g ${a} aria-label="Diese Kante"><path d="${strecke(o,.05)}" stroke="transparent" stroke-width="46"/><path class="puls" d="${strecke(o,.24)}" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="${strecke(o,.24)}" stroke="${SPF[eigen]===`#ffffff`?DUNKEL:SPF[eigen]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 15"/></g>`}
-   if(w.art==='f'){const f=FELD[o],see=g.land[o]==='s';return `<g ${a} aria-label="${see?'Meerfeld':g.land[o]==='x'?'Wüste':g.land[o]==='o'?'Goldfluss '+g.zahl[o]:R.NAME[g.land[o]]+' '+g.zahl[o]}"><polygon points="${f.e.map(x=>ECKE[x].x+','+ECKE[x].y).join(' ')}" fill="transparent"/><circle class="puls" cx="${f.x}" cy="${f.y+(see?0:30)}" r="${see?24:41}" fill="none" stroke="${see?'#fff':DUNKEL}" stroke-width="8"/></g>`}
+   if(w.art==='f'){const f=FELD[o],see=g.land[o]==='s';return `<g ${a} aria-label="${see?'Meerfeld':g.land[o]==='x'?'Wüste':g.land[o]==='o'?'Goldfluss '+g.zahl[o]:R.NAME[g.land[o]]+' '+g.zahl[o]}"><polygon points="${f.e.map(x=>ECKE[x].x+','+ECKE[x].y).join(' ')}" fill="transparent"/><circle class="puls" cx="${f.x}" cy="${f.y+(see?0:ZAHLY)}" r="${see?24:41}" fill="none" stroke="${see?'#fff':DUNKEL}" stroke-width="8"/></g>`}
    const gr=g.eck[o]||g.rit?.[o];return `<g ${a} aria-label="Diese Kreuzung"><circle cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="36" fill="transparent"/><circle class="puls" cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="${gr?41:20}" fill="${gr?'none':'#fff'}" stroke="${gr?'#fff':SPF[eigen]==='#ffffff'?DUNKEL:SPF[eigen]}" stroke-width="8"/></g>`}).join('');
   const r=FELD[g.raeuber],p=FELD[g.pirat],h=g.haendler&&FELD[g.haendler.o];
   return `<svg viewBox="${-B.w-mb} ${-B.h-mh} ${2*(B.w+mb)} ${2*(B.h+mh)}" role="group" aria-label="Spielbrett"><g data-fest id="feld${S.rd}-${g.zahl.join('')}">${festB}</g>
-  <g>${n&&g.ph==='zug'?FELD.map((f,o)=>g.zahl[o]===n&&o!==g.raeuber?`<circle cx="${f.x}" cy="${f.y+30}" r="40" fill="none" stroke="#ff2f6d" stroke-width="9"/>`:'').join(''):''}</g>
+  <g>${n&&g.ph==='zug'?FELD.map((f,o)=>g.zahl[o]===n&&o!==g.raeuber?`<circle cx="${f.x}" cy="${f.y+ZAHLY}" r="41" fill="none" stroke="#ff2f6d" stroke-width="9"/>`:'').join(''):''}</g>
   <g>${g.kan.map((id,o)=>id===null?'':strasseBild(o,farbe(id))).join('')}</g>
-  <g>${h?haendlerBild(h.x+48,h.y-22,farbe(g.haendler.id)):''}${r?raeuberBild(r.x+(g.zahl[g.raeuber]?0:24),r.y+34):''}${p?piratBild(p.x,p.y):''}</g>
+  <g>${h?haendlerBild(h.x-50,h.y+12,farbe(g.haendler.id)):''}${r?raeuberBild(r.x+(g.zahl[g.raeuber]?50:10),r.y+12):''}${p?piratBild(p.x,p.y):''}</g>
   <g>${g.sch.map((id,o)=>id===null?'':schiffBild(o,farbe(id))).join('')}</g>
   <g>${g.eck.map((b,o)=>{if(!b)return '';const{x,y}=ECKE[o],m=g.sr&&g.mauer[o],k=g.sr&&R.BER.find(k=>g.metro[k]?.o===o);return (m?mauerBild(x,y):'')+haus(x,y-(m?9:0),farbe(b.id),b.s)+(k?metroBild(x-16,y-(m?9:0),FKF[k]):'')}).join('')}${g.sr?g.rit.map((r,o)=>r?ritterBild(ECKE[o].x,ECKE[o].y,farbe(r.id),r):'').join(''):''}</g>
   ${ui.von!=null&&(ui.wo||ui.spiel)?this.gewaehlt(B):''}<g>${ort}</g></svg>`},
- gewaehlt(B){const[x,y]=ui.wo==='schiffweg'?mitteK(ui.von):ui.spiel?[B.FELD[ui.von].x,B.FELD[ui.von].y+30]:[B.ECKE[ui.von].x,B.ECKE[ui.von].y];return `<circle cx="${x}" cy="${y}" r="45" fill="none" stroke="#ff2f6d" stroke-width="9"/>`},
+ gewaehlt(B){const[x,y]=ui.wo==='schiffweg'?mitteK(ui.von):ui.spiel?[B.FELD[ui.von].x,B.FELD[ui.von].y+ZAHLY]:[B.ECKE[ui.von].x,B.ECKE[ui.von].y];return `<circle cx="${x}" cy="${y}" r="45" fill="none" stroke="#ff2f6d" stroke-width="9"/>`},
 
  /* ---------- Handkarten ---------- */
  // Eingeklappt zeigt die Hand nur Symbole mit Anzahl, ausgeklappt die Karten
