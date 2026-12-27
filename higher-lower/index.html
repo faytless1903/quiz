@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Higher or Lower</title>
-<meta name="claude:search" content="Partyspiel Higher or Lower für 1 bis 10 Personen, wie die Streamer-Spielshow mit Zahlenstrahl. Man zieht eine Karte links oder rechts neben die Startkarte in der Mitte, je nachdem ob sie niedriger oder höher liegt: Songs, Bauwerke, Länder, Filme, Tiere und eigene Kategorien. Tiefblaue Optik mit Karten, Leben und Punkten.">
+<meta name="claude:search" content="Partyspiel Higher or Lower für 1 bis 10 Personen, wie die Streamer-Spielshow mit Zahlenstrahl. Man ordnet Karten der Größe nach an der richtigen Stelle zwischen den liegenden Karten ein: Songs, Bauwerke, Länder, Filme, Tiere und eigene Kategorien. Tiefblaue Optik mit Karten, Leben und Punkten.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12357f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312357f'/%3E%3Cpath d='M16 4l9 10H7z' fill='%23ff7a66'/%3E%3Cpath d='M16 28l9-10H7z' fill='%235bc0ff'/%3E%3C/svg%3E">
@@ -71,36 +71,30 @@ textarea{min-height:190px;resize:vertical}
 
 .q{font-size:clamp(28px,4vw,42px);flex:1 1 300px!important}
 .chip{background:var(--deep);border-radius:10px;padding:7px 13px;font-weight:700;font-size:15px}
-.board{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr)) minmax(0,2.8fr) repeat(var(--m),minmax(0,1fr));background:linear-gradient(90deg,#17479f 50%,var(--deep) 50%);border-radius:28px;padding:0 4%;position:relative;min-height:300px}
-.slot{position:relative;display:grid;place-items:center}
-.slot::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);height:10px;background:var(--lo)}
-.slot.up::before{background:var(--hi)}.slot.mid::before{background:linear-gradient(90deg,var(--lo) 50%,var(--hi) 50%)}
-.slot>i{position:relative;font:700 14px/26px Outfit,sans-serif;width:28px;height:28px;border-radius:50%;text-align:center;background:var(--deep);color:var(--ink);border:1px solid var(--lo)}
-.slot.up>i{border-color:var(--hi)}.slot.has>i{background:#fff;color:var(--dark);border-color:#fff}
-.kc{position:absolute;z-index:1;background:var(--card);color:var(--dark);border-radius:14px;padding:8px 6px;width:calc(200% - 8px);left:calc(-50% + 4px);top:calc(50% + 24px);font-weight:600;font-size:14px;line-height:1.15;height:90px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:4px;hyphens:auto;overflow-wrap:anywhere}
-.slot:nth-child(even) .kc{top:auto;bottom:calc(50% + 24px)}
-.kc b{font:800 clamp(14px,1.45vw,18px)/1 Outfit,sans-serif;overflow-wrap:normal}
-.slot.mid>i{display:none}
-.slot.mid .kc{position:relative;left:auto;top:auto;bottom:auto;width:62%;height:138px;border-radius:18px;font-size:clamp(14px,1.4vw,17px);box-shadow:0 0 0 6px var(--act);z-index:2}
-.slot.mid .kc b{font-size:clamp(16px,1.9vw,25px)}
-.kc.miss{background:#ffd3cb}.kc.rest{background:#a9c3f7}
+.board{display:grid;grid-template-columns:repeat(calc(2*var(--n) + 1),minmax(0,1fr));background:var(--deep);border-radius:28px;padding:30px 4% 0;position:relative;min-height:330px}
+.board::before{content:"";position:absolute;left:3%;right:3%;top:calc(50% + 10px);height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lo),var(--hi))}
+.dir{position:absolute;top:14px;left:24px;font-weight:700;color:var(--lo)}.hi-dir{left:auto;right:24px;color:#ffab9d}
+.slot,.gap{position:relative;display:grid;place-items:center}
+.slot::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff;position:relative}
+.kc{position:absolute;z-index:1;background:var(--card);color:var(--dark);border-radius:14px;padding:8px 6px;width:min(150px,calc(400% - 8px));left:50%;transform:translateX(-50%);top:calc(50% + 20px);font-weight:600;font-size:14px;line-height:1.15;height:92px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:5px;hyphens:auto;overflow-wrap:anywhere}
+.slot.top .kc{top:auto;bottom:calc(50% + 20px)}
+.kc b{font:800 clamp(14px,1.45vw,18px)/1.05 Outfit,sans-serif;overflow-wrap:normal}
+.gap{padding:0;min-height:0;background:none;border-radius:0;z-index:2}.gap:disabled{opacity:1}
+.gap i{width:30px;height:30px;border-radius:50%;background:var(--act);border:3px solid #fff;font:800 20px/22px Outfit,sans-serif;text-align:center;visibility:hidden;flex:none}
+.legen .gap i{visibility:visible}.legen .gap.no i,.gap.no i{visibility:visible;background:#a83a35;border-color:#ffb9ad}
+.gap.aim i{background:#fff;color:var(--dark);transform:scale(1.45)}
+.kc.rest{background:#a9c3f7}
 .kc.new{animation:drop .5s cubic-bezier(.2,1.5,.5,1)}
-@keyframes drop{from{transform:translateY(60px) scale(.8);opacity:0}}
-.ends{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:8px 2px 0}
-.ends span:first-child{color:var(--lo)}.ends span:last-child{color:#ffab9d;text-align:right}
+@keyframes drop{from{translate:0 50px;scale:.8;opacity:0}}
 .say{min-height:52px;display:flex;align-items:center;font-size:18px;font-weight:600;padding:8px 0}
 .say.good{color:var(--ok)}.say.wrong{color:#ffb9ad}
 .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
 .pool button{background:var(--card);color:var(--dark);min-height:56px;padding:7px 10px;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
 .pool button[aria-pressed=true]{background:var(--act);color:#fff;outline:3px solid #fff}
 .pool button:disabled{opacity:.72}
-.sides{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr;gap:12px;align-items:center;margin-bottom:12px;text-align:center;font-weight:600}
-.sides button{font:800 22px/1 Outfit,sans-serif;min-height:54px}
-.board::before,.board::after{content:"";position:absolute;inset:0 50% 0 0;border-radius:28px 0 0 28px;background:var(--lo);opacity:0;pointer-events:none;transition:opacity .12s}
-.board::after{inset:0 0 0 50%;border-radius:0 28px 28px 0;background:var(--hi)}
-.board.drag::before,.board.drag::after{opacity:.13}
-.board.to-lo::before,.board.to-hi::after{opacity:.45}
+.turn{font-size:19px;font-weight:600;margin-bottom:12px;text-align:center}
 .pool.mine button{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 0 #a9c3f7}
+.pool button.must{outline:3px solid #ffd76a;opacity:1}
 .pool button.away{opacity:.25}
 .ghost{position:fixed;z-index:50;pointer-events:none;margin:0;background:var(--card);color:var(--dark);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;line-height:1.2;text-align:center;display:grid;place-items:center;box-shadow:0 14px 26px #0008;transform:translate(-50%,-60%) rotate(-3deg)}
 .ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:18px}
@@ -108,7 +102,7 @@ textarea{min-height:190px;resize:vertical}
 .pp.on{background:var(--act)}.pp.out{opacity:.5}
 .pp .av{grid-row:span 2}
 .pp b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp em{font:800 24px/1 Outfit,sans-serif;grid-row:1/3;grid-column:3}
+.pp em{font:700 15px/1 Outfit,sans-serif;grid-row:1/3;grid-column:3}
 .hearts{display:flex;gap:3px;align-items:center;font-size:14px;min-height:18px}.hearts svg{width:17px;height:17px}
 .next{margin:16px 0 0;justify-content:space-between}
 .create{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
@@ -118,7 +112,7 @@ textarea{min-height:190px;resize:vertical}
 .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .tile[aria-pressed=true]{background:var(--act);color:#fff}
 .tile.neu{background:none;border:2px dashed var(--line)}.tile.neu b{font-size:22px;line-height:1;width:24px;text-align:center}
-.mine{position:relative}.mine .tile{padding-right:44px}.mine>button:last-child{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;background:none;font-size:20px}
+.tiles .mine{position:relative}.tiles .mine .tile{padding-right:44px}.tiles .mine>button:last-child{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;background:none;font-size:20px}
 aside{background:var(--deep);border-radius:24px;padding:22px;display:grid;gap:9px;position:sticky;top:16px}
 aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{min-height:56px;font-size:19px}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
@@ -130,17 +124,24 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 .rank div{background:var(--card);color:var(--dark);border-radius:12px 12px 0 0;font:800 34px/1 Outfit,sans-serif;padding-top:16px}
 .rank small{display:block;font:600 15px Outfit,sans-serif;margin-top:4px}
 @media(max-width:860px){
- .board{grid-template-columns:1.3fr 1fr 1.3fr;gap:6px 9px;padding:14px 9px;min-height:0;align-items:start}
- .slot::before{display:none}
- .slot{place-items:normal;grid-column:1;grid-row:var(--r);display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;min-height:25px;text-align:left}
- .slot.up{grid-column:3}
- .slot.mid{grid-column:2;grid-row:1/span var(--m);align-self:center;display:block;text-align:center}
- .slot>i{width:23px;height:23px;font-size:13px;line-height:21px}
- .slot .kc,.slot:nth-child(even) .kc,.slot.mid .kc{position:relative;left:auto;top:auto;bottom:auto;width:auto;height:auto;border-radius:10px;font-size:13px;padding:6px 3px}
- .slot .kc b{font-size:14px;overflow-wrap:normal}
- .slot.mid .kc{min-height:96px;font-size:14px;padding:9px 5px}.slot.mid .kc b{font-size:17px}
- .pool{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pool button{min-height:48px;font-size:14px;padding:5px 8px}
- .sides{grid-template-columns:1fr 1fr;gap:8px}.sides p{grid-column:1/3;grid-row:1;font-size:16px;line-height:1.25}
+ .board{display:block;padding:12px 12px 12px 30px;min-height:0;border-radius:22px}
+ .board::before{left:12px;right:auto;top:14px;bottom:14px;width:8px;height:auto;background:linear-gradient(var(--lo),var(--hi))}
+ .dir{position:static;display:block;font-size:14px;line-height:1.2}
+ .slot{display:block}.slot::before{position:absolute;left:-21px;top:50%;width:12px;height:12px;margin-top:-6px}
+ .slot .kc,.slot.top .kc{position:relative;inset:auto;transform:none;width:auto;height:auto;min-height:36px;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-radius:10px;padding:6px 11px;font-size:14px}
+ .slot .kc b{font-size:15px;flex:none}
+ .gap{display:flex;align-items:center;width:100%;height:9px}
+ .legen .gap{height:36px}.gap i{width:26px;height:26px;font-size:18px;line-height:18px;margin-left:-32px}
+ .legen .gap::after{content:"";flex:1;margin-left:10px;border-top:2px dashed var(--line)}.legen .gap.aim::after{border-top:4px solid #fff}
+ .gap.no{height:28px}.gap.aim i{transform:scale(1.25)}
+ .pool{display:flex;overflow-x:auto;position:sticky;bottom:0;z-index:5;background:var(--bg);margin:0 -16px;padding:10px 16px 14px;gap:8px;scrollbar-width:none}
+ .pool button{flex:0 0 132px;min-height:58px;font-size:14px;padding:5px 8px}
+ .pool.mine button{touch-action:pan-x}
+ .chip.cat{display:none}
+ .q{flex:1 1 100%!important}
+ .pp b{grid-column:2/4}.pp em{grid-row:2;grid-column:3;font-size:14px}
+ .slot .kc{width:100%!important}
+ .turn{font-size:16px;line-height:1.25;margin-bottom:10px}
  .say{font-size:16px;min-height:44px;line-height:1.25}
  .q{flex-basis:100%!important}
  .ppl{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -968,7 +969,7 @@ const allCats=()=>[...CATS,...own];
 
 /* ---------- Verbindung ---------- */
 function connect(room,on){
-  let ws,ref=0,beat,wait=600,stop=false,ok=false;const topic='realtime:hol-'+room,out=[];
+  let ws,ref=0,beat,wait=600,stop=false,ok=false;const topic='realtime:hol2-'+room,out=[];
   const raw=(t,ev,payload)=>ws.send(JSON.stringify({topic:t,event:ev,payload,ref:String(++ref),join_ref:'1'}));
   const open=()=>{
     if(stop)return;
@@ -1006,28 +1007,31 @@ function startGame(){
   if(!H.deck.length)H.deck=mix(pick.map(c=>c.id)).sort((a,b)=>(a===H.lastCat)-(b===H.lastCat));
   const c=allCats().find(x=>x.id===H.deck[0])||pick[0];H.deck.shift();H.lastCat=c.id;
   const used=new Set,all=[];for(const l of mix(c.d.split('\n'))){const i=l.lastIndexOf('|'),v=+l.slice(i+1);if(!used.has(v)){used.add(v);all.push({n:l.slice(0,i),v})}}
-  let n=Math.min((H.cfg.cards||10)+1,all.length);if(n%2===0)n--;
-  const it=all.slice(0,n).sort((a,b)=>a.v-b.v).map((x,i)=>({...x,p:i+1,s:0}));const mid=(n+1)/2;
-  it[mid-1].s=1;const min=it[0].v,max=it[n-1].v;
+  let n=Math.min((H.cfg.cards||10)+1,all.length);
+  // Startkarte: irgendeine aus der mittleren Hälfte. Sie ist nur der erste Wert, danach zählen alle gleich.
+  const it=all.slice(0,n).sort((a,b)=>a.v-b.v).map(x=>({...x,s:0}));
+  it[Math.floor(n/4+Math.random()*n/2)].s=1;
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,n,mid,min,max,it,last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,must:null,no:[],last:null,turn:H.pl[(H.rd-1)%H.pl.length].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
+// Spielende: alle Karten liegen oder ein Spieler hat kein Leben mehr
 function turnOn(){
-  const g=H.g,inn=H.pl.filter(p=>p.in),alive=inn.filter(p=>p.lives>0);
-  if(g.it.every(x=>x.s)||!alive.length||(inn.length>1&&alive.length===1)){
-    if(inn.length>1)alive.forEach(p=>p.pts+=3);
-    g.bonus=inn.length>1?alive.map(p=>p.name):[];
-    g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;return}
+  const g=H.g;
+  if(g.it.every(x=>x.s)||H.pl.some(p=>p.in&&p.lives<1)){g.it.forEach(x=>x.s||(x.s=3));H.phase='between';g.turn=null;g.must=null;g.no=[];return}
   const i=H.pl.findIndex(p=>p.id===g.turn),L=H.pl.length;
-  for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.lives>0&&p.on){g.turn=p.id;break}}
+  for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.on){g.turn=p.id;break}}
   H.end=Date.now()+H.cfg.timer*1000;
 }
-function act(id,k,dir){
-  const g=H.g;if(H.phase!=='play'||g.turn!==id)return;const x=g.it[k],p=P(id);if(!x||x.s||!p)return;
-  const up=x.p>g.mid,ok=(dir==='hi')===up;x.s=ok?1:2;if(ok)p.pts++;else p.lives--;
-  g.last={who:p.name,k,ok,up,out:p.lives<1,c:(g.last?.c||0)+1};turnOn();push();
+// gap = Anzahl der liegenden Karten links von der gewählten Lücke
+function act(id,k,gap){
+  const g=H.g;if(H.phase!=='play'||g.turn!==id)return;const x=g.it[k],p=P(id);
+  if(!x||x.s||!p||!Number.isInteger(gap)||(g.must!=null&&g.must!==k)||g.no.includes(gap))return;
+  const lie=g.it.filter(y=>y.s);if(gap<0||gap>lie.length)return;
+  const ok=lie.filter(y=>y.v<x.v).length===gap;
+  if(ok){x.s=1;p.pts++;g.must=null;g.no=[]}else{p.lives--;g.must=k;g.no=[...g.no,gap]}
+  g.last={who:p.name,k,ok,out:p.lives<1,c:(g.last?.c||0)+1};turnOn();push();
 }
 function pub(){
   const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,
@@ -1037,21 +1041,21 @@ function pub(){
 }
 function push(){
   S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});
-  store.set('save',{role,code,me,H,at:Date.now()});draw();
+  store.set('save2',{role,code,me,H,at:Date.now()});draw();
 }
 function hostMsg(m){
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
     if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}
-  }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.dir)}
+  }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.gap)}
   else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;p.at=0;leaveCheck()}
 }
 function leaveCheck(){
   let ch=false;const now=Date.now();
   for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>16000){p.on=false;ch=true}
   if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<60000));ch=ch||n!==H.pl.length}
-  if(H.phase==='play'&&!P(H.g.turn)?.on&&H.pl.some(p=>p.on&&p.in&&p.lives>0)){turnOn();ch=true}
+  if(H.phase==='play'&&!P(H.g.turn)?.on&&H.pl.some(p=>p.on&&p.in)){turnOn();ch=true}
   if(ch)push();
 }
 
@@ -1060,15 +1064,15 @@ function link(){
   net?.close();net=null;linked=false;if(role==='local')return;
   net=connect(code,{link(v){linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello();draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&m.s?.pl){const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';if(!S.pl.some(p=>p.id===me))hello();else{const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:seen})}if(!same)draw()}
+      if(m.t==='state'&&m.s?.pl){const same=S&&!msg&&Date.now()-seen<15000&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';if(!S.pl.some(p=>p.id===me))hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Der Raum ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
       else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
 }
 const hello=()=>net?.send({t:'hi',id:me,name:store.get('name')||'Gast'});
 const setHash=c=>{try{history.replaceState(null,'','#'+c)}catch{}};
-function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;if(code)setHash(code);link();push()}
+function resume(){const s=store.get('save2');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;if(code)setHash(code);link();push()}
 // Einladungslink: ohne Umweg in die Lobby. Lädt der Gastgeber neu, macht er als Gastgeber weiter.
-function boot(){const c=ONLINE?location.hash.slice(1).toUpperCase():'',s=store.get('save');if(!/^[A-Z0-9]{5}$/.test(c))return draw();if(s?.role==='host'&&s.code===c&&s.me===me)resume();else join(c)}
+function boot(){const c=ONLINE?location.hash.slice(1).toUpperCase():'',s=store.get('save2');if(!/^[A-Z0-9]{5}$/.test(c))return draw();if(s?.role==='host'&&s.code===c&&s.me===me)resume();else join(c)}
 function join(c){
   code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
   role='guest';S=null;H=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw();
@@ -1076,7 +1080,7 @@ function join(c){
 let joinAt=0,n=0,drag=null,noClick=0,setup=null;
 function quit(silent){
   if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});
-  net?.close();net=null;role=H=S=null;sel=null;setup=null;msg='';store.set('save',null);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  net?.close();net=null;role=H=S=null;sel=null;setup=null;msg='';store.set('save2',null);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
 setInterval(()=>{
   n++;
@@ -1100,7 +1104,7 @@ const heart=o=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-6 8
 const hosting=()=>role!=='guest';
 
 function home(){
-  const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local'||ONLINE);
+  const sv=store.get('save2'),re=sv&&Date.now()-sv.at<108e5&&(sv.role==='local'||ONLINE);
   return `<div class="home"><section class="demo"><h1>Higher or Lower</h1>
   <div class="duel"><div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M56 6h8l3 58h-14zM49 64h22l5 40H44zM40 104h40l3 9H37zM41 113h17q-5 22-20 49H20q17-24 21-49zM79 113H62q5 22 20 49h18q-17-24-21-49z" fill="#8c5a3c"/><path d="M60 6h4l3 58h-7zM60 64h11l5 40H60z" fill="#6b3f28"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Eiffelturm</b><span>330 m</span></div>
   <div><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M58 2h4v46h-4z" fill="#c7253e"/><path d="M58 12h4v8h-4zM58 28h4v8h-4z" fill="#fff"/><path d="M55 60h10l5 102H50z" fill="#b9b4ad"/><path d="M60 60h5l5 102H60z" fill="#8f8a84"/><circle cx="60" cy="58" r="15" fill="#d9dde0"/><path d="M60 43a15 15 0 0 1 0 30q9-14 0-30z" fill="#9ba3a8"/><path d="M45 56h30v5H45z" fill="#2b4a5e"/><path d="M8 162h104v4H8z" fill="#0c2459"/></svg><b>Berliner Fernsehturm</b><span>${teaser?'368 m':'?'}</span></div></div>
@@ -1112,7 +1116,7 @@ function home(){
   :'<p class="note">Das ist die Vorschau. Räume mit Code funktionieren erst in der Web-Version, weil Claude Verbindungen nach außen sperrt.</p>'}
   <div class="or"><button id="b-local" class="${ONLINE?'':'main'}">An einem Gerät spielen</button>${re?`<button id="b-re">Weiter im letzten Spiel${sv.code?' ('+e(sv.code)+')':''}</button>`:''}</div>
   ${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
-  <p class="note">In der Mitte des Zahlenstrahls liegt eine Startkarte. Reihum zieht jeder eine Karte von unten nach links (niedriger) oder rechts (höher). Richtig gibt 1 Punkt, falsch kostet ein Leben. Wer am Ende noch lebt, bekommt 3 Punkte extra.</p></section></div>`;
+  <p class="note">Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und der nächste Spieler muss dieselbe Karte einordnen. Schluss ist, wenn jemand kein Leben mehr hat oder alle Karten liegen.</p></section></div>`;
 }
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
@@ -1133,39 +1137,44 @@ function lobby(){
   <p style="margin:14px 0 20px">${c.cards} Karten, ${c.lives} Leben, ${c.timer?c.timer+' s Bedenkzeit':'ohne Zeitlimit'}</p>
   ${h?'<button id="b-start" class="main" style="width:100%;min-height:58px;font-size:20px">Spiel starten</button><button id="b-edit" style="width:100%;margin-top:10px">Kategorie und Karten ändern</button>':'<p class="bad">Warte, bis der Admin startet.</p>'}</section></div></div>`;
 }
+const hearts=n=>Array.from({length:3},(_,i)=>heart(i<n)).join('');
 function game(){
-  const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),ref=g.it.find(x=>x.p===g.mid),L=g.last;
-  if(sel!=null&&g.it[sel]?.s)sel=null;
-  const slots=Array.from({length:g.n},(_,i)=>{const p=i+1,x=g.it.find(y=>y.p===p),nw=L&&x&&g.it[L.k]===x&&shown!==S.gi+'-'+L.c;
-    return `<div class="slot ${p>g.mid?'up':p===g.mid?'mid':''} ${x?'has':''}" style="--r:${p>g.mid?p-g.mid:p}"><i>${p}</i>${x?`<div class="kc ${x.s===2?'miss':x.s===3?'rest':''} ${nw?'new':''}"><span>${e(x.n)}</span><b>${e(val({...g,ca:0},x.v))}</b></div>`:''}</div>`}).join('');
+  const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),L=g.last,must=g.must;
+  if(!mine||(sel!=null&&g.it[sel]?.s))sel=null;if(mine&&must!=null)sel=must;
+  const lie=g.it.map((x,k)=>({...x,k})).filter(x=>x.s).sort((a,b)=>a.v-b.v),fresh=L&&shown!==S.gi+'-'+L.c,name=x=>x?x.n:'';
+  const gap=i=>{const a=lie[i-1],b=lie[i],no=g.no.includes(i),t=!a?'vor '+name(b):!b?'nach '+name(a):`zwischen ${name(a)} und ${name(b)}`;return `<button class="gap ${no?'no':''}" id="gap${i}" data-gap="${i}" aria-label="Hier einordnen, ${e(t)}" ${mine&&sel!=null&&!no?'':'disabled'}><i>${no?'×':'+'}</i></button>`};
+  const row=play?gap(0)+lie.map((x,i)=>card(x,i)+gap(i+1)).join(''):'<span></span>'+lie.map((x,i)=>card(x,i)+'<span></span>').join('');
+  function card(x,i){return `<div class="slot ${i%2?'top':''}"><div class="kc ${x.s===3?'rest':''} ${fresh&&L.ok&&L.k===x.k?'new':''}"><span>${e(x.n)}</span><b>${e(val({...g,ca:0},x.v))}</b></div></div>`}
   if(L)shown=S.gi+'-'+L.c;
-  const x=L&&g.it[L.k],say=!L?'':L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:`${L.who}: ${x.n} – ${L.ok?'richtig':'falsch'}, ${val(g,x.v).replace(/\.$/,'')}.`;
-  const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
-  const last=S.gi>=S.cfg.games;
-  return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
+  const x=L&&g.it[L.k],say=!L?'':L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
+  const du=role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran':'Du bist dran';
+  const turn=!play?(L?.out?`${e(L.who)} hat kein Leben mehr. Das Spiel ist vorbei.`:'Alle Karten liegen. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran${must!=null?' und muss '+e(g.it[must].n)+' einordnen':''}`
+    :must!=null?`${du}: Ordne ${e(g.it[must].n)} richtig ein`:sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
+  const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${k===must?'must':''}" aria-pressed="${sel===k}" ${mine&&(must==null||must===k)?'':'disabled'}>${e(y.n)}</button>`).join('');
+  return `<div class="wrap"><div class="bar"><h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}<button id="b-quit">Verlassen</button></div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>15000?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
-  ${play?`<div class="sides"><button id="a-lo" class="lo" ${mine&&sel!=null?'':'disabled'}>← ${cap(e(g.lo))}</button><p>${mine?(sel==null?(role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran: ':'Du bist dran: ')+'Zieh eine Karte nach links oder rechts':`${e(g.it[sel].n)}: ${e(g.lo)} oder ${e(g.hi)} als ${e(ref.n)}?`):`${e(cur?.name||'…')} ist dran`}</p><button id="a-hi" class="hi" ${mine&&sel!=null?'':'disabled'}>${cap(e(g.hi))} →</button></div>`:''}
-  <div class="board" id="board" style="--n:${g.n};--m:${g.mid-1}">${slots}</div>
-  <div class="ends"><span>${cap(e(g.lo))}, ab ${e(val(g,g.min))}</span><span>${cap(e(g.hi))}, bis ${e(val(g,g.max))}</span></div>
-  <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}${L?.out?' '+e(L.who)+' ist raus.':''}${!play&&g.bonus?.length?' 3 Extrapunkte für '+e(g.bonus.join(', '))+'.':''}</p>
+  <p class="turn">${turn}</p>
+  <div class="board ${mine&&sel!=null?'legen':''}" id="board" style="--n:${lie.length}"><span class="dir">${cap(e(g.lo))}</span>${row}<span class="dir hi-dir">${cap(e(g.hi))}</span></div>
+  <p class="say ${L?(L.ok?'good':'wrong'):''}" role="status">${e(say)}</p>
   ${play?`<div class="pool ${mine?'mine':''}">${pool}</div>`
-  :`<div class="row next">${hosting()?`<button id="b-next" class="main">${last?'Zum Endstand':'Nächstes Spiel'}</button>`:'<p class="bad">Warte auf den Admin.</p>'}</div>`}
-  <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${p.pts|0}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':!p.in?'ab dem nächsten Spiel':Array.from({length:S.cfg.lives},(_,i)=>heart(i<p.lives)).join('')}</span></div>`).join('')}</div></div>`;
+  :`<div class="row next">${hosting()?'<button id="b-next" class="main">Zum Endstand</button>':'<p class="bad">Warte auf den Admin.</p>'}</div>`}
+  <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${p.in?(p.pts|0)+' richtig':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':!p.in?'ab dem nächsten Spiel':hearts(p.lives)}</span></div>`).join('')}</div></div>`;
 }
 function final(){
-  const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts);
-  return `<div class="wrap"><div class="bar"><h1 class="q">${e(w.map(p=>p.name).join(' und '))} ${w.length>1?'gewinnen':'gewinnt'}</h1><button id="b-quit">Verlassen</button></div>
-  <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,105][pl[i]-1]}px">${pl[i]}.<small>${r[i].pts} Punkte</small></div></li>`).join('')}</ol>
-  ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${p.pts} Punkte</span></li>`).join('')}</ul>`:''}
+  const key=p=>p.lives*100+p.pts,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
+  return `<div class="wrap"><div class="bar"><h1 class="q">${r.length<2?`${r[0]?.pts|0} Karten richtig eingeordnet`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1><button id="b-quit">Verlassen</button></div>
+  <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${res(r[i])}</small></div></li>`).join('')}</ol>
+  ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
   <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
 }
 function draw(){
   if(drag){drag.late=true;return}
-  const f=document.activeElement,id=f?.id,keep=['name','code','add','myname'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart;
+  const f=document.activeElement,id=f?.id,keep=['name','code','add','myname'].map(i=>[i,$(i)?.value]).filter(x=>x[1]!=null),ss=f?.selectionStart,px=app.querySelector('.pool')?.scrollLeft;
   app.style.height=role||setup?'':'100%';
-  app.innerHTML=setup?create():!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save')?.role==='host'&&store.get('save').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
+  app.innerHTML=setup?create():!role?home():!S?`<div class="wrap"><div class="bar"><h1>Raum ${e(code)}</h1><button id="b-quit">Abbrechen</button></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p>${msg&&store.get('save2')?.role==='host'&&store.get('save2').code===code?'<p style="margin-top:14px"><button id="b-re" class="main">Als Admin weitermachen</button></p>':''}</div>`
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   for(const[i,v]of keep){const x=$(i);if(x)x.value=v}
+  const po=app.querySelector('.pool'),mu=po?.querySelector('.must');if(px)po&&(po.scrollLeft=px);if(mu&&po.scrollWidth>po.clientWidth)po.scrollLeft=mu.offsetLeft-po.offsetLeft-16;
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
@@ -1188,23 +1197,25 @@ app.addEventListener('click',ev=>{
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);setup.cfg.cats=setup.cfg.cats.filter(c=>c!==d.del);draw()}
   else if(d.rm){H.pl=H.pl.filter(p=>p.id!==d.rm);push()}
-  else if(d.k){if(Date.now()-noClick<400)return;sel=sel===+d.k?null:+d.k;draw()}
-  else if(i==='a-lo'||i==='a-hi'){play(sel,i.slice(2))}
+  else if(d.k){if(Date.now()-noClick<400)return;sel=sel===+d.k&&S.g.must==null?null:+d.k;draw()}
+  else if(d.gap&&sel!=null)play(sel,+d.gap);
 });
-function play(k,dir){sel=null;if(H)act(role==='local'?H.g.turn:me,k,dir);else{net.send({t:'act',id:me,k,dir});draw()}}
-// Karte ziehen: oberhalb des Stapels loslassen, links oder rechts der Startkarte
-const side=ev=>{const bd=$('board'),pl=app.querySelector('.pool'),m=bd?.querySelector('.slot.mid .kc')?.getBoundingClientRect();if(!m||!pl||ev.clientY>pl.getBoundingClientRect().top-4)return null;const c=m.left+m.width/2;return Math.abs(ev.clientX-c)<14?null:ev.clientX<c?'lo':'hi'};
-const mark=(s,on)=>{const b=$('board');if(b)b.className='board'+(on?' drag':'')+(s?' to-'+s:'')};
-app.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.pool.mine button');if(!b||drag||ev.button)return;drag={b,k:+b.dataset.k,id:ev.pointerId,x:ev.clientX,y:ev.clientY,g:null,late:false}});
+function play(k,gap){sel=null;if(H)act(role==='local'?H.g.turn:me,k,gap);else{net.send({t:'act',id:me,k,gap});draw()}}
+// Karte ziehen: Die Lücke ergibt sich daraus, wie viele liegende Karten links (Handy: über) dem Finger liegen
+const small=matchMedia('(max-width:860px)');
+const aim=(x,y)=>{const pl=app.querySelector('.pool'),bd=$('board');if(!pl||!bd||y>pl.getBoundingClientRect().top||y<bd.getBoundingClientRect().top-60)return null;
+  const n=[...bd.querySelectorAll('.kc')].filter(c=>{const q=c.getBoundingClientRect();return small.matches?q.top+q.height/2<y:q.left+q.width/2<x}).length;return S.g.no.includes(n)?null:n};
+const mark=n=>app.querySelectorAll('.gap').forEach((g,i)=>g.classList.toggle('aim',i===n));
+const roll=()=>{if(!drag?.g)return;const y=drag.cy,p=app.querySelector('.pool')?.getBoundingClientRect().top||innerHeight;if(y<80)scrollBy(0,-9);else if(small.matches&&y>p-50&&y<p)scrollBy(0,9);mark(aim(drag.cx,y));requestAnimationFrame(roll)};
+app.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.pool.mine button');if(!b||b.disabled||drag||ev.button)return;drag={b,k:+b.dataset.k,id:ev.pointerId,x:ev.clientX,y:ev.clientY,g:null,late:false}});
 addEventListener('pointermove',ev=>{
-  if(!drag||ev.pointerId!==drag.id)return;
+  if(!drag||ev.pointerId!==drag.id)return;drag.cx=ev.clientX;drag.cy=ev.clientY;
   if(!drag.g){if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<8)return;
-    const g=drag.g=document.createElement('div');g.className='ghost';g.textContent=drag.b.textContent;g.style.width=Math.min(170,drag.b.offsetWidth)+'px';g.style.minHeight='56px';document.body.append(g);drag.b.classList.add('away')}
+    const g=drag.g=document.createElement('div');g.className='ghost';g.textContent=drag.b.textContent;g.style.width=Math.min(150,drag.b.offsetWidth)+'px';g.style.minHeight='56px';document.body.append(g);drag.b.classList.add('away');$('board')?.classList.add('legen');requestAnimationFrame(roll)}
   drag.g.style.left=ev.clientX+'px';drag.g.style.top=ev.clientY+'px';
-  if(ev.clientY<60)scrollBy(0,-12);mark(side(ev),true);
 });
 const drop=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
-  if(d.g){d.g.remove();d.b.classList.remove('away');noClick=Date.now();const s=ev.type==='pointerup'?side(ev):null;mark(null,false);if(s)return play(d.k,s)}
+  if(d.g){d.g.remove();d.b.classList.remove('away');noClick=Date.now();const n=ev.type==='pointerup'?aim(ev.clientX,ev.clientY):null;mark(null);if(n!=null)return play(d.k,n);return draw()}
   if(d.late)draw()};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 app.addEventListener('submit',ev=>{ev.preventDefault();
