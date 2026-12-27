@@ -1,4 +1,4 @@
-// Gemeinsame Zahlenwerte für Higher or Lower und Schätzwette. Korrekturen hier gelten für beide Spiele.
+// Gemeinsame Zahlenwerte für Higher or Lower und Schätzrunde. Korrekturen hier gelten für beide Spiele.
 // Kategorien: t Titel, lo/hi Wörter, u Einheit, y Jahreszahl, ca gerundet, d "Name|Wert"
 const CATS=[
 {id:'songs',t:'Songs',q:'Wann erschien der Song?',lo:'früher',hi:'später',y:1,d:`Jailhouse Rock – Elvis Presley|1957
