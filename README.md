@@ -34,4 +34,6 @@
 
 ## Schach
 
-Regeln (`chess.js`, BSD-2), Brett, Figuren und Computergegner stammen aus dem Repo `Schach` (Chess Arc). Der Ordner `schach/` steht deshalb unter der GPL v3 (`schach/LICENSE`), ebenso die beiden Figuren auf der Kachel in `spiele.js`. Enthalten sind Stockfish.js (GPL v3, https://github.com/niklasf/stockfish.js) und der Figurensatz nach mpchess von Maxime Chupin (GPL v3). `schach/spiel.js`: Ablauf und Oberfläche. Im Spielstand stehen nur die Züge.
+Aussehen und Bausteine stammen aus dem Repo `Schach` (Chess Arc) und sind unverändert übernommen: `app.css`, `native.css`, `chess.js` (BSD-2), `board.js`, `pieces.js`, `bot.js`, `engine.js`, `insight.js`, `openings.js`, `book.js`, `fazit.js`, `chesscom.js` (nur die Analyse), `stockfish.js`. Neuerungen von dort lassen sich also durch Kopieren nachziehen. Eigener Code: `schach/spiel.js` (Ablauf, Verbindung, Oberfläche) und `schach/index.html`.
+
+Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beiden Figuren auf der Kachel in `spiele.js`. Quellen: Stockfish.js (GPL v3, https://github.com/niklasf/stockfish.js), Eröffnungsliste von Lichess (CC0), Figurensätze: mpchess von Maxime Chupin (GPL v3), Celtic von Maurizio Monge (MIT), Cburnett von Colin M.L. Burnett (GPL v2+), Merida von Armando Hernandez Marroquin (GPL v2+), RhosGFX (CC0).
