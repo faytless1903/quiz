@@ -1,6 +1,6 @@
 // Woidkönig: Oberfläche. Die Regeln stehen in regeln.js, Felder und Karten in felder.js, die Computergegner in bot.js.
 // Das Brett ist ein fertiges Bild (bild/brett.webp), darüber liegen Schilder, Häuser und Figuren. Alles ist für 1920 × 1080 gezeichnet und wird passend verkleinert.
-const W=WOID,B=n=>`bild/${n}.webp?v=5`,eu=n=>zahl(n)+' €';
+const W=WOID,B=n=>`bild/${n}.webp?v=6`,eu=n=>zahl(n)+' €';
 const SF=['#ffd23f','#4fbcff','#ff6f5e','#5fe39a','#c08bff','#ff9ad5'];                     // Farben der Spieler nach Zugreihenfolge
 const GF={br:['#8a5636','#5e3620'],hb:['#8fd6f5','#4aa6d6'],ro:['#ef6fae','#c23f86'],or:['#fb9a3c','#d86f12'],rt:['#ee4b40','#b8211c'],ge:['#ffd83f','#e0aa0c'],gr:['#2fae66','#157a42'],db:['#3a6bf0','#1c3fb4'],b:['#39435c','#1f2638'],w:['#cfd9ea','#9caccb'],g:['#4fb0e6','#2682bd'],e:['#ff9a3a','#e06a10'],s:['#6f83b0','#465a88'],x:['#22375f','#14234a']};
 const HELL=['hb','ge','w'],GN={br:'Braun',hb:'Hellblau',ro:'Rosa',or:'Orange',rt:'Rot',ge:'Gelb',gr:'Grün',db:'Dunkelblau',b:'Bahnhöfe',w:'Werke'},grund=a=>`background:linear-gradient(${GF[a]});color:${HELL.includes(a)?'#14264f':'#fff'}`;
