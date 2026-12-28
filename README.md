@@ -49,7 +49,9 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 
 ## Siedler
 
-- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/spiel.js`: Oberfläche.
+- `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/wuerfel.js`: Würfel, Meldungen und fliegende Karten. `siedler/spiel.js`: Oberfläche.
+- Handel: Eine Seite eines Angebots darf leer sein (`g.an.egal`), dann sind nur Gegenangebote möglich. Wer die verlangten Karten nicht hat, lehnt nach 1,5 bis 4 Sekunden automatisch ab (`absagen`).
+- `g.stat` zählt für die Statistik am Ende mit, `g.deck` ist der Stapel der ausgeglichenen Würfel. Beides verlässt den Admin während der Partie nicht.
 - Erweiterungen: `see` (Seefahrer, Szenario „Zu neuen Ufern“ für 3 und 4 Spieler) und `sr` (Städte & Ritter), einzeln oder zusammen wählbar. Die Karten stehen in `PLAN` in `regeln.js`.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
 

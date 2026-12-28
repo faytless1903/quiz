@@ -42,7 +42,9 @@ function baue(p){
 const karte=n=>cache[n]||(cache[n]=baue(PLAN[n]));
 let B=karte('basis'),FELD=B.FELD,ECKE=B.ECKE,KANTE=B.KANTE,HAFEN=B.HAFEN;
 // Stellt die Karte der laufenden Partie ein. Muss vor allen anderen Funktionen einmal mit dem Spielstand laufen.
-const nutze=g=>{const k=karte(g.karte||'basis');if(k!==B){B=k;({FELD,ECKE,KANTE,HAFEN}=k)}return B};
+const nutze=g=>{const k=karte(g.karte||'basis');if(k!==B){B=k;({FELD,ECKE,KANTE,HAFEN}=k)}
+ if(g.sp&&g.stat===undefined){g.lim??=7;g.inr??=0;g.stat={w:Array(13).fill(0),sp:Object.fromEntries(g.reihe.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))}}   // Partie, die noch vor den Statistiken begonnen hat
+ return B};
 const nachbarn=i=>[...new Set(FELD[i].k.flatMap(k=>KANTE[k].f))].filter(x=>x!==i);
 const rot=n=>n===6||n===8;
 
@@ -64,7 +66,8 @@ function neu(ids,opt={}){
  const insel=land.map((t,i)=>t==='s'?-1:FELD[i].art==='m'?0:null);let n=0;
  insel.forEach((v,i)=>{if(v!==null)return;n++;const q=[i];insel[i]=n;while(q.length)for(const x of nachbarn(q.pop()))if(insel[x]===null){insel[x]=n;q.push(x)}});
  const rs=land.includes('x')?land.indexOf('x'):zahl.indexOf(12),vorrat={};for(const r of RS)vorrat[r]=19;for(const r of HW)vorrat[r]=sr?12:0;
- const g={karte:name,see,sr,ziel:(see?14:10)+(sr?(see?2:3):0),ph:'gruenden',nr:1,reihe:misch(ids),dran:0,runde:0,land,zahl,insel,haf:misch([...RS,...Array(HAFEN.length-5).fill('?')]),
+ const g={karte:name,see,sr,ziel:(see?14:10)+(sr?(see?2:3):0)+(opt.lang||0),lim:opt.ab||7,frd:!!opt.frd,deck:opt.gleich?[]:null,inr:0,
+  stat:{w:Array(13).fill(0),sp:Object.fromEntries(ids.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))},ph:'gruenden',nr:1,reihe:misch(ids),dran:0,runde:0,land,zahl,insel,haf:misch([...RS,...Array(HAFEN.length-5).fill('?')]),
   raeuber:sr?-1:rs,rstart:rs,pirat:see?FELD.findIndex(f=>f.art==='X'):-1,
   eck:Array(ECKE.length).fill(null),kan:Array(KANTE.length).fill(null),sch:Array(KANTE.length).fill(null),bank:vorrat,
   stapel:sr?[]:misch([...Array(14).fill('ritter'),...Array(5).fill('sieg'),'strassen','strassen','erfindung','erfindung','monopol','monopol']),
@@ -72,12 +75,14 @@ function neu(ids,opt={}){
   neuS:[],bewegt:false};
  if(sr)Object.assign(g,{rit:Array(ECKE.length).fill(null),mauer:Array(ECKE.length).fill(false),metro:{wiss:null,hand:null,poli:null},barb:0,angriffe:0,ereignis:null,haendler:null,kran:false,flotte:[],hafen:null,nurR:'',bischof:false,wer:null,verrat:null,
   fs:Object.fromEntries(BER.map(b=>[b,misch(Object.entries(FK[b]).flatMap(([c,z])=>Array(z).fill(c)))]))});
- for(const id of ids)g.sp[id]={k:leer(),dev:[],neu:[],ritter:0,str:15,sied:5,stadt:4,schiff:see?15:0,lang:0,info:'',chips:0,inseln:[],...(sr?{stufe:{wiss:0,hand:0,poli:0},fk:[],vp:0,held:0,mauern:3}:{})};
+ for(const id of ids)g.sp[id]={k:leer(),dev:[],neu:[],ritter:0,str:15,sied:5,stadt:4,schiff:see?15:0,lang:0,info:null,chips:0,inseln:[],...(sr?{stufe:{wiss:0,hand:0,poli:0},fk:[],vp:0,held:0,mauern:3}:{})};
  return g}
 
 const dran=g=>g.reihe[g.dran],andere=(g,id)=>g.reihe.filter(x=>x!==id);
 const abDran=g=>g.reihe.map((_,i)=>g.reihe[(g.dran+i)%g.reihe.length]);   // im Uhrzeigersinn ab dem Spieler am Zug
-const phase=(g,ph)=>{g.ph=ph;g.nr++};
+const phase=(g,ph)=>{g.ph=ph;g.nr++;if(ph!=='zug')g.an=null};
+// Persönliche Meldung: @ steht für den Namen von wen, k bekommt und w verliert der Spieler
+const melde=(g,id,t,wen,k,w)=>{g.sp[id].info={n:++g.inr,t,wen,...(k?{k}:{}),...(w?{w}:{})}};
 // Protokoll: id = Name davor, k = Rohstoffe. Verdeckte Karten werden nie genannt.
 const log=(g,id,t,k,wen)=>{g.log.push({id,t,...(k?{k}:{}),...(wen?{wen}:{})});if(g.log.length>40)g.log.shift()};
 const nimm=(g,id,k)=>{for(const r of K8)if(k[r]){g.sp[id].k[r]-=k[r];g.bank[r]+=k[r]}};
@@ -171,10 +176,10 @@ function ertrag(g,n){
  // Reicht der Vorrat nicht, bekommt niemand diese Karte. Ausnahme: Es betrifft nur einen Spieler, der bekommt den Rest.
  for(const r of K8){const wer=g.reihe.filter(id=>soll[id][r]),n=wer.reduce((s,id)=>s+soll[id][r],0);
   if(n>g.bank[r]){if(wer.length===1)soll[wer[0]][r]=g.bank[r];else wer.forEach(id=>soll[id][r]=0);log(g,null,`Zu wenig ${NAME[r]} im Vorrat.`)}}
- g.ertr={};let was=false;for(const id of g.reihe){if(summe(soll[id])){g.ertr[id]={...soll[id]};gib(g,id,soll[id]);log(g,id,'bekommt',soll[id]);was=true}}
+ g.ertr={};let was=false;for(const id of g.reihe){if(summe(soll[id])){g.ertr[id]={...soll[id]};g.stat.sp[id].e+=summe(soll[id]);gib(g,id,soll[id]);log(g,id,'bekommt',soll[id]);was=true}}
  for(const id of g.reihe){const n=gold[id]||(g.sr&&g.sp[id].stufe.wiss>=3&&!summe(soll[id])?1:0);if(n){nehmen(g,id,n);(g.ertr[id]||={}).frei=n;was=true}}
  if(!was)log(g,null,'Niemand bekommt etwas.')}
-const limit=(g,id)=>7+(g.sr?2*(3-g.sp[id].mauern):0);
+const limit=(g,id)=>g.lim+(g.sr?2*(3-g.sp[id].mauern):0);
 const SCHRITT={
  ereignis(g){
   if(g.ereignis==='schiff'){g.barb++;if(g.barb<7)return void log(g,null,`Die Barbaren kommen näher (${g.barb} von 7).`);return void angriff(g)}
@@ -183,20 +188,26 @@ const SCHRITT={
   for(const id of g.reihe){const s=summe(g.sp[id].k);if(s>limit(g,id))g.soll[id]={art:'abwurf',n:Math.floor(s/2)}}g.folge.unshift('raeuber')},
  raeuber(g){if(g.sr&&!g.angriffe)return void log(g,null,'Der Räuber wartet noch auf die Barbaren.');g.nurR='';g.bischof=false;phase(g,'raeuber');return true}};
 function werfen(g,fest){
- const[a,b]=fest||[1+wuerfel(6),1+wuerfel(6)];g.wurf=[a,b];g.wnr++;g.ertr=null;g.nach='zug';g.folge=['ertrag'];
+ // Ausgeglichene Würfel: Alle 36 Kombinationen liegen als Stapel bereit. Bei 12 übrigen wird neu gemischt, damit niemand mitzählen kann.
+ if(g.deck&&g.deck.length<=12)g.deck=misch(Array.from({length:36},(_,i)=>i));
+ const x=!fest&&g.deck?g.deck.pop():0,[a,b]=fest||(g.deck?[1+x%6,1+Math.floor(x/6)]:[1+wuerfel(6),1+wuerfel(6)]);g.wurf=[a,b];g.stat.w[a+b]++;g.wnr++;g.ertr=null;g.nach='zug';g.folge=['ertrag'];
  if(g.sr){const e=wuerfel(6);g.ereignis=e<3?'schiff':BER[e-3];g.folge.unshift('ereignis')}
  log(g,dran(g),`würfelt ${a+b}.`);lauf(g)}
 function naechster(g){
  g.an=null;g.gespielt=false;g.neuS=[];g.bewegt=false;const s=g.sp[dran(g)];s.dev.push(...s.neu);s.neu=[];if(g.sr){g.kran=false;g.flotte=[];g.hafen=null}
- g.dran=(g.dran+1)%g.reihe.length;g.runde++;for(const id of g.reihe)g.sp[id].info='';phase(g,'wurf');pruefeSieg(g)}
+ g.dran=(g.dran+1)%g.reihe.length;g.runde++;for(const id of g.reihe)g.sp[id].info=null;phase(g,'wurf');pruefeSieg(g)}
 
 /* ---------- Räuber und Seeräuber ---------- */
 const karten=(g,x)=>summe(g.sp[x].k);
 function opferBei(g,o){const id=dran(g),l=g.land[o]==='s'?FELD[o].k.map(k=>g.sch[k]):FELD[o].e.map(e=>g.eck[e]?.id);return[...new Set(l)].filter(x=>x&&x!==id&&karten(g,x)>0)}
 function klauen(g,id,von){
  const k=g.sp[von].k,l=K8.flatMap(r=>Array(k[r]).fill(r)),r=l[wuerfel(l.length)];k[r]--;g.sp[id].k[r]++;
- log(g,id,'zieht eine Karte von',null,von);g.sp[id].info=`Du hast 1 ${NAME[r]} gezogen.`;g.sp[von].info=`Dir wurde 1 ${NAME[r]} gestohlen.`}
-const raeuberZiele=g=>FELD.map((_,i)=>i).filter(o=>g.land[o]==='s'?g.see&&o!==g.pirat&&g.nurR!=='r':o!==g.raeuber&&g.nurR!=='p');
+ log(g,id,'zieht eine Karte von',null,von);melde(g,id,'Von @ gezogen:',von,{[r]:1});melde(g,von,'@ stiehlt dir:',id,null,{[r]:1});g.stat.sp[id].g++;g.stat.sp[von].v++}
+// Monopol: x gibt n Karten r her
+const beute=(g,id,x,r,n)=>{if(!n)return;uebergib(g,x,id,{[r]:n});melde(g,x,'@ spielt Monopol. Du verlierst:',id,null,{[r]:n});g.stat.sp[id].g+=n;g.stat.sp[x].v+=n};
+// Freundlicher Räuber: Felder an Mitspielern mit weniger als 3 sichtbaren Punkten (mit Städte & Ritter 4) sind gesperrt, solange es andere gibt
+function raeuberZiele(g){const l=FELD.map((_,i)=>i).filter(o=>g.land[o]==='s'?g.see&&o!==g.pirat&&g.nurR!=='r':o!==g.raeuber&&g.nurR!=='p');if(!g.frd)return l;
+ const arm=andere(g,dran(g)).filter(x=>punkte(g,x)<(g.sr?4:3)),f=l.filter(o=>!(g.land[o]==='s'?FELD[o].k.map(k=>g.sch[k]):FELD[o].e.map(e=>g.eck[e]?.id)).some(x=>arm.includes(x)));return f.length?f:l}
 const opfer=g=>g.opf;
 
 /* ---------- Barbaren und Fortschrittskarten ---------- */
@@ -255,7 +266,7 @@ function fortschritt(g,id,a){
  case'hafen':fertig();g.hafen=andere(g,id).filter(x=>HW.some(r=>g.sp[x].k[r]));return true;
  case'flotte':if(!K8.includes(a.r))return false;fertig();g.flotte.push(a.r);return true;
  case'abgaben':if(!mehrPunkte(g,id).includes(a.id)||!karten(g,a.id))return false;fertig();g.wer=a.id;phase(g,'abgaben');return true;
- case'warenmonopol':case'rohmonopol':{const w=c==='warenmonopol';if(!(w?HW:RS).includes(a.r))return false;fertig();let n=0;for(const x of andere(g,id)){const m=Math.min(w?1:2,g.sp[x].k[a.r]);n+=m;uebergib(g,x,id,{[a.r]:m})}log(g,id,n?'bekommt':`bekommt kein ${NAME[a.r]}.`,n?{[a.r]:n}:null);return true}
+ case'warenmonopol':case'rohmonopol':{const w=c==='warenmonopol';if(!(w?HW:RS).includes(a.r))return false;fertig();let n=0;for(const x of andere(g,id)){const m=Math.min(w?1:2,g.sp[x].k[a.r]);n+=m;beute(g,id,x,a.r,m)}log(g,id,n?'bekommt':`bekommt kein ${NAME[a.r]}.`,n?{[a.r]:n}:null);return true}
  case'steuern':fertig();g.nurR='r';g.bischof=true;g.nach='zug';phase(g,'raeuber');return true;
  case'diplomatie':{if(!ok(c))return false;const wem=g.kan[o];fertig();g.kan[o]=null;g.sp[wem].str++;pruefeStrasse(g);if(wem===id){g.frei=1;g.nach='zug';phase(g,'strassen');freieStrassen(g)}return true}
  case'motivation':fertig();for(const r of g.rit)if(r?.id===id&&!r.an){r.an=true;r.seit=g.runde}return true;
@@ -275,12 +286,12 @@ function ausbau(g,id,b){
  if(st>=4&&(!m||m.id!==id&&st===5&&g.sp[m.id].stufe[b]<5)){g.metro[b]={id,o:freieStadt(g,id)};log(g,id,'errichtet eine Metropole.')}}
 
 /* ---------- Aktionen ---------- */
-function tun(g,id,a){nutze(g);const ok=Object.hasOwn(g.sp,id)&&a&&typeof a==='object'&&machen(g,id,a)===true;if(ok)pruefeSieg(g);return ok}
+function tun(g,id,a){nutze(g);const ok=Object.hasOwn(g.sp,id)&&a&&typeof a==='object'&&machen(g,id,a)===true;if(ok){if(g.an&&!hat(g.sp[dran(g)].k,g.an.gib))g.an=null;pruefeSieg(g)}return ok}   // Wer die angebotenen Karten ausgibt, zieht das Angebot zurück
 // Antworten auf Forderungen, auch außerhalb des eigenen Zuges
 function erfuelle(g,id,a){
  const f=g.soll[id],s=g.sp[id],k=menge(a.k);if(!f||a.t!==f.art)return false;const fertig=()=>{delete g.soll[id];if(!Object.keys(g.soll).length)lauf(g);return true};
- if(f.art==='abwurf'){if(!k||summe(k)!==f.n||!hat(s.k,k))return false;nimm(g,id,k);log(g,id,`wirft ${f.n} Karten ab:`,k);return fertig()}
- if(f.art==='nehmen'){const n=Math.min(f.n,rohImVorrat(g));if(!k||HW.some(r=>k[r])||summe(k)!==n||!hat(g.bank,k))return false;gib(g,id,k);if(n)log(g,id,'nimmt',k);return fertig()}
+ if(f.art==='abwurf'){if(!k||summe(k)!==f.n||!hat(s.k,k))return false;nimm(g,id,k);g.stat.sp[id].a+=f.n;log(g,id,`wirft ${f.n} Karten ab:`,k);return fertig()}
+ if(f.art==='nehmen'){const n=Math.min(f.n,rohImVorrat(g));if(!k||HW.some(r=>k[r])||summe(k)!==n||!hat(g.bank,k))return false;gib(g,id,k);g.stat.sp[id].e+=n;if(n)log(g,id,'nimmt',k);return fertig()}
  if(f.art==='geben'){if(!k||summe(k)!==f.n||!hat(s.k,k))return false;uebergib(g,id,f.an,k);log(g,id,`gibt ${f.n} Karten an`,null,f.an);return fertig()}
  if(f.art==='ware'){if(!HW.includes(a.r)||!s.k[a.r])return false;uebergib(g,id,f.an,{[a.r]:1});log(g,f.an,'bekommt',{[a.r]:1},id);return fertig()}   // Handelshafen: Er sucht die Ware aus
  if(f.art==='ablage'){if(!s.fk.includes(a.c))return false;weglegen(g,id,a.c);return fertig()}
@@ -295,7 +306,7 @@ function machen(g,id,a){
  if(g.ph==='warten')return erfuelle(g,id,a);
  if(t==='antwort'){if(g.ph!=='zug'||!g.an||a.nr!==g.an.nr||id===dran(g))return false;
   if(a.nein){g.an.aw[id]={nein:1};return true}
-  if(a.ja){if(!hat(s.k,g.an.will))return false;g.an.aw[id]={ja:1};return true}
+  if(a.ja){if(g.an.egal||!hat(s.k,g.an.will))return false;g.an.aw[id]={ja:1};return true}
   const x=menge(a.gib),y=menge(a.will);if(!tauschOk(x,y)||!hat(s.k,x))return false;g.an.aw[id]={gib:x,will:y,v:++g.anr};return true}
  if(id!==dran(g))return false;
  const baue=t=>{if(t==='strasse'){g.kan[o]=id;s.str--;log(g,id,'baut eine Straße.')}else{g.sch[o]=id;s.schiff--;g.neuS.push(o);log(g,id,'baut ein Schiff.')}};
@@ -312,8 +323,8 @@ function machen(g,id,a){
  if(g.ph==='opfer'){if(t!=='opfer'||!g.opf.includes(a.id))return false;klauen(g,id,a.id);g.opf=[];lauf(g);return true}
  if(g.ph==='strassen'){if((t!=='strasse'&&t!=='schiff')||!plaetze(g,id,t).includes(o))return false;baue(t);g.frei--;pruefeStrasse(g);freieStrassen(g);return true}
  if(g.ph==='verrat'){if(t!=='verratplatz'||!plaetze(g,id,'verrat').includes(o))return false;g.rit[o]={id,n:g.verrat.n,an:g.verrat.an,seit:g.runde};g.verrat=null;pruefeStrasse(g);log(g,id,'stellt einen Ritter auf.');lauf(g);return true}
- if(g.ph==='spion'){const w=g.sp[g.wer];if(t!=='spion'||!w.fk.includes(a.c))return false;w.fk.splice(w.fk.indexOf(a.c),1);s.fk.push(a.c);w.info=`Dir wurde die Karte ${FNAME[a.c]} gestohlen.`;log(g,id,'nimmt eine Fortschrittskarte von',null,g.wer);g.wer=null;phase(g,'zug');return true}
- if(g.ph==='abgaben'){const w=g.sp[g.wer],k=menge(a.k);if(t!=='abgaben'||!k||summe(k)!==Math.min(2,summe(w.k))||!hat(w.k,k))return false;uebergib(g,g.wer,id,k);log(g,id,`nimmt ${summe(k)} Karten von`,null,g.wer);g.wer=null;phase(g,'zug');return true}
+ if(g.ph==='spion'){const w=g.sp[g.wer];if(t!=='spion'||!w.fk.includes(a.c))return false;w.fk.splice(w.fk.indexOf(a.c),1);s.fk.push(a.c);melde(g,g.wer,`@ stiehlt dir die Karte ${FNAME[a.c]}.`,id);log(g,id,'nimmt eine Fortschrittskarte von',null,g.wer);g.wer=null;phase(g,'zug');return true}
+ if(g.ph==='abgaben'){const w=g.sp[g.wer],k=menge(a.k);if(t!=='abgaben'||!k||summe(k)!==Math.min(2,summe(w.k))||!hat(w.k,k))return false;uebergib(g,g.wer,id,k);melde(g,g.wer,'@ nimmt dir mit Abgaben:',id,null,k);g.stat.sp[id].g+=summe(k);g.stat.sp[g.wer].v+=summe(k);log(g,id,`nimmt ${summe(k)} Karten von`,null,g.wer);g.wer=null;phase(g,'zug');return true}
  if(g.ph!=='wurf'&&g.ph!=='zug')return false;
  if(g.sr){
   if(t==='ablegen'){if(s.fk.length<5||!s.fk.includes(a.c)||g.ph!=='zug')return false;weglegen(g,id,a.c);return true}
@@ -328,7 +339,7 @@ function machen(g,id,a){
   if(c==='ritter'){s.ritter++;log(g,id,'spielt einen Ritter.');pruefeArmee(g,id);g.nach=g.ph;g.nurR='';phase(g,'raeuber')}
   if(c==='strassen'){log(g,id,'spielt Straßenbau.');g.frei=2;g.nach=g.ph;phase(g,'strassen')}
   if(c==='erfindung'){gib(g,id,k);log(g,id,'spielt Erfindung und nimmt',k)}
-  if(c==='monopol'){let n=0;for(const x of andere(g,id)){const m=g.sp[x].k[a.r];n+=m;uebergib(g,x,id,{[a.r]:m})}log(g,id,`spielt Monopol auf ${NAME[a.r]} und bekommt ${n}.`)}
+  if(c==='monopol'){let n=0;for(const x of andere(g,id)){const m=g.sp[x].k[a.r];n+=m;beute(g,id,x,a.r,m)}log(g,id,`spielt Monopol auf ${NAME[a.r]} und bekommt ${n}.`)}
   return true}
  if(g.ph==='wurf'){if(t!=='wurf')return false;werfen(g);return true}
  if(t==='ende'){naechster(g);return true}
@@ -341,12 +352,13 @@ function machen(g,id,a){
   if(t!=='stadt')pruefeStrasse(g);return true}
  if(t==='schiffzug'){if(!plaetze(g,id,'schiffweg').includes(a.von)||!schiffZiele(g,id,a.von).includes(o))return false;g.sch[a.von]=null;g.sch[o]=id;g.bewegt=true;log(g,id,'versetzt ein Schiff.');pruefeStrasse(g);return true}
  if(t==='karte'){if(g.sr||!g.stapel.length||!hat(s.k,KOSTEN.karte))return false;nimm(g,id,KOSTEN.karte);s.neu.push(g.stapel.pop());log(g,id,'kauft eine Entwicklungskarte.');return true}
- if(t==='bank'){const x=menge(a.gib),y=menge(a.will);if(!bankOk(g,id,x,y))return false;nimm(g,id,x);gib(g,id,y);log(g,id,'tauscht mit der Bank und bekommt',y);return true}
- if(t==='angebot'){const x=menge(a.gib),y=menge(a.will);if(!tauschOk(x,y)||!hat(s.k,x)||!g.sr&&HW.some(r=>y[r]))return false;g.an={nr:++g.anr,gib:x,will:y,aw:{}};return true}
+ if(t==='bank'){const x=menge(a.gib),y=menge(a.will);if(!bankOk(g,id,x,y))return false;nimm(g,id,x);gib(g,id,y);g.stat.sp[id].b++;log(g,id,'tauscht mit der Bank und bekommt',y);return true}
+ // Eine Seite darf leer bleiben: „Wer gibt mir Erz?“ Dann antworten die anderen mit einem Vorschlag statt mit Ja.
+ if(t==='angebot'){const x=menge(a.gib),y=menge(a.will);if(!x||!y||!hat(s.k,x)||!g.sr&&HW.some(r=>y[r]))return false;const egal=!summe(x)!==!summe(y);if(!egal&&!tauschOk(x,y))return false;g.an={nr:++g.anr,gib:x,will:y,...(egal?{egal:1}:{}),aw:{}};return true}
  if(t==='zurueck'){if(!g.an)return false;g.an=null;return true}
  if(t==='annehmen'){const w=g.an&&a.nr===g.an.nr&&Object.hasOwn(g.an.aw,a.id)?g.an.aw[a.id]:null;if(!w||w.nein||(w.gib&&w.v!==a.v))return false;
   const x=w.gib?w.will:g.an.gib,y=w.gib||g.an.will;                   // x gibt der Spieler am Zug, y bekommt er
-  if(!hat(s.k,x)||!hat(g.sp[a.id].k,y))return false;uebergib(g,id,a.id,x);uebergib(g,a.id,id,y);g.an=null;log(g,id,'bekommt',y,a.id);log(g,a.id,'bekommt',x);return true}
+  if(!hat(s.k,x)||!hat(g.sp[a.id].k,y))return false;uebergib(g,id,a.id,x);uebergib(g,a.id,id,y);g.an=null;g.stat.sp[id].t++;g.stat.sp[a.id].t++;melde(g,id,'Tausch mit @:',a.id,y,x);melde(g,a.id,'Tausch mit @:',id,x,y);log(g,id,'bekommt',y,a.id);log(g,a.id,'bekommt',x);return true}
  if(!g.sr)return false;
  const zahle=w=>hat(s.k,KOSTEN[w])&&plaetze(g,id,w).includes(o)&&(nimm(g,id,KOSTEN[w]),true);
  if(t==='mauer'){if(!zahle('mauer'))return false;g.mauer[o]=true;s.mauern--;log(g,id,'baut eine Stadtmauer.');return true}

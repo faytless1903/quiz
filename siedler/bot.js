@@ -44,7 +44,7 @@ const blockiert=(g,id)=>FELD[g.raeuber].e.some(e=>g.eck[e]?.id===id);
 function lohnt(g,id,a,b,mit){
  const k=g.sp[id].k;if(!R.hat(k,a)||oeff(g,mit)>=g.ziel-2)return false;const z=ziele(g,id).slice(0,2);
  return z.some(z=>{const n={...k};for(const r of K8)n[r]+=b[r]-a[r];return R.summe(fehlt(n,z.c))<R.summe(z.f)})&&R.summe(a)<=R.summe(b)+1}
-function antwort(g,id){return{t:'antwort',nr:g.an.nr,...(lohnt(g,id,g.an.will,g.an.gib,R.dran(g))?{ja:1}:{nein:1})}}
+function antwort(g,id){return{t:'antwort',nr:g.an.nr,...(!g.an.egal&&lohnt(g,id,g.an.will,g.an.gib,R.dran(g))?{ja:1}:{nein:1})}}
 
 // Forderungen: abwerfen, Rohstoffe nehmen, Karte ablegen und so weiter
 function antwortAuf(g,id){
