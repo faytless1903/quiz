@@ -129,6 +129,25 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
  .pool{gap:7px}.pool button{min-height:44px;padding:3px 8px;font-size:14px;line-height:1.1}
  .ppl{margin-top:10px;gap:7px}.pp{padding:2px 10px}.next{margin-top:6px}
 }
+/* Modus Klassisch */
+.mehr{margin:22px 0 10px!important}.mehr+.note{margin-top:-7px!important}
+.kl{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:18px clamp(16px,2.6vw,36px) 14px;background:linear-gradient(90deg,var(--deep) 50%,#2351b8 50%)}
+.duell{flex:1;display:grid;grid-template-columns:1fr 1fr;position:relative;align-items:center;text-align:center;gap:0 120px;min-height:300px}
+.duell h2{font-size:clamp(38px,5.2vw,84px)}.duell h2.l{font-size:clamp(32px,3.9vw,62px)}.duell h2.xl{font-size:clamp(26px,2.9vw,46px)}
+.zahl{font:800 clamp(38px,4.8vw,78px)/1.1 Outfit,sans-serif;letter-spacing:-.03em;color:#ffd76a;margin-top:18px;font-variant-numeric:tabular-nums}.zahl.lang{font-size:clamp(30px,3.6vw,58px)}
+.sub{color:var(--soft);font-size:19px;min-height:28px;margin-top:4px}
+.kns{display:grid;gap:12px;width:min(270px,100%);margin:20px auto 8px}.kn{min-height:62px;font-size:24px;font-weight:800;border-radius:16px;color:#08254a}.kn.hi{background:var(--hi);color:#3b0d06}.kn.lo{background:var(--lo)}.kn.gew{outline:4px solid #fff;opacity:1}
+.vs{position:absolute;left:50%;top:50%;translate:-50% -50%;width:92px;height:92px;border-radius:50%;background:#fff;color:var(--dark);font:800 32px/92px Outfit,sans-serif;z-index:1}.vs.ja{background:var(--ok)}.vs.nein{background:var(--hi)}.vs.ja,.vs.nein{animation:plopp .45s .5s backwards cubic-bezier(.2,1.6,.5,1);font-size:46px}
+@keyframes plopp{from{scale:.3}}
+.wort{font-weight:700;font-size:21px;min-height:32px;margin-top:4px}.wort.gut{color:var(--ok)}.wort.schlecht{color:#ffc1b6}.auf .wort{animation:plopp .4s .5s backwards}
+.kl .pp{background:#0a2158}.kl .pp.on{background:var(--act)}.kl .pp.rj{border-color:var(--ok)}.kl .pp.rn{border-color:var(--hi)}.kl .pp em{white-space:nowrap;font-size:14px}
+.kl .chip{background:#0a2158}.quelle{font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:860px){
+ .kl{background:linear-gradient(var(--deep) 44%,#2351b8 44%);padding:12px 14px}
+ .kl .q{font-size:22px}.duell{grid-template-columns:1fr;gap:34px 0;min-height:0}.zahl{margin-top:6px}.sub{font-size:16px;margin:0;min-height:22px}
+ .kns{grid-template-columns:1fr 1fr;width:100%;margin:12px 0 4px;gap:10px}.kn{min-height:58px;font-size:20px;padding:6px}
+ .vs{position:static;translate:none;justify-self:center;width:56px;height:56px;font-size:20px;line-height:56px;margin:-14px 0}.vs.ja,.vs.nein{font-size:30px}
+}
 @media(max-width:860px){
  .board{display:block;padding:12px 12px 12px 30px;min-height:0;border-radius:22px}
  .board::before{left:12px;right:auto;top:14px;bottom:14px;width:8px;height:auto;background:linear-gradient(var(--lo),var(--hi))}
@@ -167,11 +186,12 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
 <script src="../gemeinsam/huelle.js?v=11"></script>
-<script src="../gemeinsam/anleitung.js?v=1"></script>
+<script src="../gemeinsam/anleitung.js?v=2"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=1"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
+<script src="../daten/aufrufe.js?v=1"></script>
 <script>
 // Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
 const SUPABASE_WS='wss://qyqiijnfuakxqhtilivk.supabase.co/realtime/v1/websocket';
@@ -191,7 +211,7 @@ cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let H=null,S=null,role=null,sel=null,net=null,linked=false,seen=0,dead=0,msg='',shown='',code='';
 let me=store.get('id',sessionStorage);const neu=!me;if(neu){me=rid(12);store.set('id',me,sessionStorage)}
 let own=(store.get('own')||[]).filter(c=>c&&c.id&&c.d);
-const allCats=()=>[...CATS,...own];
+const allCats=()=>[...CATS,...WIKI,...own];
 
 /* ---------- Verbindung ---------- */
 function connect(room,on){
@@ -224,7 +244,7 @@ function addPlayer(id,name){
   name=clip(name,16)||'Gast';const n=free(name,id);
   H.pl.push({id,raw:name,name:n,pts:0,lives:0,in:false,on:true,at:Date.now(),f:figur(id,H.pl)});
 }
-function loadCfg(){const o=store.get('cfg2')||{},ids=allCats().map(c=>c.id);return{cats:(o.cats||[]).filter(c=>ids.includes(c)).slice(0,1),cards:[6,10,14].includes(o.cards)?o.cards:10,timer:[0,15,30,60].includes(o.timer)?o.timer:30,games:1,lives:3}}
+function loadCfg(){const o=store.get('cfg2')||{},ids=allCats().map(c=>c.id);return{cats:(o.cats||[]).filter(c=>ids.includes(c)).slice(0,1),cards:[6,10,14].includes(o.cards)?o.cards:10,timer:[0,15,30,60].includes(o.timer)?o.timer:30,games:1,art:o.art?1:0,lb:o.lb===1?1:3,lives:3}}
 function newRoom(name,mode,cfg){
   role=mode;code=mode==='host'?Q.code:'';
   H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],deck:[],gi:0,rd:0,g:null};
@@ -238,6 +258,7 @@ function startGame(){
   // Noch nie gespielte Karten zuerst, danach die, deren letztes Spiel am längsten her ist. Gilt auch über neue Lobbys hinweg.
   const old=store.get('seen')||{},was=old[c.id]||{},rows=mix(c.d.split('\n')).map(l=>{const i=l.lastIndexOf('|');return{n:l.slice(0,i),v:+l.slice(i+1)}}).sort((a,b)=>(was[a.n]||0)-(was[b.n]||0));
   const used=new Set,all=[];for(const x of rows)if(!used.has(x.v)){used.add(x.v);all.push(x)}
+  H.cfg.lives=H.cfg.art?H.cfg.lb||3:3;if(H.cfg.art)return startKlassik(c,all,was,old);
   let n=Math.min((H.cfg.cards||10)+1,all.length);
   // Startkarte: irgendeine aus der mittleren Hälfte. Sie ist nur der erste Wert, danach zählen alle gleich.
   const it=all.slice(0,n).sort((a,b)=>a.v-b.v).map(x=>({...x,s:0}));
@@ -248,6 +269,36 @@ function startGame(){
   H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,last:null,turn:mix(H.pl)[0].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
+/* Klassisch: Alle tippen gleichzeitig, ob der rechte Begriff höher oder niedriger liegt, danach rückt er nach links.
+   Lokal ist reihum einer dran (g.turn). g.l enthält alle Begriffe in Spielreihenfolge und bleibt beim Admin. */
+function startKlassik(c,all,was,old){
+  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
+  H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,sub:c.s,src:c.src,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
+  gesehen();H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
+}
+// Nur wirklich gezeigte Begriffe gelten als gespielt
+function gesehen(){const g=H.g,o=store.get('seen')||{},w=o[g.cid]||{};g.nr??=Math.max(0,...Object.values(w))+1;for(const x of g.l.slice(0,g.i+2))w[x.n]=g.nr;store.set('seen',{...o,[g.cid]:w})}
+const dran=()=>alive().filter(p=>p.on&&!p.weg&&(!H.g.turn||p.id===H.g.turn));
+const kAus=()=>H.g.i+2>=H.g.l.length||!alive().some(p=>!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0);
+function tipp(id,w,z){const g=H.g;if(H.phase!=='play'||g.ph!=='tipp'||g.z!==z||(w!==1&&w!==-1)||g.tipps[id]||!dran().some(p=>p.id===id))return;g.tipps[id]=w;kPruef();push()}
+function kPruef(){
+  if(H.phase!=='play'||H.g.ph!=='tipp')return;
+  if(!alive().some(p=>p.on&&!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0)){H.phase='end';return}
+  if(dran().every(p=>H.g.tipps[p.id]))kAufl();
+}
+function kAufl(){
+  const g=H.g,auf=g.l[g.i+1].v>g.l[g.i].v?1:-1,n=H.pl.filter(p=>p.out).length+1;g.res={};
+  for(const p of dran()){const ok=g.tipps[p.id]===auf;g.res[p.id]=ok?1:0;if(ok)p.pts++;else if(--p.lives<1)p.out=n}
+  g.ph='aufl';H.end=Date.now()+4500;
+}
+function kNext(){
+  const g=H.g;if(kAus()){H.phase='end';return}
+  g.i++;g.z++;g.ph='tipp';g.tipps={};g.res={};
+  if(g.turn){const i=H.pl.findIndex(p=>p.id===g.turn),L=H.pl.length;for(let k=1;k<=L;k++){const p=H.pl[(i+k)%L];if(p.in&&p.lives>0){g.turn=p.id;break}}}
+  gesehen();H.end=Date.now()+H.cfg.timer*1000;
+}
+// An die anderen geht nur, was gerade zu sehen ist. Der gesuchte Wert kommt erst mit der Auflösung.
+function kPub(){const {l,i,tipps,cid,nr,...g}=H.g,a=l[i],b=l[i+1],zu=H.phase==='play'&&g.ph==='tipp';return{...g,a:{n:a.n,v:a.v},b:zu?{n:b.n}:{n:b.n,v:b.v},ab:Object.keys(tipps),wahl:zu?{}:tipps}}
 // Wer kein Leben mehr hat, scheidet aus. Ende: alle Karten liegen oder nur noch einer hat Leben (allein: keiner mehr).
 // Wer nur kurz rausgegangen ist (weg), behält seine Leben und kann zurückkommen.
 const alive=()=>H.pl.filter(p=>p.in&&p.lives>0);
@@ -275,7 +326,7 @@ function pub(){
   const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,rd:H.rd,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
     pl:H.pl.map(({id,name,pts,lives,on,f,out,weg,in:i})=>({id,name,pts,lives,on,f,out,weg:!!weg,in:i})),
-    g:g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer?Math.max(0,H.end-Date.now()):0}
+    g:g&&g.art?kPub():g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer&&g?.ph!=='aufl'?Math.max(0,H.end-Date.now()):0}
 }
 function push(){
   if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in),stand);
@@ -289,7 +340,7 @@ function hostMsg(m){
     let p=P(m.id);
     if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()})
-  }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();act(m.id,m.k,m.gap,m.z)}
+  }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();H.g?.art?tipp(m.id,m.w,m.z):act(m.id,m.k,m.gap,m.z)}
   else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.at=Date.now();giveUp(p)}}
   else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;p.weg=true;leaveCheck()}
   else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.phase==='play'&&p.in&&p.lives>0)H.g.last={who:p.name,da:1,c:(H.g.last?.c||0)+1};push()}}
@@ -297,7 +348,7 @@ function hostMsg(m){
 // Ein Mitspieler geht aus dem laufenden Spiel zurück in die Lobby: Die anderen spielen weiter, er kann jederzeit zurück.
 function giveUp(p){
   const g=H.g;if(H.phase!=='play'||!p.in||p.lives<1)return;
-  p.weg=true;g.last={who:p.name,weg:1,c:(g.last?.c||0)+1};
+  p.weg=true;g.last={who:p.name,weg:1,c:(g.last?.c||0)+1};if(g.art){kPruef();return push()}
   if(isOver()||g.turn===p.id)turnOn();push();
 }
 // Admin: beendet das Spiel und bringt alle zurück in die Lobby
@@ -306,7 +357,8 @@ function leaveCheck(){
   let ch=false;const now=Date.now();
   for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>FERN){p.on=false;ch=true}
   if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<FERN+60000));ch=ch||n!==H.pl.length}
-  if(H.phase==='play'&&isOver()){turnOn();ch=true}
+  if(H.g?.art){const v=H.phase+H.g.ph;kPruef();ch=ch||v!==H.phase+H.g.ph}
+  else if(H.phase==='play'&&isOver()){turnOn();ch=true}
   else if(H.phase==='play'&&(!P(H.g.turn)?.on||P(H.g.turn).weg)&&H.pl.some(p=>p.on&&!p.weg&&p.in&&p.lives>0)){turnOn();ch=true}
   if(ch)push();
 }
@@ -324,7 +376,7 @@ function link(){
 // Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
 const TAKT=20000,FERN=70000;let gesendet=0;
 const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu})};
-function resume(){const s=store.get('save2');me=s.me;store.set('id',me,sessionStorage);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+H.cfg.timer*1000;link();push()}
+function resume(){const s=store.get('save2');me=s.me;store.set('id',me,sessionStorage);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+(H.g?.ph==='aufl'?2500:H.cfg.timer*1000);link();push()}
 // Raum, Kennung und Name kommen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
 function boot(){
   const s=store.get('save2');
@@ -346,7 +398,8 @@ let joinAt=0,n=0,drag=null,noClick=0,setup=null,selZ=-1,lostAt=0;
 setInterval(()=>{
   n++;
   if(H){leaveCheck();
-    if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
+    if(H.phase==='play'&&H.g.art){if(H.g.ph==='aufl'?Date.now()>H.end:H.cfg.timer&&Date.now()>H.end+400){H.g.ph==='aufl'?kNext():kAufl();push()}else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}}
+    else if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
     else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
   }else if(role==='guest'){
     const inside=S?.pl.some(p=>p.id===me);if(Date.now()-gesendet>=(inside?TAKT:Date.now()-joinAt>30000?10000:2000)-500)hello();
@@ -365,18 +418,43 @@ const hosting=()=>role!=='guest';
 
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
-  const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`;
+  const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`,
+  wikis=`<h2 class="${c.art?'':'mehr'}">Wikipedia-Aufrufe</h2><p class="note">Über 500 Begriffe: Welcher Artikel wird öfter gelesen?</p><div class="tiles">${WIKI.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
+  rest=`<div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div>`;
   return `<div class="wrap"><div class="bar">${zurueck(ort?'Zur Auswahl':undefined)}<h1 class="q">${ort?'Lokales Spiel':'Higher or Lower'}</h1></div><div class="create"><section>
-  <h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>
-  <div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div></section>
+  ${c.art?`${wikis}<h2 class="mehr">Weitere Kategorien</h2>${rest}`:`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>${rest}${wikis}`}</section>
   <aside>${setup.mode==='local'?`<h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div>
-  <div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div>`:''}<h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">1 Spiel, jeder hat 3 Leben.</p><button id="b-make" class="main">Spiel starten</button></aside></div></div>`;
+  <div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div>`:''}<h2>Modus</h2>${seg('art',c.art,[[0,'Zahlenstrahl'],[1,'Klassisch']])}${c.art?`<h2>Leben</h2>${seg('lb',c.lb,[[1,'1'],[3,'3']])}`:`<h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}`}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">${c.art?(ort?'Reihum tippt jeder: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.':'Alle tippen gleichzeitig: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.'):'1 Spiel, jeder hat 3 Leben.'}</p><button id="b-make" class="main">Spiel starten</button></aside></div></div>`;
 }
 const lobby=()=>warteraum('Higher or Lower',Anleitung.liste(),`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`);
 // Reihenfolge am Ende: Leben, dann richtige Karten, dann wer länger dabei war
 const stand=p=>!p.on||p.weg?-1:p.lives>0?p.lives*100+p.pts:p.out||0;
-const hearts=n=>Array.from({length:3},(_,i)=>heart(i<n)).join('');
+const hearts=n=>Array.from({length:S?.cfg.lives||3},(_,i)=>heart(i<n)).join('');
+let gewaehlt='',meinTipp=0,gezaehlt='';
+// Klassisch: zwei Hälften, links die bekannte Zahl, rechts die gesuchte
+function klassik(){
+  const g=S.g,auf=g.ph==='aufl',lok=role==='local',ich=S.pl.find(p=>p.id===(lok?g.turn:me)),ok=g.res?.[ich?.id],key=S.gi+'-'+g.z+'-'+S.rd,
+    fertig=g.ab.includes(ich?.id)||(!lok&&gewaehlt===key),darf=!auf&&ich?.in&&ich.lives>0&&!ich.weg&&!fertig,neu=auf&&gezaehlt!==key,meins=g.wahl?.[ich?.id]||(gewaehlt===key?meinTipp:0);
+  const z=v=>{const t=val({...g,ca:0,u:''},v),L=t.length>9?'lang':'';return {t,L}},n=x=>x.length>26?'xl':x.length>15?'l':'';
+  const zahl=(v,id)=>{const q=z(v);return `<p class="zahl ${q.L}" ${id?`id="${id}" data-v="${v}"`:''}>${e(q.t)}</p><p class="sub">${e(g.sub||g.u||'')}</p>`};
+  const knopf=(w,t)=>`<button class="kn ${w>0?'hi':'lo'} ${meins===w?'gew':''}" id="tipp${w}" data-tipp="${w}" ${darf?'':'disabled'}>${w>0?'▲':'▼'} ${cap(e(t))}</button>`;
+  const text=auf?(ok==null?'':ok?'Richtig!':g.wahl[ich.id]?'Leider falsch':'Zeit abgelaufen'):fertig?'Warte auf die anderen …':!ich?.in?'Du bist ab dem nächsten Spiel dabei':ich.lives<1?'Du bist ausgeschieden':lok&&S.pl.length>1?e(ich.name)+' ist dran':'';
+  return `<div class="kl ${auf?'auf':''}" data-key="${key}"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span><span class="chip">Runde ${g.z}</span>${!auf&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}</div>
+  <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
+  <div class="duell"><section class="links"><h2 class="${n(g.a.n)}">${e(g.a.n)}</h2>${zahl(g.a.v)}</section>
+  <span class="vs ${auf&&ok!=null?ok?'ja':'nein':''}" aria-hidden="true">${auf&&ok!=null?ok?'✓':'✗':'VS'}</span>
+  <section class="rechts"><h2 class="${n(g.b.n)}">${e(g.b.n)}</h2>${auf?zahl(g.b.v,'zaehl'):`<div class="kns">${knopf(1,g.hi)}${knopf(-1,g.lo)}</div><p class="sub">als ${e(g.a.n)}</p>`}<p class="wort ${auf&&ok!=null?ok?'gut':'schlecht':''}" role="status">${text}</p></section></div>
+  <div class="ppl">${S.pl.map(p=>{const r=g.res?.[p.id],w=g.wahl?.[p.id];return `<div class="pp ${lok&&p.id===g.turn?'on':''} ${auf&&r!=null?r?'rj':'rn':''} ${p.in&&(p.lives>0||r!=null)&&p.on&&!p.weg?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${auf&&r!=null?(w?w>0?'▲ ':'▼ ':'')+(r?'✓':'✗'):!auf&&!lok&&g.ab.includes(p.id)?'hat getippt':p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':p.weg?'pausiert':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`}).join('')}</div>
+  ${g.src?`<p class="quelle">Quelle: ${e(g.src)}</p>`:''}</div>`;
+}
+// Die gesuchte Zahl zählt beim Aufdecken hoch
+function zaehle(){
+  const x=$('zaehl');if(!x)return;const key=app.querySelector('.kl').dataset.key;if(gezaehlt===key)return;gezaehlt=key;
+  const v=+x.dataset.v,g=S.g;if(g.y||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),st=Number.isInteger(v)?0:1;
+  const f=t=>{const y=$('zaehl');if(!y||app.querySelector('.kl')?.dataset.key!==key)return;const k=Math.min(1,(t-t0)/900),h=v*(1-(1-k)**3);y.textContent=val({...g,ca:0,u:''},k<1?+h.toFixed(st):v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+}
 function game(){
+  if(S.g.art)return klassik();
   const g=S.g,play=S.phase==='play',cur=S.pl.find(p=>p.id===g.turn),mine=play&&(role==='local'||g.turn===me),L=g.last;
   if(!mine||selZ!==g.z)sel=null;selZ=g.z;
   const lie=g.it.map((x,k)=>({...x,k})).filter(x=>x.s).sort((a,b)=>a.v-b.v),fresh=L&&shown!==S.gi+'-'+L.c,name=x=>x?x.n:'';
@@ -400,7 +478,7 @@ function game(){
 }
 function final(){
   const key=stand,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on||p.weg?'ausgestiegen':p.lives<1?`ausgeschieden, ${p.pts} richtig`:`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
-  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Zur Auswahl':undefined)}<h1 class="q">${r.length<2?`${r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten'} richtig eingeordnet`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
+  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Zur Auswahl':undefined)}<h1 class="q">${r.length<2?`${S.g?.art?(r[0]?.pts|0)+' richtig':(r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten')+' richtig eingeordnet'}`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
   <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${res(r[i])}</small></div></li>`).join('')}</ol>
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
   <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
@@ -408,7 +486,7 @@ function final(){
 // Richtig eingeordnet: Je weiter rechts die Karte liegt, desto höher klingt es
 let tonC=null;
 function ton(){
-  const g=S?.phase==='play'||S?.phase==='end'?S.g:null,L=g?.last,c=g?S.rd+'|'+S.gi+'|'+g.t+'|'+(L?.c||0):null,neu=tonC!=null&&c!=null&&c!==tonC&&L;tonC=c;if(!neu||L.da||L.weg)return;
+  const g=S?.phase==='play'||S?.phase==='end'?S.g:null,L=g?.last,c=g?S.rd+'|'+S.gi+'|'+g.t+'|'+(L?.c||0):null,neu=tonC!=null&&c!=null&&c!==tonC&&L;if(g?.art){const k=S.gi+'|'+S.rd+'|'+g.z+g.ph,alt=tonC;tonC=k;const o=g.res?.[role==='local'?g.turn:me];if(alt!=null&&alt!==k&&g.ph==='aufl'&&o!=null)Klang.spiel(o?'richtig':'falsch',{nach:.5});return}tonC=c;if(!neu||L.da||L.weg)return;
   if(!L.ok)return Klang.spiel('falsch');
   const l=g.it.filter(y=>y.s).sort((a,b)=>a.v-b.v),r=(l.findIndex(y=>y.n===g.it[L.k].n)+.5)/l.length;Klang.spiel('hoch',{ht:Math.round(r*22-12),seite:r-.5});
 }
@@ -420,7 +498,7 @@ function draw(){
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   const po=app.querySelector('.pool');if(px)po&&(po.scrollLeft=px);
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
-  ton();
+  ton();zaehle();
 }
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;let v;
@@ -430,7 +508,8 @@ app.addEventListener('click',ev=>{
       newRoom(nm(0),mode,cfg);for(let i=1;i<cnt;i++)addPlayer(rid(12),nm(i));startMatch()}
     else{H.cfg=cfg;startMatch()}scrollTo(0,0)}
   else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:[d.tile];draw()}
-  else if(d.set){setup.cfg[d.set]=+d.v;draw()}
+  else if(d.set){const c=setup.cfg;c[d.set]=+d.v;if(d.set==='art'&&c.art&&!c.cats.length)c.cats=['wiki'];draw()}
+  else if(d.tipp){const w=+d.tipp,z=S.g.z;b.blur();if(H)tipp(role==='local'?H.g.turn:me,w,z);else{gewaehlt=S.gi+'-'+z+'-'+S.rd;net?.send({t:'act',id:me,w,z});meinTipp=w;draw()}if(H){gewaehlt=S.gi+'-'+z+'-'+S.rd;meinTipp=w;draw()}}
   // Lokal führt der Knopf aus der Partie zu den Einstellungen und von dort zur Startseite
   else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../?lokal':null})}
   else if(i==='b-next'){if(H.gi>=H.cfg.games)H.phase='end',push();else startGame();scrollTo(0,0)}
