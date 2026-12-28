@@ -36,7 +36,7 @@ const Klang=(()=>{
 @media(max-width:800px){.laut{width:44px;min-height:44px}}</style>`);
  const zu=()=>document.getElementById('lautfeld')?.remove();
  function auf(b){
-  const r=b.getBoundingClientRect(),d=document.createElement('div');d.id='lautfeld';d.setAttribute('role','group');d.setAttribute('aria-label','Spieltöne');
+  const r=(b.offsetParent?b:document.querySelector('.mehr')||b).getBoundingClientRect(),d=document.createElement('div');d.id='lautfeld';d.setAttribute('role','group');d.setAttribute('aria-label','Spieltöne');
   d.innerHTML='<label>Spieltöne<input type="range" min="0" max="1" step=".05"></label><button type="button"></button>';
   d.style.left=Math.max(8,Math.min(r.left,innerWidth-258))+'px';d.style.top=Math.min(r.bottom+8,innerHeight-150)+'px';document.body.append(d);zeig();
   const i=d.querySelector('input');i.oninput=()=>setze({v:+i.value,aus:false});i.onchange=()=>spiel('richtig');

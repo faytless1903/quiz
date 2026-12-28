@@ -79,9 +79,11 @@ starte({
   <div class="fuss">${host?`<button id="b-neu">Neu auslosen</button><button id="b-start" class="main" ${g.bereit?'':'disabled'}>Los geht’s</button>${g.bereit?'':'<span class="bad">Jedes Team braucht einen Chef und mindestens einen, der rät.</span>'}`:'<span class="bad">Der Admin stellt die Teams ein.</span>'}</div>`;
  },
  zBrett(){
+  // Lange Wörter dürfen auf schmalen Karten umbrechen
+  const TRENN={Dinosaurier:'Dino\u00adsaurier',Hubschrauber:'Hub\u00adschrauber',Prinzessin:'Prin\u00adzessin',Schokolade:'Schoko\u00adlade'};
   const g=S.g,i=ich(),mt=teamVon(g,me),host=role==='host',end=g.ph==='ende',weiss=g.weiss.includes(me),plan=g.plan||(weiss?lesen(g.geheim[me]):''),rate=i?.in&&darfRaten(g,me),gib=i?.in&&g.ph==='hinweis'&&g.chef[g.dran]===me,T=TEAM[g.dran];
   const titel=end?`${TEAM[g.gew]} gewinnt`:gib?`Du gibst einen Hinweis für ${T}`:g.ph==='hinweis'?`${e(nm(g.chef[g.dran]))} sucht einen Hinweis für ${T}`:rate?`${T}: Ihr seid dran`:`${T} rät`;
-  const wort=(w,k)=>{const a=g.auf[k],f=a||plan[k]||'',m=Object.keys(g.mark).filter(id=>g.mark[id]===k),mein=g.mark[me]===k;
+  const wort=(w,k)=>{w=TRENN[w]||w;const a=g.auf[k],f=a||plan[k]||'',m=Object.keys(g.mark).filter(id=>g.mark[id]===k),mein=g.mark[me]===k;
    return `<div class="kt ${f} ${a?'auf':''} ${plan?'chef':''} ${m.length&&!a?'mk':''}">${rate&&!a?`<button class="wo" data-m="${k}" aria-pressed="${mein}">${e(w)}</button>`:`<span class="wo">${e(w)}</span>`}${m.length&&!a?`<small>${e(m.map(nm).join(', '))}</small>`:''}${rate&&mein&&!a?`<button class="deck" data-auf="${k}">Aufdecken</button>`:''}</div>`};
   const team=t=>`<div class="tk ${t} ${!end&&g.dran===t?'an':''}"><div><b>${TEAM[t]}${mt===t?' (dein Team)':''}</b><span>${g.l[t].map(id=>{const p=S.pl.find(p=>p.id===id);return e(nm(id))+(g.chef[t]===id?' (Chef)':'')+(p?.on&&!p.weg?'':' – weg')}).join(', ')}</span>${host&&!end&&!this.hier(g.chef[t])?`<button data-ersatz="${t}">Neuer Chef</button>`:''}</div><em>${g.offen[t]}</em></div>`;
   const h=g.hin;

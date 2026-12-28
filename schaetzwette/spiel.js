@@ -63,7 +63,7 @@ starte({
   if(g.ph==='tipp'){const ok=i?.ok||offen;
    return kopf('Schätz mal',chips)+`<p class="sub">${ok?'Deine Schätzung ist drin. Die anderen überlegen noch.':(LOKAL?`${e(i?.name||'')}, was schätzt du?`:'Alle schätzen gleichzeitig. Die anderen sehen deine Zahl erst danach.')}</p>
    <div class="feldbox"><div class="karte ${f.q?'':'lang'}"><b>${e(f.name)}</b>${f.q?`<span>${e(f.q)}</span>`:''}</div></div>
-   ${mit&&!ok?`<form id="f-tipp" class="eing"><label><input id="tipp${S.z}" inputmode="decimal" autocomplete="off" aria-label="Deine Schätzung" placeholder="${f.y?'Jahr, z. B. 1980':'Deine Schätzung'}"><span>${e(f.u||'')}</span></label><button class="main">Schätzen</button></form><p id="lesen" class="sub" data-fest role="status">&nbsp;</p>`:''}
+   ${mit&&!ok?`<form id="f-tipp" class="eing"><label style="--u:${(f.u||'').length}"><input id="tipp${S.z}" inputmode="decimal" autocomplete="off" aria-label="Deine Schätzung" placeholder="${f.y?'Jahr, z. B. 1980':'Deine Schätzung'}"><span>${e(f.u||'')}</span></label><button class="main">Schätzen</button></form><p id="lesen" class="sub" data-fest role="status">&nbsp;</p>`:''}
    ${leiste(p=>p.ok?['hat geschätzt',1]:['überlegt noch'])}${host?fuss('Zeit beenden'):''}`}
   const wer=x=>x.von.map(id=>S.pl.find(p=>p.id===id)).filter(Boolean),n=Math.max(1,g.felder.length);
   const weg=x=>!x.d?'genau richtig':f.y?`${x.d===1?'1 Jahr':x.d+' Jahre'} daneben`:wert(f,x.d)+' daneben';

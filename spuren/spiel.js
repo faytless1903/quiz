@@ -24,11 +24,11 @@ starte({
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,art:g.f.art,auf:g.auf,sp:g.f.sp.slice(0,a?5:g.auf),geloest:g.geloest,da:g.da,tips:g.tips,loes:a?g.f.loes[0]:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,a=g.ph==='aufl',gel=g.geloest[me],da=g.da[me]||offen,host=role==='host';
-  const sieht=a||gel,tips=sieht?g.tips:g.tips.filter(t=>t.id===me);
+  const sieht=a||gel,fl=!a&&!gel?g.tips.findLast(t=>t.id===me&&t.k>=g.auf-1):null,tips=sieht?g.tips:g.tips.filter(t=>t.id===me);
   return kopf(a?`Es war: ${e(g.loes)}`:`Gesucht: ${e(g.art)}`,`<span class="chip">Runde ${g.n} von ${g.total}</span>`)+
-  `<p class="sub ${gel?'good':''}">${a?(gel?`Du hattest es bei Spur ${6-gel}: +${gel}.`:mit?'Diesmal nicht erraten.':''):gel?`Richtig! +${gel} ${gel===1?'Punkt':'Punkte'}. Verrate nichts, die anderen raten noch.`:'Alle raten gleichzeitig. Je früher du es weißt, desto mehr Punkte gibt es.'}</p>
+  `<p class="sub ${gel?'good':fl?'bad':''}" role="status">${a?(gel?`Du hattest es bei Spur ${6-gel}: +${gel}.`:mit?'Diesmal nicht erraten.':''):gel?`Richtig! +${gel} ${gel===1?'Punkt':'Punkte'}. Verrate nichts, die anderen raten noch.`:fl?`„${e(fl.t)}“ ist leider falsch.${g.da[me]?' Warte auf die nächste Spur.':' Hier ist die nächste Spur.'}`:'Alle raten gleichzeitig. Je früher du es weißt, desto mehr Punkte gibt es.'}</p>
   <div class="feldbox"><div class="spuren">${[0,1,2,3,4].map(k=>{const zu=k>=g.auf;return `<div class="spur ${zu?'zu':!a&&k===g.auf-1?'jetzt':''}"><i>${5-k} ${k===4?'Punkt':'Punkte'}</i><span>${zu?(k===g.auf?'Die nächste Spur':'Noch verdeckt'):e(g.sp[k])}</span></div>`}).join('')}</div></div>
-  ${!a&&mit&&!gel&&!da?`<form id="f-rate" class="eing"><input id="rate${S.z}" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Deine Lösung" placeholder="Deine Lösung"><button class="main">Antworten</button><button type="button" id="b-pass">Passen</button></form>`:!a&&mit&&!gel?`<p class="sub">${g.da[me]===2?'Leider falsch. Warte auf die nächste Spur.':'Warte auf die nächste Spur.'}</p>`:''}
+  ${!a&&mit&&!gel&&!da?`<form id="f-rate" class="eing"><input id="rate${S.z}" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Deine Lösung" placeholder="Deine Lösung"><button class="main">Antworten</button><button type="button" id="b-pass">Passen</button></form>`:!a&&mit&&!gel?`<p class="sub">${g.da[me]===2?'':'Warte auf die nächste Spur.'}</p>`:''}
   <div class="tipps">${tips.length?`<span class="note">Falsche Tipps:</span>${tips.map(t=>`<span class="chip">${e(S.pl.find(p=>p.id===t.id)?.name||'?')}: ${e(t.t)}${t.ok?' ✓':a&&host&&!g.geloest[t.id]?` <button data-gilt="${g.tips.indexOf(t)}">Gelten lassen</button>`:''}</span>`).join('')}`:''}</div>
   ${leiste(p=>g.geloest[p.id]?[`gelöst: +${g.geloest[p.id]}`,1]:a?['nicht gelöst']:g.da[p.id]===2?['lag daneben']:g.da[p.id]?['passt']:['rät noch'])}${host||a?fuss(a?weiterText():g.auf<5?'Nächste Spur':'Auflösen'):''}`;
  },

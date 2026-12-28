@@ -348,7 +348,7 @@ function renderMoves(){
 function renderActs(){
  const g=S.g,b=(k,i,t,dis,c='')=>`<button data-a="${k}" class="${c}" ${dis?'disabled':''}>${ic(i)}<span>${t}</span></button>`,o=g[other(G.color)],vor=b('prev','left','Zurück',!view)+b('next','right','Vor',view===G.moves.length);
  const h=phase_==='review'?b('menu','more','Menü')+vor+b('slip','threat','Fehler')+b('best','best','Bester',!G.moves[view-1]?.best)+(ichDabei()?b('rev','undo',g.rev[me]?'Wartet …':g.rev[o]&&!spieler(o)?.bot?'Annehmen':'Revanche',!!g.rev[me],'on'):'')+b('side','games','Details',0,'only-s')
-  :G.lern?b('menu','more','Menü')+b('undo','undo','Zurück',!G.moves.some(m=>m.by==='u'))+b('hint','hint','Tipp',!meinZug())+b('threat','threat','Droht was?',!meinZug())+b('side','games','Züge',0,'only-s')
+  :G.lern?b('menu','more','Menü')+b('undo','undo','Zug zurück',!G.moves.some(m=>m.by==='u'))+b('hint','hint','Tipp',!meinZug())+b('threat','threat','Droht was?',!meinZug())+b('side','games','Züge',0,'only-s')
   :b('menu','more','Menü')+vor+(ichDabei()?'':b('dreh','undo','Drehen'))+b('side','games','Züge',0,'only-s');
  if($('acts').innerHTML_!==h){$('acts').innerHTML_=h;$('acts').innerHTML=h}
 }
@@ -379,7 +379,7 @@ const TUN={hint:tipp,threat:drohtWas,slip:nextSlip,menu,
  best(){const m=G.moves[view-1];if(m?.best){deco=deco.arrows?{}:{arrows:arrow(m.best,view-1)};renderBoard();if(deco.arrows)toast('Grün: der beste Zug an dieser Stelle')}}};
 function menu(){
  const g=S.g,i=ichDabei(),spielt=g.ph==='spiel',host=role==='host',bot=spieler(g[other(G.color)])?.bot,k=(a,t,x='')=>`<button class="btn" data-a="${a}" ${x}>${t}</button>`;
- modal(`<h2>Partie</h2>${spielt&&i?(LOKAL?k('rlok','Remis vereinbaren'):bot?'':k('remis',g.remis===G.color?'Remis angeboten':'Remis anbieten',g.remis===G.color||g.m.length<2?'disabled':''))+k('auf','Aufgeben'):''}${!spielt&&host?k('wahl','Spieler wählen')+k('neu','Neue Partie einstellen'):''}${k('optik','Aussehen')}${k('raus',LOKAL?'Partie beenden':'Zur Lobby')}`,a=>{
+ modal(`<h2>Partie</h2>${k('raus',LOKAL?'Partie beenden':'Zur Lobby')}${spielt&&i?(LOKAL?k('rlok','Remis vereinbaren'):bot?'':k('remis',g.remis===G.color?'Remis angeboten':'Remis anbieten',g.remis===G.color||g.m.length<2?'disabled':''))+k('auf','Aufgeben'):''}${!spielt&&host?k('wahl','Spieler wählen')+k('neu','Neue Partie einstellen'):''}${k('optik','Aussehen')}`,a=>{
   if(a==='auf')modal('<h2>Aufgeben?</h2><button class="btn go" data-a="y">Aufgeben</button><button class="btn" data-a="n">Weiterspielen</button>',x=>x==='y'&&sende({auf:1}));
   else if(a==='rlok'){SPIEL.ende('','Remis vereinbart');push()}
   else if(a==='remis')sende({remis:1});else if(a==='wahl')sende({wahl:1});else if(a==='neu')neuEinstellen();else if(a==='optik')aussehen();else if(a==='raus')zurLobby();

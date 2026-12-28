@@ -31,7 +31,7 @@ const Vollbild=(()=>{
   const um=()=>{const r=an()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(w.requestFullscreen||w.webkitRequestFullscreen).call(w);r?.catch?.(()=>{})};
   return{um,knopf:`<button type="button" class="vbk" aria-label="Vollbild ein oder aus" title="Vollbild">${bild('vbk-an','M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5')}${bild('vbk-aus','M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5')}</button>`};
 })();
-const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button>${window.Klang?.knopf||''}${window.Anleitung?.knopf||''}${window.Melden?.knopf()||''}${Vollbild.knopf}`;
+const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button><button type="button" class="mehr" aria-label="Ton, Spielregeln und mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button><span class="mbox">${window.Klang?.knopf||''}${window.Anleitung?.knopf||''}${Vollbild.knopf}</span>${window.Melden?.knopf()||''}`;
 // Der Admin holt alle zurück (mitten im Spiel nach Rückfrage), ein Mitspieler geht nur selbst.
 function zurKlick(b,{host,frage,raus,ziel}){
   const t=b.lastElementChild;
@@ -111,7 +111,13 @@ function einstellungen({kopf,ordner,kat='',opts,leute='',vorn='',notiz='',hinwei
   <section class="ewahl">${vorn}${kat?`<div class="ekat">${kat}</div>`:''}<div class="eopts">${opts.map(([t,b])=>`<div><h2>${t}</h2>${b}</div>`).join('')}</div>${viel?'':da}
   <div class="estart">${hinweis}${start}</div></section></div></div>`;
 }
-if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
+if(!IST_LOBBY)// Am Handy stecken Ton, Regeln und Vollbild hinter ⋯, damit die Kopfzeile in eine Reihe passt. Am PC stehen sie einzeln da.
+document.addEventListener('click',ev=>document.documentElement.classList.toggle('mauf',!!ev.target.closest?.('.mehr')&&!document.documentElement.classList.contains('mauf')),true);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.mehr{display:none}.mbox{display:contents}
+@media(max-width:800px){.mehr{display:inline-grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;border-radius:14px;background:var(--deep);color:#fff;margin-left:0!important}.mehr svg{width:26px;height:26px}.mauf .mehr{background:#fff;color:#12357f}
+.mbox{display:none}.mauf .mbox{display:grid;position:absolute;z-index:50;top:62px;left:12px;gap:4px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 12px 34px #04102eaa}
+.mbox>button,.bar .mbox .vbk{display:flex;justify-content:flex-start;align-items:center;gap:12px;width:210px;min-height:48px;margin:0!important;padding:4px 14px;background:#e6eeff;color:#12357f;font:700 18px/1 Outfit,sans-serif;border-radius:12px}.mbox>button svg{width:24px;height:24px;flex:none}.mbox>button::after{content:attr(title)}.mbox .frag{gap:19px;padding-left:20px}}
 .einst{max-width:1760px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:12px clamp(14px,2.6vw,48px) 16px}.einst .bar{margin:0}.einst .bar .vbk{margin-left:auto}
 .eblatt{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.mitkat .eblatt,.ort .eblatt{grid-template-columns:clamp(300px,25vw,440px) minmax(0,1fr)}
 .espiel,.ewahl{background:var(--deep);border-radius:26px;padding:clamp(16px,1.6vw,28px);display:flex;flex-direction:column;gap:clamp(12px,1.9vh,20px);min-width:0}
@@ -126,5 +132,5 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 @media(min-width:801px) and (max-height:800px){.ort.mitkat .ewahl{gap:10px;padding-top:13px;padding-bottom:13px}.ort.mitkat .tile{min-height:38px;padding-top:2px;padding-bottom:2px;line-height:1.05}.ort.mitkat .tiles{gap:5px}.ort.mitkat h2{margin-bottom:6px}.ort.mitkat .seg button{min-height:42px}.ort.mitkat .estart .main{min-height:56px}}
 .dabei{margin-top:auto}.ewahl .dabei{margin-top:0}.dabei>div{display:flex;flex-wrap:wrap;gap:7px}.dabei span{display:flex;align-items:center;gap:7px;background:var(--bg);border-radius:12px;padding:3px 12px 3px 6px;font-weight:700;font-size:16px;overflow-wrap:anywhere}.dabei .av{width:34px;height:34px}
 .estart{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:10px;z-index:2;background:var(--deep);box-shadow:0 0 0 10px var(--deep)}.mitkat .estart{margin-top:0}.estart .main{width:100%;min-height:clamp(58px,8.8vh,84px);font-size:clamp(21px,1.8vw,32px);font-weight:800;border-radius:20px}
-@media(max-width:800px){.einst{padding:10px 12px 14px;gap:10px}.eblatt,.mitkat .eblatt,.ort .eblatt{grid-template-columns:minmax(0,1fr);gap:10px}.espiel,.ewahl{padding:14px;border-radius:22px}.espiel .ebild{flex:none;aspect-ratio:auto;height:150px}.einst .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dabei{margin-top:0}}
+@media(max-width:800px){.einst{padding:10px 12px 14px;gap:10px}.eblatt,.mitkat .eblatt,.ort .eblatt{grid-template-columns:minmax(0,1fr);gap:10px}.espiel,.ewahl{padding:14px;border-radius:22px}.espiel .ebild{flex:none;aspect-ratio:auto;height:150px}.einst .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dabei{margin-top:0}.eopts,.mitkat .eopts,.wenigkat .eopts{grid-template-columns:minmax(0,1fr)}}
 </style>`);

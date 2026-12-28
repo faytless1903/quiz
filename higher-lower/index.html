@@ -178,12 +178,12 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=15"></script>
+<script src="../gemeinsam/huelle.js?v=16"></script>
 <script src="../spiele.js?v=20"></script>
 <script src="../gemeinsam/anleitung.js?v=3"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
-<script src="../gemeinsam/ton.js?v=2"></script>
+<script src="../gemeinsam/ton.js?v=3"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
 <script src="../daten/google.js?v=2"></script>
@@ -465,7 +465,7 @@ function game(){
   const x=L&&g.it[L.k],say=!L?'':L.da?`${L.who} ist wieder dabei.`:L.weg?`${L.who} hat das Spiel verlassen.`:L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
   const du=role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran':'Du bist dran';
   const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&!p.weg&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran`
-    :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
+    :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: ${small.matches?'Tippe eine Karte an oder zieh sie nach oben':'Zieh eine Karte an die richtige Stelle'}`;
   const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${tried(y).length?'must':''}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
   return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}${S.cfg.timer?ZEITBALKEN:''}</div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>

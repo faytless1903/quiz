@@ -78,7 +78,7 @@ starte({
   return kopf('Nenne '+e(g.q),`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+
   `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
-  ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort, je seltener desto besser"><button class="main">Abtauchen</button></form>`:''}
+  ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Abtauchen</button></form>`:''}
   <p class="sub ${i?.hint&&!a?'bad':''}" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':i?.hint?e(i.hint):(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
   ${leiste(p=>a?[p.plus?`+${p.plus} Punkte`:'keine Punkte',p.plus>0]:p.ok?['abgetaucht',1]:['überlegt noch'])}${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
  },
