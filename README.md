@@ -64,6 +64,10 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 - Für den Rückblick am Ende schreibt `regeln.js` in `g.stat` Mieteinnahmen, höchste Miete und Vermögen je Runde mit.
 - Wer nicht da ist, für den spielt der Browser des Admins nach einigen Sekunden vorsichtig weiter.
 
+## Wer bin ich?
+
+`werbinich/figuren-liste.js`: Figuren je Kategorie, mit Strichpunkt getrennt, weitere Schreibweisen mit Schrägstrich. Nur Namen, keine Fotos. Jeder bekommt im Spielstand nur die Figuren der anderen, verschleiert über `gemeinsam/geheim.js`. Ohne Bots und ohne lokales Spiel.
+
 ## Decknamen
 
 `decknamen/woerter.js`: Wortliste, durch Leerzeichen getrennt. Den Farbplan sehen nur die Chefs, er wird über `gemeinsam/geheim.js` verschleiert verschickt.
