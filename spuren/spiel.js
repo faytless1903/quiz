@@ -3,7 +3,6 @@ const LISTE=BEGRIFFE.trim().split('\n').map(l=>{const[art,loes,...sp]=l.split('|
 starte({
  key:'spuren',titel:'Fünf Spuren',min:1,
  text:'Fünf Hinweise führen zum gesuchten Begriff, vom schwersten zum leichtesten.',
- regeln:['Nacheinander öffnen sich fünf Spuren. Alle raten gleichzeitig.','Du hast pro Spur einen Versuch. Kleine Tippfehler zählen trotzdem.','Bei der ersten Spur gibt es 5 Punkte, bei der letzten noch 1. Lösung nicht laut verraten!'],
  leute:'Für 1 bis 10 Spieler.',
  opts:[{k:'n',t:'Runden',a:[[5,'5'],[8,'8'],[12,'12']],d:8},{k:'t',t:'Zeit pro Spur',a:[[0,'aus'],[15,'15 s'],[25,'25 s'],[40,'40 s']],d:25}],
  neu(){H.g={n:0,total:H.cfg.n,l:ziehe(LISTE,x=>x.loes[0],H.cfg.n)};this.frage()},

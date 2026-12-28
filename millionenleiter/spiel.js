@@ -10,7 +10,6 @@ const hoehe=st=>st?8+st*4.3:3;                   // Höhe einer Stufe in Prozent
 starte({
  key:'million',titel:'Millionenleiter',min:1,gut:2,wenig:'Mit mehreren Leuten oder Bots macht es mehr Spaß.',
  text:'15 Fragen bis zur Million.',
- regeln:['Alle beantworten gleichzeitig dieselbe Frage. Es gibt 15 Fragen, sie werden immer schwerer.','Richtig: Du steigst eine Stufe hoch. Falsch oder keine Antwort: Du fällst auf die letzte rote Stufe zurück, also auf 0, 2.500 oder 50.000 €.','Bis alle geantwortet haben, darfst du deine Antwort noch ändern.','Jeder hat drei Joker, höchstens einen pro Frage: 50:50, Spicken und Doppelte Chance.','Am Ende gewinnt der höchste Betrag. Bei Gleichstand zählen die richtigen Antworten.'],
  opts:[{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[30,'30 s'],[45,'45 s']],d:30}],
  lokal:g=>g.ph==='frage'?'r':null,
  lokalText:'Ihr antwortet nacheinander und gebt das Gerät weiter. Aufgelöst wird erst, wenn alle dran waren.',

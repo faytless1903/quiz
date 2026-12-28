@@ -80,7 +80,6 @@ for(const t of ['pointerup','pointercancel'])addEventListener(t,ev=>{if(ev.point
 starte({
  key:'scrib',titel:'Scribble',min:2,gut:3,wenig:'Zu zweit geht es, ab 3 Spielern macht es mehr Spaß.',
  opts:[{k:'n',t:'Runden',a:[[1,'1'],[2,'2'],[3,'3'],[5,'5']],d:2},{k:'t',t:'Zeit zum Zeichnen',a:[[60,'60 s'],[80,'80 s'],[120,'120 s']],d:80},{k:'s',t:'Wörter',a:[[1,'leicht'],[0,'gemischt'],[2,'schwer']],d:0},{k:'h',t:'Buchstaben aufdecken',a:[[0,'nein'],[1,'ja']],d:1}],
- regeln:['Reihum zeichnet einer ein Wort. Er sucht es sich aus drei Vorschlägen aus.','Alle anderen raten gleichzeitig, so oft sie wollen. Je schneller richtig, desto mehr Punkte: 30 bis 100.','Der Zeichner bekommt den Durchschnitt der Punkte aller Ratenden. Gut zeichnen lohnt sich also.','Buchstaben und Zahlen zeichnen ist verboten. Bots raten nur mit, sie zeichnen nicht.'],
  lokal:g=>g.ph==='wahl'?[g.dran,1]:g.ph==='mal'?[g.dran]:null,lokalBuzz(id){if(H.g?.ph==='mal')lokalFuer(id,{t:H.g.wort})},
  lokalText:'Einer sucht sich heimlich ein Wort aus und zeichnet. Die anderen raten laut. Wer es hat, dessen Namen tippt ihr an.',
  neu(){H.g={rd:0,total:H.cfg.n,todo:[]};this.naechster()},

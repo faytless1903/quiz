@@ -9,7 +9,6 @@ let nadel=null,nZ='',nPh='';
 starte({
  key:'punkt',titel:'Punktlandung',min:1,cats:KAT,
  text:'Eine Karte ohne Namen, eine Nadel und dein Gefühl für Geografie.',
- regeln:['Alle bekommen dieselbe Frage und suchen den Ort auf der Karte.','Klick setzt deine Nadel, mit dem Mausrad zoomst du, mit gedrückter Maus verschiebst du.','Erst wenn alle fertig sind, erscheinen die Nadeln. Je näher dran, desto mehr Punkte.'],
  leute:'Für 1 bis 10 Spieler.',
  opts:[{k:'n',t:'Orte',a:[[5,'5'],[10,'10'],[15,'15']],d:10},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[40,'40 s'],[60,'60 s']],d:40}],
  lokal:g=>g.ph==='setzen'?'r':null,

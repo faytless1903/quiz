@@ -5,7 +5,6 @@ const da=id=>{const p=P(id);return !!p&&p.in&&p.on&&!p.weg},lebt=id=>H.g.leben[i
 starte({
  key:'under',titel:'Undercover',min:3,gut:4,wenig:'Zu dritt geht es, ab 4 Spielern wird es spannender.',
  opts:[{k:'n',t:'Spiele',a:[[1,'1'],[3,'3'],[5,'5'],[8,'8']],d:3},{k:'w',t:'Spieler ohne Wort (ab 4)',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Hinweis',a:[[0,'aus'],[30,'30 s'],[45,'45 s'],[60,'60 s']],d:45}],
- regeln:['Alle bekommen dasselbe geheime Wort, nur einer ein ähnliches. Er weiß selbst nicht, dass er Undercover ist. Ab 7 Spielern sind es zwei.','Reihum gibt jeder ein einziges Wort als Hinweis. Nicht zu deutlich, sonst weiß Undercover Bescheid.','Danach stimmt ihr ab, wer verdächtig ist. Bei Gleichstand fliegt niemand raus.','Sind alle Verdächtigen raus, bekommen die Harmlosen je 100 Punkte. Ist nur noch ein Harmloser übrig, bekommt Undercover 200. Jede richtige Stimme bringt 25 extra.','Mit Spieler ohne Wort: Er muss bluffen. Fliegt er raus und errät das Wort, gewinnt er trotzdem.'],
  lokal:g=>g.ph==='hinweis'?[g.dran,1]:g.ph==='wahl'?{von:g.reihe.filter(lebt)}:g.ph==='rate'?[g.raus,1]:null,
  lokalInfo(){const g=S.g,l=g.reihe.filter(i=>g.hin[i].length);return l.length?`<p class="sub">Bisherige Hinweise: ${l.map(i=>`<b>${e(S.pl.find(p=>p.id===i)?.name)}</b> ${e(g.hin[i].join(', '))}`).join(' · ')}</p>${g.ph==='wahl'?'<p class="sub good">Diskutiert zuerst gemeinsam, dann stimmt jeder für sich ab.</p>':''}`:''},
  lokalText:'Das Gerät geht reihum. Nur wer dran ist, sieht sein Wort und tippt seinen Hinweis. Die Hinweise sehen alle.',

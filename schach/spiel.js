@@ -54,7 +54,6 @@ const SPIEL={
   return `${navHtml()}<section class="neu">${hinten()}<div class="dlg"><div class="stack"><h2>Zu zweit an einem Gerät</h2>${feld(0,'wK','Weiß')}${feld(1,'bK','Schwarz')}
   <div><div class="lab">Bedenkzeit</div><div class="chips">${ZEITEN.map(([v,t])=>`<button data-opt="t" data-v="${v}" class="${c.t===v?'on':''}" aria-pressed="${c.t===v}">${t}</button>`).join('')}</div></div><button id="b-make" class="btn go big">Spielen</button><p class="note mitte">Ihr zieht abwechselnd am selben Brett.</p></div></div></section>`},
  key:'schach',titel:'Schach',min:2,max:10,
- regeln:['Zwei spielen gegeneinander, alle anderen schauen live zu.','Zieh die Figur oder tipp erst die Figur und dann das Feld an.','Mit Uhr verliert, wessen Zeit abläuft. Sie startet nach dem ersten Zug von beiden.','Nach der Partie bekommst du eine Analyse mit Genauigkeit, Fehlern und besseren Zügen.'],
  opts:[{k:'t',a:ZEITEN,d:1000},{k:'f',a:[[0],[1],[2]],d:0},{k:'b',a:Array.from({length:45},(_,i)=>[200+i*50]),d:800},{k:'l',a:[[0],[1]],d:1}],
  neu(){
   const l=H.pl.filter(p=>p.on&&!p.weg).sort((a,b)=>(b.id===me)-(a.id===me)||!!a.bot-!!b.bot).map(p=>p.id),x=LOKAL?1:H.cfg.f||1+(Math.random()*2|0);
@@ -120,7 +119,7 @@ const SPIEL={
 };
 
 /* ---------- Rahmen: Menü links, dahinter das Brett, Einstellungen wie „Neue Partie“ in Chess Arc ---------- */
-function navHtml(){return `<nav id="nav" aria-label="Menü"><h1>Schach</h1><button id="b-exit">${ic('back')}<span>${LOKAL?(S?.phase==='play'?'Beenden':'Auswahl'):'Zur Lobby'}</span></button><button id="b-optik">${ic('play')}<span>Aussehen</span></button><button id="b-voll" class="fs can">${ic('full')}<span>Vollbild</span></button></nav>`}
+function navHtml(){return `<nav id="nav" aria-label="Menü"><h1>Schach</h1><button id="b-exit">${ic('back')}<span>${LOKAL?(S?.phase==='play'?'Beenden':'Auswahl'):'Zur Lobby'}</span></button><button id="b-optik">${ic('play')}<span>Aussehen</span></button><button id="b-regeln"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.400-1.100.900-1.100 1.800M12 16.700v.1"/></svg><span>Regeln</span></button><button id="b-voll" class="fs can">${ic('full')}<span>Vollbild</span></button></nav>`}
 const HUELLE=`<section id="stage" data-fest aria-label="Schachbrett"><div class="left"><div class="pbar" id="pTop"></div><div class="boardrow"><div class="evalbar off" id="evalbar" role="img" aria-label="Bewertung"><i id="evalfill"></i><b id="evalnum"></b></div><div class="board" id="board"></div></div><div class="pbar" id="pBot"></div><div class="strip" id="strip"></div>
 <div class="coach" id="coach"><div class="bubble"><div class="face" id="face"></div><div id="say" aria-live="polite"></div></div><button id="more" type="button" hidden aria-expanded="false">Mehr</button><div id="sayActs"></div></div><div class="acts" id="acts"></div></div><div class="right" id="right"><aside class="side" id="side"></aside></div></section>`;
 function mini(fen,flip,uci,best){
