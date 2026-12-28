@@ -166,7 +166,8 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=7"></script>
+<script src="../gemeinsam/huelle.js?v=8"></script>
+<script src="../gemeinsam/ton.js?v=1"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
 <script>
@@ -406,6 +407,13 @@ function final(){
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
   <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
 }
+// Richtig eingeordnet: Je weiter rechts die Karte liegt, desto höher klingt es
+let tonC=null;
+function ton(){
+  const g=S?.phase==='play'||S?.phase==='end'?S.g:null,L=g?.last,c=g?S.rd+'|'+S.gi+'|'+g.t+'|'+(L?.c||0):null,neu=tonC!=null&&c!=null&&c!==tonC&&L;tonC=c;if(!neu||L.da||L.weg)return;
+  if(!L.ok)return Klang.spiel('falsch');
+  const l=g.it.filter(y=>y.s).sort((a,b)=>a.v-b.v),r=(l.findIndex(y=>y.n===g.it[L.k].n)+.5)/l.length;Klang.spiel('hoch',{ht:Math.round(r*22-12),seite:r-.5});
+}
 function draw(){
   if(drag){drag.late=true;return}
   if(role==='host'&&H.phase==='lobby')setup??={mode:'host',cfg:{...H.cfg,cats:H.cfg.cats.slice(0,1)}};
@@ -414,6 +422,7 @@ function draw(){
     :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
   const po=app.querySelector('.pool');if(px)po&&(po.scrollLeft=px);
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
+  ton();
 }
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;let v;
