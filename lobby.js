@@ -16,6 +16,7 @@ window.LOBBY={
 };
 // Lädt oder entfernt das Spiel passend zum Stand der Lobby. Wer noch keinen Namen hat, gibt ihn vorher ein.
 function zeigeSpiel(){
+ if(S?.spiel||!role)wunsch='';
  const s=S?.spiel,da=role&&s&&spiel(s.id)&&weg!==s.lauf&&name()&&ich()?s:null;
  if(rahmen?.lauf===da?.lauf)return;
  rahmen?.el.remove();rahmen=null;$('app').hidden=!!da;if(!da)return;
@@ -30,6 +31,19 @@ const infoSeite=g=>`<section class="rein erkl" aria-label="${e(g.titel)}"><div c
   <ul class="kurz">${g.kurz.map(t=>`<li>${e(t)}</li>`).join('')}</ul><button id="b-mit" class="main go">Lobby erstellen</button></section>`;
 // Editor für Name und Figur: drei Reiter mit je acht Möglichkeiten, dazu die Farbe, wo es eine gibt
 const STIFT='<svg class="stift" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg>'; // Zeichen für „bearbeiten“
+let wunsch='';                                // eigener Spielwunsch als Mitspieler
+// Wer sich ein Spiel wünscht, sitzt mit seiner Figur auf der Kachel. Den eigenen Wunsch sieht man sofort.
+function wuensche(g){
+ const l=S.pl.filter(p=>p.on&&p.id!==S.adm&&(p.id===me&&!H?wunsch:S.wunsch?.[p.id])===g.ordner);if(!l.length)return '';
+ const z=l.length>4?l.slice(0,3):l;return `<i class="wu" role="img" aria-label="Gewünscht von ${e(l.map(p=>p.name).join(', '))}" title="${e(l.map(p=>p.name).join(', '))}">${z.map(p=>`<i class="${p.id===me?'ich':''}">${face(p.f)}</i>`).join('')}${l.length>z.length?`<i>+${l.length-z.length}</i>`:''}</i>`}
+// QR-Code mit dem Einladungslink, ein Pfad aus lauter Quadraten
+let qrAlt=['',''];
+function qrBild(c){
+ if(qrAlt[0]===c)return qrAlt[1];const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'#'+c);q.make();const n=q.getModuleCount();let d='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+ return (qrAlt=[c,`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0c2459" d="${d}"/></svg>`])[1]}
+document.body.insertAdjacentHTML('beforeend','<dialog id="qr" aria-label="QR-Code"></dialog>');
+$('qr').addEventListener('click',ev=>{if(ev.target.id==='qr'||ev.target.closest('button'))$('qr').close()});
 const KRONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18L22 7l-5.500 4L12 4.500 7.500 11 2 7z"/></svg>';
 const REITER=[['fig','Figur'],['ge','Gesicht'],['ko','Kopf']];
 let ed=null;
@@ -59,8 +73,11 @@ function edFertig(){
 }
 starte({
  key:'lobby',titel:'Quizless',min:1,opts:[],
- mehr:()=>({spiel:H.spiel||null,wahl:H.wahl||GAMES[0].ordner,siege:H.siege||{},amt:H.amt||0,info:Date.now()-H.infoAb<30000?H.info:''}),
- erbe(s){H.wahl=spiel(s.wahl)?s.wahl:undefined;H.siege={};for(const p of H.pl)if(+s.siege?.[p.id]>0)H.siege[p.id]=+s.siege[p.id];weg=''},
+ mehr:()=>({spiel:H.spiel||null,wahl:H.wahl||GAMES[0].ordner,siege:H.siege||{},amt:H.amt||0,info:Date.now()-H.infoAb<30000?H.info:'',wunsch:H.wunsch||{}}),
+ // Spielwünsche der Mitspieler reisen mit dem Lebenszeichen, damit keiner verloren geht
+ hallo:()=>({w:wunsch}),
+ hi(p,m){const w=!H.spiel&&spiel(m.w)?m.w:'',x=H.wunsch??={};if((x[p.id]||'')===w)return false;if(w)x[p.id]=w;else delete x[p.id];return true},
+ erbe(s){H.wahl=spiel(s.wahl)?s.wahl:undefined;H.siege={};for(const p of H.pl)if(+s.siege?.[p.id]>0)H.siege[p.id]=+s.siege[p.id];H.wunsch={};for(const p of H.pl)if(p.id!==me&&spiel(s.wunsch?.[p.id]))H.wunsch[p.id]=s.wunsch[p.id];weg=wunsch=''},
  home(){if(lokalAn)return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
@@ -73,11 +90,11 @@ starte({
   const h=role==='host',g=spiel(S.wahl)||GAMES[0],echt=S.pl.filter(p=>p.on&&!p.bot).length,bots=S.pl.length-S.pl.filter(p=>!p.bot).length,da=echt+(g.bots?bots:0),l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=echt>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
   return `<div class="wrap"><div class="bar"><h1>Lobby</h1>${window.Klang?.knopf||''}<button id="b-quit">Lobby verlassen</button>${Vollbild.knopf}</div><div class="raum"><section>
-  <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status" data-fest></span></div>
+  <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-qr" aria-label="QR-Code groß zeigen" title="QR-Code groß zeigen">${qrBild(S.code)}</button><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status" data-fest></span></div>
   ${!name()?`<form id="f-name" class="join taufe"><label for="myname">Wie heißt du?</label><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" value="${e(name())}"><button class="main">Speichern</button></form>`:''}
   <div class="zeile"><h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2>${zeigen?'<span class="note">Siege</span>':''}</div>
   <ul class="who">${pl.map(p=>`<li class="${p.on?'':'aus'}">${p.id===me&&name()?`<button id="b-figur" class="selbst" title="Name und Figur bearbeiten">${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>${STIFT}</button>`:`${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span>`}${p.bot&&h&&!l?`<button class="botweg" data-botweg="${p.id}" aria-label="${e(p.name)} entfernen">✕</button>`:''}${h&&!l&&p.on&&!p.bot&&p.id!==me?`<button class="botweg krone" data-krone="${p.id}" aria-label="${e(p.name)} zum Admin machen" title="Zum Admin machen">${KRONE}</button>`:''}${zeigen?`<b aria-label="${sieg(p.id)} Siege">${sieg(p.id)}</b>`:''}</li>`).join('')}</ul>${h&&!l?`<button id="b-bot" class="blau" ${S.pl.length>=10?'disabled':''}>Bot hinzufügen</button>`:''}${S.info?`<p class="bad wechsel" role="status">${e(S.info)}</p>`:''}</section>
-  <section class="wahl"><h2>${h?'Was wollt ihr spielen?':'Spiele'}</h2><div class="spiele">${GAMES.map(x=>kachel(x,x===(l||g),h&&!l?'button':'div').replace('class="spiel-k"',`class="spiel-k ${x===(l||g)?'an':''}"`)).join('')}</div>
+  <section class="wahl"><h2>${l?'Spiele':h?'Was wollt ihr spielen?':'Was wünschst du dir?'}</h2><div class="spiele">${GAMES.map(x=>kachel(x,x===(l||g),l?'div':'button').replace('class="spiel-k"',`class="spiel-k ${x===(l||g)?'an':''}"`).replace(h?'\n':/data-spiel="(.*?)" aria-pressed=".*?"/,(_,o)=>`data-wunsch="${o}" aria-pressed="${o===wunsch}"`).replace('<span class="kz">',l?'$&':()=>wuensche(x)+'<span class="kz">')).join('')}</div>
   <div class="los"><p><b>${e((l||g).titel)}</b><span>${e((l||g).text)}${bots&&!(l||g).bots?' <em>Bots spielen hier nicht mit.</em>':''}</span></p><button id="b-regeln" class="frag" data-von="${(l||g).ordner.slice(0,-1)}" data-titel="${e((l||g).titel)}" aria-label="Spielregeln" title="Spielregeln">?</button>${l?'<button id="b-da" class="main go">Zurück ins Spiel</button>'
    :h?`<button id="b-los" class="main go" ${fehlt||viele?'disabled':''}>${fehlt?`Ab ${g.min} Spielern`:viele?`Bis ${g.max} Spieler`:'Spielen'}</button>`:`<span class="bad">${e(admin)} sucht das Spiel aus.</span>`}</div>
   ${!h&&Date.now()-seen>FERN()?'<p class="bad">Der Admin ist gerade nicht erreichbar.</p>':''}</section></div></div>`},
@@ -85,7 +102,9 @@ starte({
  fertig:()=>false,weiter(){},act(){},
  klick(b,d){
   if(d.spiel&&H){H.wahl=d.spiel;push()}
-  else if(b.id==='b-los'&&H){const id=H.wahl||GAMES[0].ordner;H.wahl=id;H.info='';H.spiel={id,lauf:rid(8)};push()}
+  else if(b.id==='b-los'&&H){const id=H.wahl||GAMES[0].ordner;H.wahl=id;H.info='';H.wunsch={};H.spiel={id,lauf:rid(8)};push()}
+  else if(d.wunsch){wunsch=wunsch===d.wunsch?'':d.wunsch;hello();draw()}
+  else if(b.id==='b-qr'){$('qr').innerHTML=`<b>Scannen und mitspielen</b>${qrBild(S.code)}<strong>${e(S.code)}</strong><button class="main">Schließen</button>`;$('qr').showModal()}
   else if(d.krone&&H)uebergib(d.krone)
   else if(b.id==='b-da'){weg='';draw()}
   else if(b.id==='b-figur')editor()

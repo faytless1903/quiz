@@ -76,6 +76,10 @@ button.spiel-k{transition:transform .15s}button.spiel-k:hover{transform:translat
 ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:grid;gap:7px;font-size:17px;line-height:1.3;color:var(--soft)}
 @media(max-width:800px){.rechts{order:-1}.spiel-k .kz{flex-wrap:wrap;white-space:normal}.wahl .spiel-k{font-size:14px}}
 .raum .who .krone{display:grid;place-items:center;padding:0 9px}.krone svg{width:19px;height:19px;fill:#a9c3f7}.krone:hover svg,.krone:focus-visible svg{fill:#ffd76a}.wechsel{margin-top:10px;line-height:1.3}
+.raum .code{grid-template-columns:minmax(0,1fr) 112px;column-gap:10px}.raum .code>*{grid-column:1/-1}.raum .code>span:first-child{grid-column:1}.raum .code strong{grid-column:1;font-size:40px;letter-spacing:.05em;align-self:start}.raum .code #b-qr{grid-column:2;grid-row:1/3;background:none;padding:0;min-height:0;width:112px;height:112px;border-radius:6px}.raum .code #b-qr:hover{opacity:.75}#b-qr svg{display:block;width:100%;height:100%}
+#qr{border:0;border-radius:28px;padding:28px;background:#fff;color:#12357f;text-align:center}#qr[open]{display:grid;gap:14px;justify-items:center}#qr::backdrop{background:#061334cc}#qr b{font-size:24px}#qr svg{width:min(420px,72vw,58vh);height:auto}#qr strong{font-size:44px;font-weight:800;letter-spacing:.1em;line-height:1}#qr .main{background:#12357f;color:#fff;min-width:180px}
+.spiel-k{position:relative}.wu{position:absolute;top:7px;right:7px;display:flex;font-style:normal}.wu i{width:42px;height:42px;border-radius:50%;background:#fff;color:#12357f;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;box-shadow:0 2px 8px #0006}.wu i+i{margin-left:-12px}.wu .ich{box-shadow:0 0 0 3px #ffd23f}.spiel-k .wu svg{width:32px;height:32px}
+@media(min-width:801px) and (max-width:1000px){.raum .code{grid-template-columns:minmax(0,1fr) 96px}.raum .code #b-qr{width:96px;height:96px}.raum .code strong{font-size:33px}}@media(max-width:800px){.wu i{width:32px;height:32px;font-size:13px}.wu i+i{margin-left:-10px}.spiel-k .wu svg{width:25px;height:25px}.raum .code strong{font-size:48px}}
 </style>
 </head>
 <body>
@@ -83,8 +87,9 @@ ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:
 <script src="gemeinsam/anleitung.js?v=3"></script>
 <script src="gemeinsam/figuren.js?v=1"></script>
 <script src="gemeinsam/ton.js?v=2"></script>
-<script src="gemeinsam/kern.js?v=18"></script>
+<script src="gemeinsam/kern.js?v=19"></script>
 <script src="spiele.js?v=20"></script>
-<script src="lobby.js?v=24"></script>
+<script src="gemeinsam/qr.js?v=1"></script>
+<script src="lobby.js?v=25"></script>
 </body>
 </html>
