@@ -74,6 +74,7 @@ const Klang=(()=>{
    const w=Object.keys(b.feld).find(i=>!a.feld[i]||b.feld[i].h>a.feld[i].h);return w&&(a.feld[w]?'siedlung':'strasse')},
   scrib:(a,b,ich,A,B)=>{if(b.gal)return neu(a,b)?b.ph==='sieger'?'richtig':'karten':fertig(A,B,ich)&&'abgabe';const n=fertig(A,B);if(neu(a,b)&&b.ph==='zeig')return n||B.pl.some(p=>p.id!==b.dran&&p.plus)?'richtig':'aufl';return n&&(fertig(A,B,ich||'-')?'richtig':'erraten')},
   under:(a,b)=>neu(a,b)&&({wahl:'karten',raus:b.raus?'enth':'neutral',aufl:'aufl'})[b.ph],
+  werbin:(a,b,ich,A,B)=>neu(a,b)?b.ph==='plopp'?['falsch','richtig','neutral'][b.erg.x]:b.ph==='aufl'?'aufl':b.ph==='antw'?'karten':0:fertig(A,B,ich)&&'abgabe',
   deck:(a,b)=>{if(!a.auf||!b.auf||a.n!==b.n)return;const k=b.auf.findIndex((x,i)=>x&&!a.auf[i]);if(k<0)return;const f=b.auf[k];if(f==='X')return 'enth';if(f==='N')return 'neutral';if(f!==a.dran)return 'falsch';
    return ['eigen',{ht:Math.min(12,4*b.auf.filter((x,i)=>x===f&&a.hin?.w.some(w=>w.t===b.w[i])).length)}]},
   million:(a,b,ich,A,B)=>{if(!neu(a,b))return a.n===b.n&&fertig(A,B,ich)&&'abgabe';if(b.ph==='aufl'){const t=ich?b.tips?.[ich]:null;return urteil(t?.length?t.includes(b.r):null)}},

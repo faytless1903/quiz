@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wer bin ich?</title>
+<meta name="description" content="Alle sehen deine Figur, nur du nicht. Finde mit Ja/Nein-Fragen heraus, wer du bist. Für 2 bis 10 Leute.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12357f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='24' fill='%23fff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../gemeinsam/stil.css?v=8">
+<style>
+.karten{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px}
+.ka{background:var(--deep);border:4px solid transparent;border-radius:24px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;line-height:1.2}
+.ka .av{width:clamp(54px,9vh,92px);height:clamp(54px,9vh,92px)}.ka>b{font-size:clamp(17px,1.4vw,24px);overflow-wrap:anywhere}.ka small{color:var(--soft);font-weight:600;font-size:15px}.ka small.ok{color:var(--ok)}
+.ka.an{background:var(--act);border-color:#fff}.ka.an small{color:#fff}.ka.gel{border-color:var(--ok)}
+.karten.gross{flex:1;align-content:center}.karten.gross .ka{padding-block:clamp(10px,2.6vh,30px)}
+.zet{background:#ffd23f;color:#0c2459;border-radius:10px;padding:8px 12px;font:800 clamp(17px,1.5vw,25px)/1.12 Outfit,sans-serif;min-height:58px;width:100%;display:grid;place-items:center;overflow-wrap:anywhere;hyphens:auto}.zet.gh{background:#fff;font-size:32px}
+.ka em{font:800 24px/1 Outfit,sans-serif;background:var(--ok);color:#0c2459;border-radius:10px;padding:6px 11px}
+.zwei{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;min-height:230px}
+.tun,.lis,.mitte{background:var(--deep);border-radius:24px;padding:clamp(14px,1.5vw,24px)}.tun{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.mitte{flex:1;display:grid;align-content:center;gap:16px;width:100%}.mitte>*{width:min(760px,100%);margin-inline:auto}.mitte h2{font-size:clamp(26px,2.6vw,40px)}
+.lis{position:relative;overflow:auto;height:0;min-height:100%}.lis h2{font-size:21px;margin-bottom:10px}.lis ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}.lis li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:600}.lis li span{overflow-wrap:anywhere}
+.lis li b{flex:none;border-radius:9px;padding:4px 11px;color:#0c2459}
+b.a1,.erg.a1,.ant .a1{background:var(--ok);color:#0c2459}b.a0,.erg.a0,.ant .a0{background:var(--hi);color:#0c2459}b.a2,.erg.a2,.ant .a2{background:#cfe0ff;color:#0c2459}
+.spr{font:800 clamp(24px,2.3vw,38px)/1.2 Outfit,sans-serif;overflow-wrap:anywhere}.erg{align-self:flex-start;border-radius:16px;padding:10px 24px;font:800 clamp(26px,2.6vw,42px)/1.15 Outfit,sans-serif}
+.ant{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ant button{min-height:74px;font-size:clamp(18px,1.6vw,27px);padding:8px}.ant button[aria-pressed=true]{outline:5px solid #fff;outline-offset:-5px}.ant:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.45}
+.eing #b-laut2{background:var(--act)}.ratk{background:#ffd23f;color:#0c2459}.rat input{border-color:#ffd23f}.rat.eing{grid-template-columns:minmax(0,1fr) auto}.link{min-height:44px;color:inherit}
+@media(min-width:801px){.viele{gap:9px}.viele .ka{padding:8px 10px;gap:2px 9px;border-width:3px;border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left}.viele .zet{grid-column:1/-1;min-height:42px;padding:4px 10px;text-align:center}.viele .av{width:42px;height:42px;grid-row:span 2}.viele .ka>b{font-size:17px}.viele .ka em{grid-column:1/-1;font-size:18px;padding:4px 9px;justify-self:start}}
+@media(max-width:800px){.karten{grid-template-columns:1fr 1fr;gap:8px}.ka{border-radius:16px;padding:8px;border-width:3px;gap:1px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left}.ka .av{width:38px;height:38px;grid-row:span 2}.zet{grid-column:1/-1;min-height:40px;padding:4px 8px;text-align:center;font-size:17px}.zet.gh{font-size:24px}.ka>b{font-size:16px;align-self:end}.ka small{font-size:14px}.ka em{grid-column:1/-1;font-size:18px;padding:4px 9px;justify-self:start}
+.zwei{grid-template-columns:minmax(0,1fr);gap:9px;min-height:0;order:-1}.bar{order:-2}.tun{border-radius:18px;gap:10px}.lis{border-radius:18px;height:auto;min-height:0}.ant button{min-height:62px}}
+</style>
+</head>
+<body>
+<script src="../gemeinsam/huelle.js?v=17"></script>
+<script src="../spiele.js?v=25"></script>
+<script src="../gemeinsam/anleitung.js?v=9"></script>
+<script src="../gemeinsam/figuren.js?v=1"></script>
+<script src="../gemeinsam/ton.js?v=6"></script>
+<script src="../gemeinsam/kern.js?v=24"></script>
+<script src="../gemeinsam/geheim.js?v=1"></script>
+<script src="figuren-liste.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
