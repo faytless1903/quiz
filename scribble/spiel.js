@@ -107,8 +107,7 @@ starte({
   if(g.gal.length>GAL_MAX){const l=[...g.gal].sort((a,b)=>b.q-a.q),erst=new Set(),w=[];for(const x of l)if(!erst.has(x.dran)){erst.add(x.dran);w.push(x)}for(const x of l)if(w.length<GAL_MAX&&!w.includes(x))w.push(x);g.gal=g.gal.filter(x=>w.includes(x))}
   g.dran=null;g.tipps=[];g.st={};H.pl.forEach(p=>p.plus=0);phase('galerie',LOKAL?0:60)},
  sieger(){
-  const g=H.g,n={};for(const z of Object.values(g.st))n[z]=(n[z]||0)+1;const m=Math.max(0,...Object.values(n));g.best=m?g.gal.filter(x=>n[x.z]===m).map(x=>x.z):[];
-  for(const id of new Set(g.gal.filter(x=>g.best.includes(x.z)).map(x=>x.dran)))punkte(P(id),50);phase('sieger',12)},
+  const g=H.g,n={};for(const z of Object.values(g.st))n[z]=(n[z]||0)+1;const m=Math.max(0,...Object.values(n));g.best=m?g.gal.filter(x=>n[x.z]===m).map(x=>x.z):[];phase('sieger',12)}, // nur zum Spaß, gibt keine Punkte
  act(p,a){
   const g=H.g;if(g.ph==='galerie'){const x=g.gal.find(x=>x.z===a.best);if(x&&x.dran!==p.id&&!p.bot)g.st[p.id]=x.z;return}
   if(g.ph==='wahl'){if(p.id===g.dran&&g.worte[a.w])this.los(a.w);return}
@@ -140,7 +139,7 @@ starte({
   const best=a&&g.gal.filter(x=>g.best.includes(x.z)),meins=offen?.a?.best??store.get('best',sessionStorage)?.[S.z];
   return kopf(LOKAL?'Eure Galerie':a?(best.length?`${best.length>1?'Die besten Bilder':'Das beste Bild'}: ${[...new Set(best.map(x=>nm(x.dran)))].join(' und ')}`:'Niemand hat abgestimmt'):'Welches Bild ist das beste?')+
   `<div class="gal" style="--s:${sp};--zl:${Math.ceil(g.gal.length/sp)}">${g.gal.map(x=>{const l=n(x.z),eig=x.dran===me&&!LOKAL,b=gal.b[x.z];return `<button data-best="${x.z}" class="${a&&g.best.includes(x.z)?'sieg':''} ${!a&&meins===x.z?'an':''}" aria-pressed="${!a&&meins===x.z}" ${kann&&!eig?'':'disabled'}><span class="bi">${b?`<img src="${b}" alt="Zeichnung: ${e(x.w)}">`:'<i>Dieses Bild hast du verpasst.</i>'}</span><span class="un">${face(p(x.dran)?.f||0)}<span><b>${e(x.w)}</b><small>${nm(x.dran)}${eig?' (du)':''}</small></span>${a&&l?`<em>${l} ${l===1?'Stimme':'Stimmen'}</em>`:''}</span></button>`}).join('')}</div>
-  <p class="sub">${LOKAL?'Alle Zeichnungen dieser Partie.':a?(best.length?'Dafür gibt es 50 Punkte extra.':''):!ich()?.in?'':ich().ok?'Deine Stimme ist da. Du kannst sie noch ändern, bis alle gewählt haben.':'Tippe auf dein Lieblingsbild, das eigene zählt nicht. Der Sieger bekommt 50 Punkte.'}</p>${host?fuss(a||LOKAL?'Zum Endstand':'Abstimmung beenden'):''}`},
+  <p class="sub">${LOKAL?'Alle Zeichnungen dieser Partie.':a?'':!ich()?.in?'':ich().ok?'Deine Stimme ist da. Du kannst sie noch ändern, bis alle gewählt haben.':'Tippe auf dein Lieblingsbild, das eigene zählt nicht. Punkte gibt es dafür keine.'}</p>${host?fuss(a||LOKAL?'Zum Endstand':'Abstimmung beenden'):''}`},
  zeige(){
   if(S.g.gal)return this.zGalerie();
   const g=S.g,i=ich(),ich1=g.dran===me,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',w=lesen(g.geheim[me]),n=e(nm(g.dran));
