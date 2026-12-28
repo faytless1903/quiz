@@ -88,21 +88,18 @@ textarea{min-height:190px;resize:vertical}
 .pp em{font:700 15px/1 Outfit,sans-serif;grid-row:2;grid-column:3}
 .hearts{display:flex;gap:2px;align-items:center;font-size:14px;min-height:18px}.hearts svg{width:15px;height:15px;flex:none}
 .next{margin:16px 0 0;justify-content:space-between}
-.create{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
-.create h2{font-size:21px}.create section .note{margin:3px 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
 .tile{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:6px 10px;border-radius:12px;background:var(--deep);color:var(--soft);font-size:15px;font-weight:600;line-height:1.15;text-align:left}
 .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .tile[aria-pressed=true]{background:var(--act);color:#fff}
 .tile.neu{background:none;border:2px dashed var(--line)}.tile.neu b{font-size:22px;line-height:1;width:24px;text-align:center}
 .tiles .mine{position:relative}.tiles .mine .tile{padding-right:44px}.tiles .mine>button:last-child{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;background:none;font-size:20px}
-aside{background:var(--deep);border-radius:24px;padding:22px;display:grid;gap:9px;position:sticky;top:16px}
-aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{min-height:56px;font-size:19px}
 .cnt{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;background:var(--bg);border-radius:14px;padding:4px}.cnt button{min-height:42px;padding:0;font-size:24px}.cnt strong{font-size:24px}
-.names{display:grid;grid-template-columns:1fr 1fr;gap:7px}.names input{min-height:42px;padding:6px 10px;min-width:0}
+.orte{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:end}@media(max-width:800px){.orte{grid-template-columns:minmax(0,1fr)}}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}.names input{min-height:42px;padding:6px 10px;min-width:0}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
 .picked{font-size:22px;font-weight:700;line-height:1.3}
-@media(max-width:800px){.create{grid-template-columns:minmax(0,1fr);gap:18px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}aside{position:static;padding:18px}}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}}
 /* große Bildschirme: fast volle Breite, größere Karten und Schrift */
 @media(min-width:1680px) and (min-height:860px){
  .wrap:has(.board){max-width:1760px}
@@ -181,7 +178,8 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=13"></script>
+<script src="../gemeinsam/huelle.js?v=14"></script>
+<script src="../spiele.js?v=20"></script>
 <script src="../gemeinsam/anleitung.js?v=3"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=2"></script>
@@ -419,12 +417,12 @@ const hosting=()=>role!=='guest';
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
   const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`,
-  goo=`<h2>Wonach wird öfter gegoogelt?</h2><p class="note">Wähle ein Thema.</p><div class="tiles">${GOOGLE.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
+  goo=`<h2>Wonach wird öfter gegoogelt?</h2><div class="tiles">${GOOGLE.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
   rest=`<div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div>`;
-  return `<div class="wrap"><div class="bar">${zurueck(ort?'Zur Auswahl':undefined)}<h1 class="q">${ort?'Lokales Spiel':'Higher or Lower'}</h1></div><div class="create"><section>
-  ${c.art?goo:`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>${rest}`}</section>
-  <aside>${setup.mode==='local'?`<h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div>
-  <div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div>`:''}<h2>Modus</h2>${seg('art',c.art,[[0,'Zahlenstrahl'],[1,'Klassisch']])}${c.art?`<h2>Leben</h2>${seg('lb',c.lb,[[1,'1'],[3,'3']])}`:`<h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}`}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">${c.art?(ort?'Reihum tippt jeder: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.':'Alle tippen gleichzeitig: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.'):'1 Spiel, jeder hat 3 Leben.'}</p><button id="b-make" class="main">Spiel starten</button></aside></div></div>`;
+  return einstellungen({kopf:zurueck(ort?'Zur Auswahl':undefined),ordner:'higher-lower',kat:c.art?goo:'<h2>Kategorie</h2>'+rest,
+   vorn:ort?`<div class="orte"><div><h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div></div><div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div></div>`:'',
+   opts:[['Modus',seg('art',c.art,[[0,'Zahlenstrahl'],[1,'Klassisch']])],c.art?['Leben',seg('lb',c.lb,[[1,'1'],[3,'3']])]:['Karten',seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])],['Bedenkzeit',seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])]],
+   leute:ort?'':S.pl.filter(p=>p.on).map(p=>`<span>${face(p.f)}${e(p.name)}</span>`).join(''),start:'<button id="b-make" class="main">Spiel starten</button>'});
 }
 const lobby=()=>warteraum('Higher or Lower',Anleitung.liste(),`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`);
 // Reihenfolge am Ende: Leben, dann richtige Karten, dann wer länger dabei war

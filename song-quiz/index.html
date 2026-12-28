@@ -49,14 +49,10 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 dialog::backdrop{background:#061334cc}
 dialog form{display:grid;gap:13px}dialog h2{font-size:28px}dialog label{display:grid;gap:5px;font-weight:600}
 textarea{min-height:190px;resize:vertical}
-.create{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
-.create h2{font-size:21px}.create .tiles+h2{margin:24px 0 10px}.create .note+h2{margin:18px 0 10px}.create section .note{margin:3px 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
 .tile{width:100%;min-height:58px;padding:6px 14px;border-radius:12px;color:var(--soft);font-size:17px;font-weight:600;line-height:1.15;text-align:left;overflow-wrap:anywhere}
 .tile[aria-pressed=true]{background:var(--act);color:#fff}.tile.neu{background:none;border:2px dashed var(--line)}
 .mine{position:relative}.mine .tile{padding-right:44px}.mine>button:last-child{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;background:none;font-size:20px}
-aside{background:var(--deep);border-radius:24px;padding:22px;display:grid;gap:9px;position:sticky;top:16px}
-aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{min-height:56px;font-size:19px}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
 
 /* Spiel */
@@ -102,8 +98,8 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 }
 @media(min-width:1500px) and (min-height:800px){.play{max-width:1640px}.g{grid-template-columns:320px minmax(0,1fr) 440px}#log{font-size:19px}}
 @media(max-width:800px){
- .lobby,.create{grid-template-columns:minmax(0,1fr)}
- .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}aside{position:static;padding:18px}
+ .lobby{grid-template-columns:minmax(0,1fr)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .play{padding:10px 10px 8px}.play .bar{gap:8px;margin-bottom:8px}.play .bar h1{font-size:18px}.play .bar .vol,.chip.cat{display:none}
  .g{gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"st" "pl" "ch"}
  #stage{border-radius:18px;padding:10px;gap:4px}.disc{width:min(20dvh,150px)}.cover{width:min(14dvh,110px);border-radius:12px}#sec{font-size:26px}.big{font-size:21px}.by{font-size:17px}
@@ -125,11 +121,12 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=13"></script>
+<script src="../gemeinsam/huelle.js?v=14"></script>
+<script src="../spiele.js?v=20"></script>
 <script src="../gemeinsam/anleitung.js?v=3"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=2"></script>
 <script src="songs.js?v=5"></script>
-<script src="spiel.js?v=15"></script>
+<script src="spiel.js?v=16"></script>
 </body>
 </html>

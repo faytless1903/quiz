@@ -94,3 +94,32 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes jubel{0%,60%,100%{transform:none}30%{transform:translateY(-9px) rotate(-3deg)}}
 @media(max-width:800px){.zl{height:9px}.bar .chip#time,.sz .chip#time{font-size:18px;padding:5px 11px}.ende{padding:10px 12px 16px}.podest div{height:calc(clamp(130px,26vh,230px)*var(--h) + 14px);padding:9px 5px}.podest small{font-size:14px}.rest{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch}.rest small{margin-left:auto}.nochmal .main{width:100%}}
 </style>`);
+
+/* ---------- Einstellungen vor dem Start ---------- */
+// Links das Spiel (Bild, Titel und drei kurze Punkte aus spiele.js), rechts die Einstellungen, unten der Startknopf.
+// kat: Auswahl der Kategorien, leer bei Spielen ohne. opts: Liste aus [Überschrift, Bedienung]. leute: Mitspieler, links unten bei Spielen mit vielen Kategorien, sonst rechts.
+// Alle Texte müssen schon sicheres HTML sein.
+function einstellungen({kopf,ordner,kat='',opts,leute='',vorn='',notiz='',hinweis='',start}){
+  const g=GAMES.find(x=>x.ordner===ordner+'/'),viel=(kat.match(/class="tile/g)||[]).length>9,da=leute?`<div class="dabei"><h2>Dabei sind</h2><div>${leute}</div></div>`:'';
+  return `<div class="wrap einst ${viel?'mitkat':kat?'wenigkat':''} ${LOKAL?'ort':''}"><div class="bar">${kopf}</div><div class="eblatt"><section class="espiel"><div class="ebild">${g.bild.replace('<svg','<svg preserveAspectRatio="xMidYMid slice"')}</div>
+  <div class="etext"><h1>${g.titel}</h1>${LOKAL?'<p class="eort">An einem Gerät</p>':''}<ul>${g.kurz.map(t=>`<li>${t}</li>`).join('')}</ul>${notiz?`<p class="note">${notiz}</p>`:''}</div>${viel?da:''}</section>
+  <section class="ewahl">${vorn}${kat?`<div class="ekat">${kat}</div>`:''}<div class="eopts">${opts.map(([t,b])=>`<div><h2>${t}</h2>${b}</div>`).join('')}</div>${viel?'':da}
+  <div class="estart">${hinweis}${start}</div></section></div></div>`;
+}
+if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
+.einst{max-width:1760px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:12px clamp(14px,2.6vw,48px) 16px}.einst .bar{margin:0}.einst .bar .vbk{margin-left:auto}
+.eblatt{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.mitkat .eblatt,.ort .eblatt{grid-template-columns:clamp(300px,25vw,440px) minmax(0,1fr)}
+.espiel,.ewahl{background:var(--deep);border-radius:26px;padding:clamp(16px,1.6vw,28px);display:flex;flex-direction:column;gap:clamp(12px,1.9vh,20px);min-width:0}
+.ebild{flex:1 1 0;min-height:150px;position:relative;border-radius:20px;overflow:hidden}.ebild svg{position:absolute;inset:0;width:100%;height:100%}.mitkat .ebild,.ort .ebild{flex:0 1 auto;aspect-ratio:370/290;min-height:0}
+.espiel h1{font-size:clamp(30px,3.2vw,56px);overflow-wrap:anywhere}.mitkat .espiel h1,.ort .espiel h1{font-size:clamp(27px,2.4vw,42px)}
+.etext ul{margin:12px 0 0;padding-left:21px;display:grid;gap:7px;font-size:clamp(16px,1.3vw,23px);line-height:1.3;color:var(--soft)}.mitkat .etext ul,.ort .etext ul{font-size:clamp(16px,1.15vw,20px)}
+.eort{font-weight:700;color:#ffd76a;margin-top:5px}.etext .note{margin-top:12px;border-top:2px solid var(--line);padding-top:11px;font-size:16px;line-height:1.35}
+.einst h2{font-size:clamp(19px,1.5vw,26px);margin:0 0 9px}.ekat h2:not(:first-child){margin-top:16px}.ekat .note{margin:-5px 0 9px}
+.eopts{display:grid;gap:clamp(14px,2.6vh,28px)}.mitkat .eopts,.ort .eopts{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 18px}.mitkat .eopts{margin-top:auto}.wenigkat .eopts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.einst .seg{padding:5px;gap:3px;border-radius:16px;background:var(--bg)}.einst .seg button{min-height:clamp(46px,6.6vh,66px);font-size:clamp(17px,1.4vw,24px);border-radius:12px}
+.einst .tiles{grid-template-columns:repeat(auto-fill,minmax(clamp(158px,11.5vw,220px),1fr));gap:7px}.einst .tile{background:var(--bg);min-height:clamp(42px,5.7vh,58px);font-size:clamp(15px,1.05vw,18px);padding:5px 11px;hyphens:auto}.einst .tile[aria-pressed=true]{background:var(--act)}.einst .tile.neu{background:none}.einst .tiles .mine .tile{padding-right:44px}
+@media(min-width:801px) and (max-height:800px){.ort.mitkat .ewahl{gap:10px;padding-top:13px;padding-bottom:13px}.ort.mitkat .tile{min-height:38px;padding-top:2px;padding-bottom:2px;line-height:1.05}.ort.mitkat .tiles{gap:5px}.ort.mitkat h2{margin-bottom:6px}.ort.mitkat .seg button{min-height:42px}.ort.mitkat .estart .main{min-height:56px}}
+.dabei{margin-top:auto}.ewahl .dabei{margin-top:0}.dabei>div{display:flex;flex-wrap:wrap;gap:7px}.dabei span{display:flex;align-items:center;gap:7px;background:var(--bg);border-radius:12px;padding:3px 12px 3px 6px;font-weight:700;font-size:16px;overflow-wrap:anywhere}.dabei .av{width:34px;height:34px}
+.estart{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:10px;z-index:2;background:var(--deep);box-shadow:0 0 0 10px var(--deep)}.mitkat .estart{margin-top:0}.estart .main{width:100%;min-height:clamp(58px,8.8vh,84px);font-size:clamp(21px,1.8vw,32px);font-weight:800;border-radius:20px}
+@media(max-width:800px){.einst{padding:10px 12px 14px;gap:10px}.eblatt,.mitkat .eblatt,.ort .eblatt{grid-template-columns:minmax(0,1fr);gap:10px}.espiel,.ewahl{padding:14px;border-radius:22px}.espiel .ebild{flex:none;aspect-ratio:auto;height:150px}.einst .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dabei{margin-top:0}}
+</style>`);

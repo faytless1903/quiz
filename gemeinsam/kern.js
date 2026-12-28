@@ -218,11 +218,15 @@ const leiste=text=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">
 const fuss=(knopf,text='')=>`<div class="fuss"><span class="sub">${text}</span>${role==='host'?`<button id="b-weiter" class="${S.g?.ph==='aufl'?'main':''}">${LOKAL&&lok.reihum?'Überspringen':knopf}</button>`:S.g?.ph==='aufl'?'<span class="bad">Der Admin macht weiter.</span>':''}</div>`;
 const weiterText=()=>S.g.n>=S.g.total?'Zum Endstand':'Weiter';
 // Einstellungen vor jedem Spiel, nur beim Admin
-function create(){const c=setup.cfg,da=S.pl.filter(p=>p.on).length,tile=(id,k,t)=>`<button class="tile" data-cat="${id}" aria-pressed="${c.cat===id}">${k?`<svg viewBox="0 0 48 48" aria-hidden="true">${k}</svg>`:''}<span>${e(t)}</span></button>`;
- return `<div class="wrap"><div class="bar">${zurueck()}<h1 class="q">${e(G.titel)}</h1></div><div class="create"><section>
- ${G.cats?`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p><div class="tiles">${tile('*','<path d="M5 14h8l20 22h10M37 30l6 6-6 6M5 36h8l5-6M28 19l5-5h10M37 8l6 6-6 6"/>','Zufall aus allen')}${G.cats.map(x=>tile(x.id,x.icon,x.t)).join('')}</div>`:regelliste()}</section>
- <aside>${G.opts.map(f=>`<h2>${f.t}</h2><div class="seg" role="group" aria-label="${f.t}">${f.a.map(([v,t])=>`<button data-opt="${f.k}" data-v="${v}" aria-pressed="${c[f.k]===v}">${t}</button>`).join('')}</div>`).join('')}
- <button id="b-make" class="main" style="margin-top:12px" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}${G.bot?' In der Lobby kannst du Bots hinzufügen.':''}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
+const RND='<path d="M5 14h8l20 22h10M37 30l6 6-6 6M5 36h8l5-6M28 19l5-5h10M37 8l6 6-6 6"/>';
+const katKacheln=()=>{const tile=(id,k,t)=>`<button class="tile" data-cat="${id}" aria-pressed="${setup.cfg.cat===id}">${k?`<svg viewBox="0 0 48 48" aria-hidden="true">${k}</svg>`:''}<span>${e(t)}</span></button>`;
+ return G.cats?`<h2>Kategorie</h2><div class="tiles">${tile('*',RND,'Zufall aus allen')}${G.cats.map(x=>tile(x.id,x.icon,x.t)).join('')}</div>`:''};
+const optListe=()=>G.opts.map(f=>[f.t,`<div class="seg ${f.a.length>4?'viele':''}" role="group" aria-label="${f.t}">${f.a.map(([v,t])=>`<button data-opt="${f.k}" data-v="${v}" aria-pressed="${setup.cfg[f.k]===v}">${t}</button>`).join('')}</div>`]);
+const ORDNER=location.pathname.replace(/index\.html$/,'').split('/').filter(Boolean).pop();
+function create(){const da=S.pl.filter(p=>p.on).length;
+ return einstellungen({kopf:zurueck(),ordner:ORDNER,kat:katKacheln(),opts:optListe(),leute:S.pl.filter(p=>p.on).map(p=>`<span>${face(p.f)}${e(p.name)}</span>`).join(''),
+  hinweis:da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}${G.bot?' In der Lobby kannst du Bots hinzufügen.':''}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:'',
+  start:`<button id="b-make" class="main" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>`})}
 const regelliste=()=>Anleitung.liste(undefined,true);
 const leute=()=>`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`;
 function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),w=r.filter(p=>p.pts===r[0].pts),pk=p=>G.pkt?G.pkt(p):p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';

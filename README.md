@@ -57,7 +57,7 @@ Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beide
 
 ## Regeln, Vorschaubild und Symbol
 
-Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Einstellungen, Warteraum, Lobby und das „?“ im Spiel holen sie von dort. Die drei kurzen Punkte der Startseite stehen als `kurz` in `spiele.js`. Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
+Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Einstellungen, Warteraum, Lobby und das „?“ im Spiel holen sie von dort. Die drei kurzen Punkte stehen als `kurz` in `spiele.js`, für die Startseite und die Einstellungen vor dem Start (`einstellungen()` in `huelle.js`). Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
 
 `gemeinsam/bild/` enthält das Vorschaubild für WhatsApp und Discord und das App-Symbol. Zieht die Seite auf eine eigene Domain um, müssen die Adressen bei `og:url` und `og:image` in `index.html` angepasst werden.
 

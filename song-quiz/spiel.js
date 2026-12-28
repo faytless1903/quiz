@@ -263,12 +263,14 @@ const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="
 function create(){
   const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${c.cats.includes(id)}">${e(t)}</button>`,
     alle=(k,l,t)=>`<button class="tile" id="t-alle-${k}" data-alle="${k}" aria-pressed="${!l.some(x=>c.cats.includes(x.id))}">${t}</button>`,n=new Set(auswahl(c.cats).flat()).size;
-  return `<div class="wrap"><div class="bar">${zurueck()}<h1>Musik wählen</h1></div>${H.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(H.err)}</p>`:''}<div class="create"><section>
-  <p class="note">Du kannst mehrere auswählen und Genre mit Jahrzehnt kombinieren, zum Beispiel Deutschrap aus den 2010ern.</p>
-  <h2>Genre</h2><div class="tiles">${alle('g',CATS,'Alle Genres')}${CATS.map(x=>tile(x.id,x.t)).join('')}</div>
+  return einstellungen({kopf:zurueck(),ordner:'song-quiz',
+   kat:`${H.err?`<p class="bad" role="alert" style="margin-bottom:12px">${e(H.err)}</p>`:''}<h2>Genre</h2><div class="tiles">${alle('g',CATS,'Alle Genres')}${CATS.map(x=>tile(x.id,x.t)).join('')}</div>
   <h2>Jahrzehnt</h2><div class="tiles">${alle('j',JAHRE,'Alle Jahre')}${JAHRE.map(x=>tile(x.id,x.t)).join('')}</div>
-  <h2>Eigene Playlists</h2><div class="tiles">${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
-  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px" ${n?'':'disabled'}>Spiel starten</button><p class="${n<c.songs?'bad':'note'}" role="status">${!n?'Zu dieser Kombination gibt es keine Songs.':n<c.songs?`Hier passen nur ${n} ${n===1?'Song':'Songs'}, das Spiel wird kürzer.`:`${n} Songs passen zu deiner Auswahl.`}</p></aside></div></div>`;
+  <h2>Eigene Playlists</h2><div class="tiles">${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div>`,
+   opts:[['Anzahl Songs',seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']])],['Zeit pro Song',seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])]],
+   notiz:'Du kannst mehrere Genres und Jahrzehnte kombinieren.',leute:S.pl.filter(p=>p.on).map(p=>`<span>${face(p.f)}${e(p.name)}</span>`).join(''),
+   hinweis:`<p class="${n<c.songs?'bad':'note'}" role="status">${!n?'Zu dieser Kombination gibt es keine Songs.':n<c.songs?`Hier passen nur ${n} ${n===1?'Song':'Songs'}, das Spiel wird kürzer.`:`${n} Songs passen zu deiner Auswahl.`}</p>`,
+   start:`<button id="b-make" class="main" ${n?'':'disabled'}>Spiel starten</button>`});
 }
 const lobby=()=>warteraum('Song-Quiz',Anleitung.liste(),`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
   ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`);
