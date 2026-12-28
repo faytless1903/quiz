@@ -4,27 +4,28 @@ const W=WOID,B=n=>`bild/${n}.webp`,eu=n=>zahl(n)+' €';
 const SF=['#ffd23f','#4fbcff','#ff6f5e','#5fe39a','#c08bff','#ff9ad5'];                     // Farben der Spieler nach Zugreihenfolge
 const GF={br:['#8a5636','#5e3620'],hb:['#8fd6f5','#4aa6d6'],ro:['#ef6fae','#c23f86'],or:['#fb9a3c','#d86f12'],rt:['#ee4b40','#b8211c'],ge:['#ffd83f','#e0aa0c'],gr:['#2fae66','#157a42'],db:['#3a6bf0','#1c3fb4'],b:['#39435c','#1f2638'],w:['#cfd9ea','#9caccb'],g:['#4fb0e6','#2682bd'],e:['#ff9a3a','#e06a10'],s:['#6f83b0','#465a88'],x:['#22375f','#14234a']};
 const HELL=['hb','ge','w'],GN={br:'Braun',hb:'Hellblau',ro:'Rosa',or:'Orange',rt:'Rot',ge:'Gelb',gr:'Grün',db:'Dunkelblau',b:'Bahnhöfe',w:'Werke'},grund=a=>`background:linear-gradient(${GF[a]});color:${HELL.includes(a)?'#14264f':'#fff'}`;
-const UMBRUCH={Einkommensteuer:'Einkommen-<br>steuer',Dreiländerhalle:'Dreiländer-<br>halle','Erlauzwieseler See':'Erlauzwie-<br>seler See','Gehe ins Gefängnis':'Gehe ins<br>Gefängnis'};
-/* ---------- Geometrie: Feld (c, r) in Rasterschritten, jedes Feld ist 1 breit und mit Gehweg 1 + D tief ---------- */
-const D=.44,N=9+2*(1+D),T=1892/N,PH=39,E1=1+D;
+const UMBRUCH={Gemeinschaft:'Gemein-<br>schaft',Stadtgalerie:'Stadt-<br>galerie',Luxussteuer:'Luxus-<br>steuer',Einkommensteuer:'Einkommen-<br>steuer',Dreiländerhalle:'Dreiländer-<br>halle','Erlauzwieseler See':'Erlauzwie-<br>seler See','Gehe ins Gefängnis':'Gehe ins<br>Gefängnis'};
+/* ---------- Geometrie: Feld (c, r) in Rasterschritten, jedes Feld ist 1 breit und mit Gehweg 1 + D tief, Ecken sind K × K, damit sich die Seiten dort nicht verdecken ---------- */
+const D=.44,K=2.05,N=9+2*K,T=1892/N,PH=39,E1=1+D;
 const XY=(c,r)=>[960+(c-r)*T/2,56+(c+r)*T/4];
 const FELDP=F40().map(([c,r,f])=>({c,r,f}));
-function F40(){return FELDER.map((_,i)=>{const s=i/10|0,k=i%10;return s===0?(k?[N-E1-k,N-E1,'r']:[N-E1,N-E1,'rc']):s===1?(k?[0,N-E1-k,'c']:[0,N-E1,'rc']):s===2?(k?[E1+k-1,0,'r']:[0,0,'rc']):(k?[N-E1,E1+k-1,'c']:[N-E1,0,'rc'])})}
+function F40(){return FELDER.map((_,i)=>{const s=i/10|0,k=i%10;return s===0?(k?[N-K-k,N-E1,'r']:[N-K,N-K,'rc']):s===1?(k?[0,N-K-k,'c']:[0,N-K,'rc']):s===2?(k?[K+k-1,0,'r']:[0,0,'rc']):(k?[N-E1,K+k-1,'c']:[N-K,0,'rc'])})}
 // Platz auf dem Gehweg: Figur j von m. Im Gefängnis stehen Gefangene auf dem Gebäude, Besucher davor.
 function platz(i,j=0,m=1,haft){
- const{c,r,f}=FELDP[i];if(haft)return XY(c+(m>1?.25+.5*j/(m-1):.5),r+(m>1?.75-.5*j/(m-1):.5));
+ const{c,r,f}=FELDP[i];if(haft)return XY(c+.73+(m>1?.5*j/(m-1)-.25:0),r+1.12-(m>1?.5*j/(m-1)-.25:0));
  const rh=m>3?2:1,pr=Math.ceil(m/rh),z=m>3?j/pr|0:0,l=((j-z*pr)+.5)/pr,ti=1+D*(rh===1?.5:z?.76:.26);
- return f==='rc'?XY(c+1+D*.5-(m>1?(j-(m-1)/2)*.2:0),r+1+D*.5+(m>1?(j-(m-1)/2)*.2:0)):f==='r'?XY(c+l,r+ti):XY(c+ti,r+l)}
+ if(f==='rc'){const q=(j-(m-1)/2)*.24;return i===10?XY(c+1.75,r+1.38-q):i===30?XY(c+1.38+q,r+1.75):XY(c+1.79-q,r+1.79+q)}
+ return f==='r'?XY(c+l,r+ti):XY(c+ti,r+l)}
 const FIGG=m=>m===1?50:m<=3?42:36;
 
 /* ---------- Brett: bleibt stehen, geändert werden nur Besitz, Häuser und Figuren ---------- */
 let gebaut=null,brettK='';
 function brettFest(el){
  const pkt=(l)=>l.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
- el.innerHTML=`<img src="${B('brett')}" alt="" draggable="false">${FELDER.map((x,i)=>{const{c,r,f}=FELDP[i],fr=f.includes('r'),b=fr&&f.includes('c')?E1:f==='c'?E1:1,t=fr?E1:1,[lx,ly]=XY(c,r+t),[ux,uy]=XY(c+b,r+t),n=UMBRUCH[x.n]||x.n.replace(' ','<br>');
+ el.innerHTML=`<img src="${B('brett')}?v=2" alt="" draggable="false">${FELDER.map((x,i)=>{const{c,r,f}=FELDP[i],fr=f.includes('r'),b=f==='rc'?K:fr?1:E1,t=f==='rc'?K:fr?E1:1,[lx,ly]=XY(c,r+t),[ux,uy]=XY(c+b,r+t),n=UMBRUCH[x.n]||x.n.replace(' ','<br>');
   const pl=(q,txt)=>q?`<div class="pl" data-pl="${i}" style="left:${lx}px;top:${ly}px;width:${ux-lx+.6}px;height:${PH}px;transform:skewY(26.565deg);${grund(x.a)}">${txt}</div>`:`<div class="pl re" data-pl="${i}" style="left:${ux-.3}px;top:${uy}px;width:${t*T/2}px;height:${PH}px;transform:skewY(-26.565deg);${grund(x.a)}">${txt}</div>`;
   return f==='rc'?(i===0||i===10?pl(1,`<b>${n}</b>`):'')+(i===0||i===30?pl(0,i?`<b>${n}</b>`:''):''):pl(fr,`<b>${n}</b><i></i>`)}).join('')}
- <div id="haeuser"></div><svg id="flaechen" viewBox="0 0 1920 1080">${FELDER.map((x,i)=>{const{c,r,f}=FELDP[i],b=f==='r'?1:E1,t=f==='c'?1:E1,q=XY(c+b,r+t),u=XY(c+b,r),l=XY(c,r+t);return `<polygon data-feld="${i}" points="${pkt([XY(c,r),u,...(f!=='r'?[[u[0],u[1]+PH]]:[]),[q[0],q[1]+PH],...(f!=='c'?[[l[0],l[1]+PH]]:[]),l])}"/>`}).join('')}</svg><div id="figuren"></div><div id="tipp" hidden></div>`;
+ <div id="haeuser"></div><svg id="flaechen" viewBox="0 0 1920 1080">${FELDER.map((x,i)=>{const{c,r,f}=FELDP[i],b=f==='rc'?K:f==='r'?1:E1,t=f==='rc'?K:f==='c'?1:E1,q=XY(c+b,r+t),u=XY(c+b,r),l=XY(c,r+t);return `<polygon data-feld="${i}" points="${pkt([XY(c,r),u,...(f!=='r'?[[u[0],u[1]+PH]]:[]),[q[0],q[1]+PH],...(f!=='c'?[[l[0],l[1]+PH]]:[]),l])}"/>`}).join('')}</svg><div id="figuren"></div><div id="tipp" hidden></div>`;
 }
 function brettNeu(g){
  const el=$('brett');if(!el)return;if(gebaut!==el){gebaut=el;brettK='';brettFest(el);Zug.leer()}
@@ -36,7 +37,7 @@ function brettNeu(g){
 
 /* ---------- Ein Zug läuft ab: Würfel rollen, Figur wandert Feld für Feld ---------- */
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HOP=210,WURFZ=1250,dauer=a=>!a?0:(a.w?WURFZ+350:0)+a.weg.length*HOP+(a.sprung?900:0)+(a.weg.length||a.sprung?250:500);
+const HOP=210,WURFZ=1250,ZAHLZ=800,dauer=a=>!a?0:(a.w?WURFZ+ZAHLZ:0)+a.weg.length*HOP+(a.sprung?900:0)+(a.weg.length||a.sprung?250:500);
 const Zug={
  nr:null,laeuft:false,wuerfel:false,lauf:0,alt:null,fig:{},
  leer(){this.fig={}},
@@ -50,10 +51,10 @@ const Zug={
   for(const id in this.fig)this.fig[id].classList.toggle('dran',id===(g.am??W.jetzt(g)))},
  setz(d,x,y,gr){d.style.width=d.style.height=gr+'px';d.style.transform=`translate(${(x-gr/2).toFixed(1)}px,${(y-gr*1.04).toFixed(1)}px)`;d.style.zIndex=y|0;d.xy=[x,y,gr]},
  async spiele(g){
-  this.start=false;const lauf=++this.lauf,a=g.an,ab=()=>lauf!==this.lauf,schlaf=ms=>new Promise(r=>setTimeout(r,ms));
+  this.start=false;const tp=$('tipp');if(tp)tp.hidden=true;const lauf=++this.lauf,a=g.an,ab=()=>lauf!==this.lauf,schlaf=ms=>new Promise(r=>setTimeout(r,ms));
   try{
    this.stelle(g,a.id);
-   if(a.w){Klang?.spiel('wuerfel');const el=$('wurf');await schlaf(WURFZ);if(ab())return;$('wurf')?.classList.add('liegt');await schlaf(350);if(ab())return;this.wuerfel=false}
+   if(a.w){Klang?.spiel('wuerfel');await schlaf(WURFZ);if(ab())return;this.wuerfel=false;draw();await schlaf(ZAHLZ);if(ab())return}
    const d=this.fig[a.id];if(d){
     const hop=async(x,y,gr,ms,hoch)=>{const[ax,ay,ag]=d.xy||[x,y,gr],t=(x,y,g)=>`translate(${x-g/2}px,${y-g*1.04}px)`;d.style.zIndex=(Math.max(y,ay)|0)+1;this.setz(d,x,y,gr);
      const an=d.animate([{transform:t(ax,ay,ag)},{transform:t((ax+x)/2,(ay+y)/2-hoch,(ag+gr)/2)},{transform:t(x,y,gr)}],{duration:ms,easing:'ease-in-out'});this.kamera(x,y);await schlaf(ms);an.cancel()};
@@ -117,7 +118,10 @@ starte({
  spieler(g,id,konto){
   const p=S.pl.find(x=>x.id===id)||{name:'?',f:0,on:false},s=g.sp[id],l=W.besitz(g,id).sort((a,b)=>a-b),an=(g.am??W.jetzt(g))===id;
   return `<button class="spk ${an&&g.ph!=='ende'?'an':''} ${s.tot?'tot':''}" data-dlg="spieler" data-wer="${id}" style="--f:${SF[g.reihe.indexOf(id)]}">${face(p.f)}<b>${e(p.name)}</b><em data-geld="${id}">${s.tot?'pleite':eu(konto?.[id]??s.geld)}</em><span class="bes">${!p.on||!p.in?'<small>nicht da</small>':''}${s.knast?'<small>im Gefängnis</small>':''}${l.map(i=>`<i class="${g.feld[i].hyp?'h':''}" style="background:linear-gradient(${GF[FELDER[i].a]})"></i>`).join('')}</span></button>`},
- unterwegs(g){const a=g.an;return `${Zug.wuerfel?`<div id="wurf" class="wurf"><img src="${B('w0'+a.w[0])}" alt="${a.w[0]}"><img src="${B('w1'+a.w[1])}" alt="${a.w[1]}"></div>`:a.w?`<div class="wurf klein"><img src="${B('w0'+a.w[0])}" alt="${a.w[0]}"><img src="${B('w1'+a.w[1])}" alt="${a.w[1]}"></div>`:''}<h2>${Zug.wuerfel?`${duo(a.id,'würfelst','würfelt')}`:a.w?`${spn(a.id)}: ${a.w[0]+a.w[1]}`:spn(a.id)}</h2>`},
+ // Beim Rollen verdeckt, danach springt die Summe über den Würfeln auf und bleibt, bis die Figur angekommen ist
+ unterwegs(g){const a=g.an,w=a.w;return `${w?`<div class="summe ${Zug.wuerfel?'':'da'}"><b>${Zug.wuerfel?'':w[0]+w[1]}</b></div><div id="wurf" class="wurf"><img src="${B('w0'+w[0])}" alt="${w[0]}"><img src="${B('w1'+w[1])}" alt="${w[1]}"></div>`:''}<h2>${!w?spn(a.id):Zug.wuerfel?duo(a.id,'würfelst','würfelt'):`${duo(a.id,'hast','hat')} ${w[0]+w[1]} gewürfelt${w[0]===w[1]?', Pasch!':''}`}</h2>`},
+ // Bleibt auch nach dem Laufen stehen, solange derselbe Zug läuft
+ zahl(g){const a=g.an;return a?.w&&a.id===g.am?`<p class="zahl">Gewürfelt <b>${a.w[0]+a.w[1]}</b></p>`:''},
  held:(i,klein)=>FELDER[i].bild?`<img class="held ${klein?'kl':''}" src="${B(FELDER[i].bild)}" alt="">`:'',
  miettext(g,i){const x=FELDER[i];return x.m?`Miete ${eu(x.m[0])}, mit Hotel ${eu(x.m[5])}`:x.a==='b'?'Miete 25, 50, 100 oder 200 €, je nach Zahl der Bahnhöfe':'Miete: 4-facher Wurf, mit beiden Werken 10-facher'},
  // Was gerade zu entscheiden ist, steht mitten auf dem Brett
@@ -126,14 +130,14 @@ starte({
   if(g.ph==='ende')return `<div class="krone">${KRONE}</div><h2>${g.sieger===me&&!LOKAL?'Du bist Woidkönig!':`${spn(g.sieger)} ist Woidkönig!`}</h2>`;
   if(g.ph==='wurf'){const h=s.knast;return `${this.held(pos)||`<div class="wurf klein"><img src="${B('w05')}" alt=""><img src="${B('w12')}" alt=""></div>`}<h2>${dran?LOKAL?`${nm} ist dran`:'Du bist dran':`${nm} ist dran`}</h2>${h?`<p>${dran&&!LOKAL?'Du sitzt':nm+' sitzt'} im Gefängnis, Versuch ${h} von 3. Mit einem Pasch geht es raus.</p>`:g.noch?'<p>Pasch! Es wird noch einmal gewürfelt.</p>':''}
    ${dran?`<div class="kns"><button class="kn g" data-t="wurf" ${aus}>${g.noch?'Nochmal würfeln':'Würfeln'}</button>${h?`<button class="kn" data-t="kaution" ${s.geld>=50?aus:'disabled'}>50 € zahlen</button>${s.frei.length?`<button class="kn" data-t="frei" ${aus}>Freikarte</button>`:''}`:''}</div>`:''}`}
-  if(g.ph==='kauf')return `${this.held(pos)}<h2>${e(x.n)}</h2><p>${this.miettext(g,pos)}</p>${dran?`<div class="kns"><button class="kn g" data-t="ja" ${s.geld>=x.p?aus:'disabled'}>Kaufen für ${eu(x.p)}</button><button class="kn" data-t="nein" ${aus}>Versteigern</button></div>${s.geld<x.p?`<p class="warn">Dir fehlen ${eu(x.p-s.geld)}. Du kannst Hypotheken aufnehmen oder handeln.</p>`:''}`:`<p class="wer">${nm} überlegt, für ${eu(x.p)} zu kaufen.</p>`}`;
-  if(g.ph==='karte'){const k=KARTEN[g.karte.s][g.karte.n];return `<div class="zk ${g.karte.s}"><img src="${B(g.karte.s==='e'?'frage':'truhe')}" alt=""><div><small>${g.karte.s==='e'?'Ereignis':'Gemeinschaft'}${dran&&!LOKAL?'':` für ${nm}`}</small><p>${e(k.t)}</p><b>${kartenFolge(k)}</b></div></div>${dran?`<div class="kns"><button class="kn g" data-t="ok" ${aus}>Weiter</button></div>`:''}`}
+  if(g.ph==='kauf')return `${this.zahl(g)}${this.held(pos)}<h2>${e(x.n)}</h2><p>${this.miettext(g,pos)}</p>${dran?`<div class="kns"><button class="kn g" data-t="ja" ${s.geld>=x.p?aus:'disabled'}>Kaufen für ${eu(x.p)}</button><button class="kn" data-t="nein" ${aus}>Versteigern</button></div>${s.geld<x.p?`<p class="warn">Dir fehlen ${eu(x.p-s.geld)}. Du kannst Hypotheken aufnehmen oder handeln.</p>`:''}`:`<p class="wer">${nm} überlegt, für ${eu(x.p)} zu kaufen.</p>`}`;
+  if(g.ph==='karte'){const k=KARTEN[g.karte.s][g.karte.n];return `${this.zahl(g)}<div class="zk ${g.karte.s}"><img src="${B(g.karte.s==='e'?'frage':'truhe')}" alt=""><div><small>${g.karte.s==='e'?'Ereignis':'Gemeinschaft'}${dran&&!LOKAL?'':` für ${nm}`}</small><p>${e(k.t)}</p><b>${kartenFolge(k)}</b></div></div>${dran?`<div class="kns"><button class="kn g" data-t="ok" ${aus}>Weiter</button></div>`:''}`}
   if(g.ph==='aukt'){const a=g.auk,y=FELDER[a.f],i=g.sp[me],kann=mein&&!a.raus.includes(me)&&a.wer!==me,wer=LOKAL&&kann?`<p class="wer">${spn(me)} bietet</p>`:'';
    return `${this.held(a.f,1)}<h2>${e(y.n)} wird versteigert</h2><p class="gebot">${a.wer?`<b>${eu(a.geb)}</b> von ${spn(a.wer)}${a.wer===me&&!LOKAL?' (du)':''}`:`Noch kein Gebot. Der normale Preis ist ${eu(y.p)}.`}</p>${wer}
    ${kann?`<div class="kns">${[10,50,100].map((n,k)=>`<button class="kn ${k?'':'g'}" data-biete="${a.geb+n}" ${i.geld>=a.geb+n?aus:'disabled'}>${eu(a.geb+n)}</button>`).join('')}<button class="kn d" data-t="passe" ${aus}>Passen</button></div>`:mein?`<p class="wer">${a.wer===me?'Du hast das höchste Gebot.':'Du bist raus.'}</p>`:''}<div class="bieter">${g.reihe.filter(p=>!g.sp[p].tot).map(p=>`<span class="${a.raus.includes(p)?'raus':''} ${a.wer===p?'vorn':''}">${face(S.pl.find(q=>q.id===p)?.f||0)}</span>`).join('')}</div>`}
   if(g.ph==='schuld'){const d=g.schuld[0],f=d.b-s.geld;return `<h2>${dran&&!LOKAL?'Du musst':nm+' muss'} ${eu(d.b)} zahlen</h2><p>${d.an?`an ${spn(d.an)}, `:''}${f>0?`es fehlen ${eu(f)}.`:'das Geld ist jetzt da.'}</p>${dran?`<div class="kns">${f>0?'<button class="kn g" data-dlg="karten">Geld auftreiben</button>':`<button class="kn g" data-t="zahle" ${aus}>Bezahlen</button>`}${W.fluessig(g,id)<d.b?`<button class="kn rot" data-pleite ${aus}>${ui.sure?'Wirklich aufgeben?':'Pleite erklären'}</button>`:''}</div><p>${W.fluessig(g,id)<d.b?'Selbst mit allen Hypotheken und Hausverkäufen reicht es nicht. Nur ein Handel kann dich noch retten.':'Verkaufe Häuser oder nimm Hypotheken auf.'}</p>`:''}`}
   if(g.ph==='handel')return this.angebot(g,dran,aus);
-  return `${this.held(pos)||`<div class="wurf klein"></div>`}<h2>${e(x.n)}</h2><p>${zug}</p>${dran?`<div class="kns"><button class="kn g" data-t="fertig" ${aus}>Zug beenden</button></div>`:`<p class="wer">${nm} ist noch am Zug.</p>`}`},
+  return `${this.zahl(g)}${this.held(pos)||`<div class="wurf klein"></div>`}<h2>${e(x.n)}</h2><p>${zug}</p>${dran?`<div class="kns"><button class="kn g" data-t="fertig" ${aus}>Zug beenden</button></div>`:`<p class="wer">${nm} ist noch am Zug.</p>`}`},
  ding(g,x){return `${x.f.map(i=>`<span class="ch" style="${grund(FELDER[i].a)}">${e(FELDER[i].n)}${g.feld[i].hyp?' (Hypothek)':''}</span>`).join('')}${x.k?`<span class="ch">${x.k===1?'Freikarte':x.k+' Freikarten'}</span>`:''}${x.geld?`<span class="ch geld">${eu(x.geld)}</span>`:''}${!x.f.length&&!x.k&&!x.geld?'<span class="ch leer">nichts</span>':''}`},
  angebot(g,dran,aus){const h=g.handel,du=dran&&!LOKAL,fee=W.gebuehr(g,h.gib.f);return `<h2>${h.gegen?'Gegenangebot':'Angebot'} von ${spn(h.von)}</h2><div class="hz"><div><b>${du?'Du bekommst':spn(h.an)+' bekommt'}</b>${this.ding(g,h.gib)}</div><div><b>${du?'Du gibst':spn(h.an)+' gibt'}</b>${this.ding(g,h.nimm)}</div></div>${fee&&dran?`<p>Für übernommene Hypotheken zahlst du ${eu(fee)} Gebühr an die Bank.</p>`:''}
   ${dran?`<div class="kns"><button class="kn g" data-t="ja" ${aus}>Annehmen</button><button class="kn" data-t="nein" ${aus}>Ablehnen</button>${h.gegen?'':`<button class="kn d" data-gegen ${aus}>Gegenangebot</button>`}</div>`:`<p class="wer">${spn(h.an)} überlegt.</p>`}`},
