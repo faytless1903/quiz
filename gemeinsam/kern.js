@@ -239,7 +239,7 @@ const regelliste=()=>Anleitung.liste(undefined,true);
 const leute=()=>`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`;
 function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),w=r.filter(p=>p.pts===r[0].pts),pk=p=>G.pkt?G.pkt(p):p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';
  return siegerehrung({kopf:zurueck(),titel:r.length<2?(r[0]?pk(r[0]):'Spiel vorbei'):w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt'),
-  liste:r.map(p=>({bild:face(p.f),name:e(p.name),platz:1+r.filter(q=>q.pts>p.pts).length,text:pk(p)})),knopf:role==='host'?'<button id="b-lobby" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'})}
+  liste:r.map(p=>({bild:face(p.f),name:e(p.name),platz:1+r.filter(q=>q.pts>p.pts).length,text:pk(p)})),knopf:(role==='host'?'<button id="b-lobby" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>')+(G.zugabe?.()||'')})}
 let letzte='';
 function draw(){const app=$('app');
   if((Q||LOKAL)&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};

@@ -3,7 +3,7 @@
 // Einen Ton für ein neues Spiel ergänzen: unten bei REGEL einen Eintrag mit dem key des Spiels anlegen.
 const Klang=(()=>{
  const oben=typeof Q!=='undefined'&&Q&&parent.Klang||null,ORT=new URL('toene/',document.currentScript.src).href;
- const NAMEN='richtig falsch abgabe karten buzzer nadel aufl rein enth neutral erraten flip tauch wuerfel ertrag strasse siedlung spur eigen hoch tiefe'.split(' ');
+ const NAMEN='richtig falsch abgabe karten buzzer nadel aufl rein enth neutral erraten flip tauch wuerfel ertrag strasse siedlung spur eigen hoch tiefe wurf1 wurf2 wurf3'.split(' ');
  const ohne=/\/(schach|song-quiz)\//.test(location.pathname);
  let ctx=null,puffer={},st={v:.6,aus:false};
  try{const x=JSON.parse(localStorage.getItem('quiz-ton'));if(x&&x.v>=0&&x.v<=1)st={v:+x.v,aus:!!x.aus}}catch{}

@@ -18,7 +18,7 @@ const WOID=(()=>{
  const eu=n=>n.toLocaleString('de-DE')+' €';
  const setz=(g,ph)=>{g.ph=ph;g.nr++};
  function neu(ids,o={}){
-  const g={ph:'wurf',nr:1,zug:1,runde:1,reihe:misch(ids),i:0,sp:{},feld:{},st:{e:misch(KARTEN.e.keys()),g:misch(KARTEN.g.keys())},w:null,pasch:0,noch:0,folge:'zug',schuld:[],auks:[],auk:null,handel:null,karte:null,nachher:0,angebote:0,topf:0,jackpot:!!o.jackpot,log:[],an:null,rang:[],sieger:null};
+  const g={ph:'wurf',nr:1,zug:1,runde:1,reihe:misch(ids),i:0,sp:{},feld:{},st:{e:misch(KARTEN.e.keys()),g:misch(KARTEN.g.keys())},w:null,pasch:0,noch:0,folge:'zug',schuld:[],auks:[],auk:null,handel:null,karte:null,nachher:0,angebote:0,topf:0,jackpot:!!o.jackpot,log:[],an:null,rang:[],sieger:null,zahl:{nr:0,l:[]},stat:{ein:{},max:null,v:[]}};
   for(const id of ids)g.sp[id]={geld:1500,pos:0,knast:0,frei:[],aus:0,tot:0};
   log(g,jetzt(g),'fängt an');return g;
  }
@@ -28,10 +28,12 @@ const WOID=(()=>{
  const vor=(p,n)=>Array.from({length:n},(_,k)=>(p+k+1)%40);
  function knast(g,id,weg=[],x={}){const s=g.sp[id];s.pos=10;s.knast=1;g.noch=0;g.folge='zug';an(g,id,weg,{...x,sprung:1});log(g,id,'muss ins Gefängnis')}
  // Schulden: {id, b, an}. an ohne Wert ist die Bank
- const zahle=(g,id,b,wen,topf)=>{if(b>0)g.schuld.push({id,b,an:wen||null,...(topf?{topf:1}:{})})};
+ const zahle=(g,id,b,wen,topf,f)=>{if(b>0)g.schuld.push({id,b,an:wen||null,...(topf?{topf:1}:{}),...(f!=null?{f}:{})})};
+ // Für den Rückblick am Ende: Vermögen je Runde, bei langen Partien nur jede zweite
+ function merke(g){const v=g.stat.v;v.push([g.runde,...g.reihe.map(p=>g.sp[p].tot?0:vermoegen(g,p))]);if(v.length>60)g.stat.v=v.filter((_,i)=>i%2===0)}
  function lande(g,id,augen){
   const s=g.sp[id],i=s.pos,x=F[i],f=g.feld[i];g.folge='zug';
-  if(kaufbar(i)){if(!f)g.folge='kauf';else if(f.o!==id){const m=miete(g,i,augen);if(m){log(g,id,`zahlt ${eu(m)} Miete für ${x.n} an`,f.o);zahle(g,id,m,f.o)}else log(g,id,`ist auf ${x.n}. Dort gibt es wegen der Hypothek keine Miete`)}else log(g,id,`ist zu Hause auf ${x.n}`)}
+  if(kaufbar(i)){if(!f)g.folge='kauf';else if(f.o!==id){const m=miete(g,i,augen);if(m){log(g,id,`zahlt ${eu(m)} Miete für ${x.n} an`,f.o);zahle(g,id,m,f.o,0,i)}else log(g,id,`ist auf ${x.n}. Dort gibt es wegen der Hypothek keine Miete`)}else log(g,id,`ist zu Hause auf ${x.n}`)}
   else if(x.a==='e'||x.a==='g'){const n=g.st[x.a].shift();g.karte={s:x.a,n};if(!KARTEN[x.a][n].frei)g.st[x.a].push(n);g.folge='karte'}
   else if(x.a==='s'){log(g,id,`zahlt ${eu(x.p)} ${x.n}`);zahle(g,id,x.p,null,1)}
   else if(i===30){const v=g.an;knast(g,id,v.weg,{w:v.w,los:v.los})}
@@ -43,7 +45,7 @@ const WOID=(()=>{
   if(g.ph==='ende')return;
   while(g.schuld.length){const d=g.schuld[0],s=g.sp[d.id];if(s.tot){g.schuld.shift();continue}
    if(s.geld<d.b){if(g.ph!=='schuld'||g.wer!==d.id){g.wer=d.id;setz(g,'schuld')}return}
-   s.geld-=d.b;if(d.an&&!g.sp[d.an].tot)g.sp[d.an].geld+=d.b;else if(d.topf&&g.jackpot)g.topf+=d.b;g.schuld.shift()}
+   s.geld-=d.b;if(d.an&&!g.sp[d.an].tot){g.sp[d.an].geld+=d.b;g.zahl.nr++;g.zahl.l=[...g.zahl.l,{nr:g.zahl.nr,von:d.id,an:d.an,b:d.b}].slice(-6);if(d.f!=null){const t=g.stat;t.ein[d.f]=(t.ein[d.f]||0)+d.b;if(d.b>(t.max?.b||0))t.max={b:d.b,f:d.f,von:d.id,an:d.an,h:g.feld[d.f]?.h||0}}}else if(d.topf&&g.jackpot)g.topf+=d.b;g.schuld.shift()}
   g.wer=null;
   if(g.auks.length)return auktion(g,g.auks.shift());
   const id=jetzt(g);
@@ -53,11 +55,11 @@ const WOID=(()=>{
  }
  function naechster(g){
   g.noch=g.pasch=g.angebote=0;g.karte=null;g.folge='zug';
-  for(let k=0;k<20;k++){g.i=(g.i+1)%g.reihe.length;if(!g.i){g.runde++;if(g.letzte)return ende(g)}
+  for(let k=0;k<20;k++){g.i=(g.i+1)%g.reihe.length;if(!g.i){merke(g);g.runde++;if(g.letzte)return ende(g)}
    const s=g.sp[jetzt(g)];if(s.tot)continue;if(s.aus){s.aus--;log(g,jetzt(g),'setzt aus');continue}break}
   g.zug++;setz(g,'wurf');
  }
- function ende(g){const l=lebt(g).sort((a,b)=>vermoegen(g,b)-vermoegen(g,a));g.sieger=l[0];g.schuld=[];g.auks=[];g.auk=g.handel=g.karte=null;log(g,l[0],'ist Woidkönig');setz(g,'ende')}
+ function ende(g){merke(g);const l=lebt(g).sort((a,b)=>vermoegen(g,b)-vermoegen(g,a));g.sieger=l[0];g.schuld=[];g.auks=[];g.auk=g.handel=g.karte=null;log(g,l[0],'ist Woidkönig');setz(g,'ende')}
  function wuerfeln(g,id,w){
   const s=g.sp[id],[a,b]=w||[1+Math.random()*6|0,1+Math.random()*6|0],n=a+b;g.w=[a,b];
   if(s.knast){
@@ -116,7 +118,7 @@ const WOID=(()=>{
  /* ---------- Aktionen ---------- */
  const dran=g=>g.ph==='schuld'?g.wer:g.ph==='handel'?g.handel.an:g.ph==='aukt'||g.ph==='ende'?null:jetzt(g);
  const VERWALTEN=['wurf','zug','kauf','schuld'];
- function tun(g,id,a){
+ function tun(g,id,a){g.zahl??={nr:0,l:[]};g.stat??={ein:{},max:null,v:[]};
   const s=g.sp[id];if(!s||s.tot||g.ph==='ende')return false;const i=+a.i,du=dran(g)===id;
   if(g.ph==='aukt'){const k=g.auk;if(k.raus.includes(id)||k.wer===id)return false;
    if(a.t==='passe'){k.raus.push(id);aukPruef(g);return true}
