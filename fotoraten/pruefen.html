@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prüfseite</title>
+<style>body{margin:0;background:#12357f;color:#fff;font:600 13px sans-serif}#a{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:4px}.z{display:grid;grid-template-columns:80px repeat(6,1fr);gap:3px;align-items:center}.z div{position:relative;height:150px;background:#0c2766;overflow:hidden}.z img{width:100%;height:100%;object-fit:contain}.z b{position:absolute;left:0;top:0;background:#fff;color:#000;padding:1px 5px;font-size:15px}
+#p{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px}.k{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:240px;background:#0c2766;grid-template-rows:18px 1fr}.k h3{grid-column:1/-1;margin:0;font-size:13px;white-space:nowrap;overflow:hidden}.k div{position:relative;overflow:hidden;min-height:0}.k .g{background-size:cover}pre{white-space:pre-wrap;font:12px monospace}</style>
+<div id="a"></div><div id="p"></div><pre id="t"></pre><script>
+const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&',W='https://de.wikipedia.org/w/api.php?format=json&origin=*&';
+const j=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok)throw r.status;return await r.json()}catch(e){if(n<4){await new Promise(r=>setTimeout(r,1500*(n+1)));return j(u,n+1)}throw e}};
+const II='prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=';
+const t=document.getElementById('t'),rein=s=>{const d=document.createElement('div');d.innerHTML=s||'';return d.textContent.replace(/\s+/g,' ').trim().slice(0,60)};
+// #s=Begriff;Begriff  Suche   #d=Datei*x*y*zoom;…  Daten und Startausschnitt   #o  Orte
+async function los(){
+ t.textContent='';a.innerHTML=p.innerHTML='';document.title='lädt';const h=decodeURIComponent(location.hash.slice(1));
+ if(h[0]==='s'){for(const q of h.slice(2).split(';')){const z=document.createElement('div');z.className='z';z.innerHTML='<span>'+q+'</span>';a.append(z);
+   const frei=q.startsWith('!'),r=await j(API+'action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch='+encodeURIComponent((frei?q.slice(1):'incategory:"Quality images" '+q)+' filetype:bitmap filew:>1200')+'&'+II+'330');
+   const l=Object.values(r.query?.pages||{}).sort((x,y)=>x.index-y.index);l.forEach((x,i)=>{const d=document.createElement('div');d.innerHTML=`<b>${i+1}</b><img src="${x.imageinfo[0].thumburl}">`;z.append(d)});t.textContent+=q+': '+l.map((x,i)=>(i+1)+' '+x.title.slice(5)).join(' | ')+'\n'}}
+ else if(h[0]==='d'){const L=h.slice(2).split(';').map(x=>x.split('*')),info={};for(let i=0;i<L.length;i+=40){const r=await j(API+'action=query&titles='+encodeURIComponent(L.slice(i,i+40).map(x=>'File:'+x[0]).join('|'))+'&'+II+'500');const n=Object.fromEntries((r.query.normalized||[]).map(x=>[x.from,x.to])),pg=Object.fromEntries(Object.values(r.query.pages).map(x=>[x.title,x]));for(const x of L.slice(i,i+40)){const f='File:'+x[0];info[x[0]]=pg[n[f]||f]}}
+  for(const[f,x,y,z=10]of L){const q=info[f]?.imageinfo?.[0],k=document.createElement('div');k.className='k';if(!q){t.textContent+='FEHLT '+f+'\n';continue}
+   k.innerHTML=`<h3>${f}</h3><div><img src="${q.thumburl}" style="width:100%;height:100%;object-fit:contain"></div><div class="g"><img src="${q.thumburl}" style="width:100%;transform-origin:${x}% ${y}%;transform:scale(${z*.6})"></div>`;p.append(k);
+   t.textContent+=[f,q.width,q.height,rein(q.extmetadata?.Artist?.value),rein(q.extmetadata?.LicenseShortName?.value)].join('|')+'\n'}}
+ else{const l=(await(await fetch('pruef-orte.txt?'+Date.now())).text()).trim().split('\n').map(x=>x.split('|')),C={};for(let i=0;i<l.length;i+=40){const r=await j(W+'action=query&redirects=1&prop=coordinates&colimit=max&titles='+encodeURIComponent([...new Set(l.slice(i,i+40).map(x=>x[5]))].join('|')));const pg={};for(const x of Object.values(r.query.pages))pg[x.title]=x.coordinates?.[0];const m={};for(const x of[...(r.query.normalized||[]),...(r.query.redirects||[])])m[x.from]=x.to;for(const x of l.slice(i,i+40)){let n=x[5];while(m[n])n=m[n];C[x[5]]=pg[n]}}
+  for(const x of l){const c=C[x[5]];if(!c){t.textContent+='ohne Koordinaten: '+x[5]+'\n';continue}const r=Math.PI/180,d=6371*Math.hypot((c.lat-x[3])*r,(c.lon-x[4])*r*Math.cos(c.lat*r));if(d>(x[0]==='natur'?25:4))t.textContent+=`${x[5]}: ${d.toFixed(0)} km, dort ${c.lat.toFixed(3)} ${c.lon.toFixed(3)}\n`}t.textContent+='geprüft '+l.length+'\n'}
+ document.title='fertig'}
+addEventListener('hashchange',los);los();
+</script></html>
