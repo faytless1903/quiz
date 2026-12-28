@@ -111,7 +111,7 @@ starte({
  // ---------- Bots: Leichte Fragen wissen sie oft, schwere selten. Beim Buzzern lassen sie den anderen etwas Zeit.
  bot(){
   const g=H.g,ph=g?.ph;if(!g)return;
-  const weiss=p=>{const m=(H.merk??={})[p.id]??={};if(m.q!==g.q.q){m.q=g.q.q;m.w=Math.random()<(ph[0]==='f'?.45:[.88,.72,.5,.28,.12][Math.floor(g.f/6)])}return m.w};
+  const weiss=p=>{const m=(H.merk??={})[p.id]??={};if(m.q!==g.q.q){m.q=g.q.q;m.w=Math.random()<(ph[0]==='f'?.45:[.88,.72,.5,.25,.17][Math.floor(g.f/6)])}return m.w};
   const falsch=()=>mix((ph[0]==='f'?KAT.find(k=>k.t===g.fk).f:g.fr[g.f%6]).map(x=>x.a[0]).filter(t=>!stimmt(t,g.q.a)))[0]||'keine Ahnung';
   for(const p of botsDa()){
    if(ph==='wahl'&&p.id===g.dran){if(botDran(p,2,4)){const l=g.weg.map((x,i)=>x?-1:i).filter(i=>i>=0);botTut(p,{f:mix(l)[0]})}}

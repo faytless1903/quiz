@@ -1,5 +1,5 @@
 // Fragen für die Fragenwand. „# Name“ beginnt eine Kategorie. Danach je Zeile: Schwierigkeit 1–5 (F = Finale), Hinweis = Antwort.
-// Maßstab, wie viele von zehn Leuten die Antwort wissen: 1 = neun, 2 = sieben bis acht, 3 = fünf, 4 = zwei bis drei, 5 = höchstens einer.
+// Maßstab, wie viele von zehn Leuten die Antwort wissen: 1 = neun, 2 = sieben bis acht, 3 = fünf, 4 = zwei bis drei, 5 = ein bis zwei.
 // Schrägstrich trennt weitere gültige Schreibweisen, die erste wird angezeigt. Jede Kategorie braucht mindestens einen Hinweis je Stufe.
 const TEXT=`# Erdkunde
 1 Auf diesem Kontinent liegt Ägypten. = Afrika
@@ -12,15 +12,15 @@ const TEXT=`# Erdkunde
 3 Dieser Kanal verbindet das Mittelmeer mit dem Roten Meer. = Suezkanal/Suez
 3 Er ist der höchste Berg Afrikas. = Kilimandscharo/Kilimanjaro/Kibo
 3 Diese Inselgruppe im Pazifik gehört zu Ecuador und ist für ihre Riesenschildkröten bekannt. = Galapagosinseln/Galapagos
-4 Der tiefste See der Welt liegt in Sibirien. = Baikalsee/Baikal
-4 Dieses Königreich ist komplett von Südafrika umschlossen. = Lesotho
+3 Der tiefste See der Welt liegt in Sibirien. = Baikalsee/Baikal
 4 Diese Meerenge trennt Asien von Nordamerika. = Beringstraße/Bering
 4 Der höchste Berg Nordamerikas steht in Alaska. = Denali/Mount McKinley/McKinley
-5 Neben Liechtenstein ist nur dieser Staat ausschließlich von Binnenländern umgeben. = Usbekistan
-5 Der Gipfel dieses Vulkans in Ecuador ist der Punkt, der am weitesten vom Erdmittelpunkt entfernt ist. = Chimborazo
-5 Diese Meerenge trennt Tasmanien vom australischen Festland. = Bass-Straße/Bass
+4 Er ist der längste Fluss Europas. = Wolga
+4 In diesem Land liegt der größte Teil der Atacama-Wüste. = Chile
+5 Dieses Königreich ist komplett von Südafrika umschlossen. = Lesotho
+5 Dieses Land hat die meisten Zeitzonen der Welt, wenn man die Überseegebiete mitzählt. = Frankreich
+5 Sie ist nach Grönland die zweitgrößte Insel der Welt. = Neuguinea/Papua-Neuguinea/Papua
 F Die längste Landgrenze der Welt trennt die USA von diesem Land. = Kanada
-
 # Hauptstädte
 1 Die Hauptstadt mit dem Eiffelturm. = Paris
 1 In dieser Hauptstadt steht das Kolosseum. = Rom
@@ -32,14 +32,16 @@ F Die längste Landgrenze der Welt trennt die USA von diesem Land. = Kanada
 3 Hauptstadt Australiens, obwohl Sydney viel größer ist. = Canberra
 3 Hauptstadt Kanadas, obwohl Toronto viel größer ist. = Ottawa
 3 Hauptstadt Brasiliens, erst um 1960 auf dem Reißbrett gebaut. = Brasilia
-4 Hauptstadt von Neuseeland. = Wellington
+3 Hauptstadt von Neuseeland. = Wellington
 4 Hauptstadt von Marokko, nicht Casablanca. = Rabat
-4 Hauptstadt der Mongolei. = Ulaanbaatar/Ulan Bator
-5 Hauptstadt von Burkina Faso. = Ouagadougou/Wagadugu
+4 Hauptstadt von Vietnam. = Hanoi
+4 Hauptstadt von Kolumbien. = Bogotá/Bogota
+4 Hauptstadt von Pakistan. = Islamabad
+5 Hauptstadt der Mongolei. = Ulaanbaatar/Ulan Bator
 5 Diese Hauptstadt hieß von 2019 bis 2022 Nur-Sultan. = Astana
-5 Hauptstadt von Bhutan. = Thimphu/Thimpu
+5 Hauptstadt von Usbekistan. = Taschkent/Tashkent
+5 Hauptstadt von Georgien. = Tiflis/Tbilissi/Tbilisi
 F Sie ist die nördlichste Hauptstadt eines unabhängigen Staates. = Reykjavik
-
 # Deutschland
 1 In dieser Stadt steht das Brandenburger Tor. = Berlin
 1 In dieser Stadt findet das größte Oktoberfest statt. = München
@@ -53,14 +55,15 @@ F Sie ist die nördlichste Hauptstadt eines unabhängigen Staates. = Reykjavik
 3 Hauptstadt von Mecklenburg-Vorpommern. = Schwerin
 3 Dieses Bundesland hat, abgesehen von den Stadtstaaten, die kleinste Fläche. = Saarland
 3 Er ist der höchste Berg im Harz. = Brocken
-4 Bis 1990 hieß Chemnitz so. = Karl-Marx-Stadt
-4 In dieser Stadt steht die Porta Nigra. = Trier
+3 Bis 1990 hieß Chemnitz so. = Karl-Marx-Stadt
+3 In dieser Stadt steht die Porta Nigra. = Trier
 4 Dieses Bundesland grenzt an neun andere, mehr als jedes andere. = Niedersachsen
+4 In dieser Stadt sitzt das Bundesverfassungsgericht. = Karlsruhe
+4 Dieser Fluss entsteht, wenn Werra und Fulda zusammenfließen. = Weser
 5 In dieser Stadt sitzt das Bundesverwaltungsgericht. = Leipzig
 5 Er ist der höchste Berg Sachsens. = Fichtelberg
-5 Mit rund 300 Einwohnern ist dieser Ort an der Schlei die kleinste Stadt Deutschlands. = Arnis
+5 Er ist der größte See, der komplett in Deutschland liegt. = Müritz
 F In dieser Stadt steht der Kirchturm, der über 130 Jahre lang der höchste der Welt war. = Ulm/Ulmer Münster
-
 # Geschichte
 1 In diesem Jahr fiel die Berliner Mauer. = 1989
 1 Er segelte 1492 im Auftrag Spaniens über den Atlantik. = Christoph Kolumbus/Kolumbus/Columbus/Christopher Columbus
@@ -73,15 +76,14 @@ F In dieser Stadt steht der Kirchturm, der über 130 Jahre lang der höchste der
 3 Er war der erste Bundeskanzler der Bundesrepublik. = Konrad Adenauer/Adenauer
 3 Dieser Feldherr verlor 1815 die Schlacht bei Waterloo. = Napoleon/Napoleon Bonaparte/Bonaparte
 3 Er war der erste Reichskanzler des Deutschen Reichs. = Otto von Bismarck/Bismarck
-4 Mit dem Sturm auf dieses Gefängnis begann 1789 die Französische Revolution. = Bastille
+3 Mit dem Sturm auf dieses Gefängnis begann 1789 die Französische Revolution. = Bastille
 4 Unter diesem Decknamen landeten die Alliierten 1944 in der Normandie. = Operation Overlord/Overlord/Neptune/Operation Neptune
 4 Er wurde im Jahr 800 in Rom zum Kaiser gekrönt. = Karl der Große/Karl
-4 So hieß Istanbul vor dem Namen Konstantinopel. = Byzanz/Byzantion/Byzantium
-5 In dieser Stadt wurde 1648 zusammen mit Osnabrück der Westfälische Friede geschlossen. = Münster
-5 Dieser weströmische Kaiser wurde 476 abgesetzt. Sein Vorname ist der eines Stadtgründers. = Romulus Augustulus/Romulus/Romulus Augustus
+4 In dieser Stadt wurde 1648 zusammen mit Osnabrück der Westfälische Friede geschlossen. = Münster
+5 So hieß Istanbul vor dem Namen Konstantinopel. = Byzanz/Byzantion/Byzantium
 5 Mit dem Sieg in dieser Schlacht eroberten die Normannen 1066 England. = Hastings/Schlacht bei Hastings
+5 Auf diese Insel im Südatlantik wurde Napoleon nach Waterloo verbannt. = St. Helena/Sankt Helena/Helena
 F Dieser Krieg zwischen England und Frankreich dauerte länger, als sein Name sagt. = Hundertjähriger Krieg/100-jähriger Krieg/Der hundertjährige Krieg/Hundertjährige Krieg
-
 # Filme
 1 Dieser Zauberschüler trägt eine Narbe in Form eines Blitzes. = Harry Potter
 1 In diesem Film von 1997 lieben sich Jack und Rose auf einem Schiff. = Titanic
@@ -100,10 +102,9 @@ F Dieser Krieg zwischen England und Frankreich dauerte länger, als sein Name sa
 4 Er komponierte die Musik zu „Star Wars“, „Indiana Jones“ und „Der weiße Hai“. = John Williams/Williams
 4 Er führte Regie bei „Alien“, „Blade Runner“ und „Gladiator“. = Ridley Scott/Scott
 5 So heißt das Hotel in Stanley Kubricks „Shining“. = Overlook Hotel/Overlook
-5 Mit dieser dreistelligen Zahl öffnet Vincent Vega in „Pulp Fiction“ den Koffer. = 666
 5 Dieses Wort flüstert Citizen Kane im gleichnamigen Film als letztes. = Rosebud
+5 Dieser Thriller mit Jodie Foster und Anthony Hopkins gewann 1992 die fünf wichtigsten Oscars. = Das Schweigen der Lämmer/Schweigen der Lämmer
 F Je elf Oscars gewannen „Ben Hur“, „Titanic“ und dieser dritte Teil einer Trilogie. = Die Rückkehr des Königs/Rückkehr des Königs/Der Herr der Ringe: Die Rückkehr des Königs/Herr der Ringe 3/Der Herr der Ringe 3/Herr der Ringe
-
 # Serien
 1 In dieser Serie leben Homer, Marge, Bart, Lisa und Maggie. = Die Simpsons/Simpsons
 1 In dieser Serie kocht ein Chemielehrer Meth. = Breaking Bad
@@ -116,16 +117,16 @@ F Je elf Oscars gewannen „Ben Hur“, „Titanic“ und dieser dritte Teil ein
 3 Unter diesem Decknamen kocht Walter White sein Meth. = Heisenberg
 3 Diese deutsche Netflix-Serie spielt in der Kleinstadt Winden. = Dark
 3 In dieser Stadt spielt „Breaking Bad“. = Albuquerque
+3 So heißt die Hähnchenkette von Gus Fring in „Breaking Bad“. = Los Pollos Hermanos/Pollos Hermanos
 4 In diesem Ort spielt „Stranger Things“. = Hawkins
 4 So heißt die Papierfirma in der US-Serie „The Office“. = Dunder Mifflin
 4 Diese Bar ist in „How I Met Your Mother“ der Stammplatz der Clique. = MacLaren's Pub/MacLarens/McLarens/MacLaren's/McLarens Pub
-4 So heißt der Mafiaboss, den James Gandolfini spielte, mit Vornamen. = Tony/Tony Soprano
-4 So heißt die Hähnchenkette von Gus Fring in „Breaking Bad“. = Los Pollos Hermanos/Pollos Hermanos
+4 So heißt die Burg der Familie Stark in „Game of Thrones“. = Winterfell
+5 So heißt der Mafiaboss, den James Gandolfini spielte, mit Vornamen. = Tony/Tony Soprano
 5 In dieser US-Stadt spielt „The Wire“. = Baltimore
-5 Auf diesem Kontinent brütet Daenerys in „Game of Thrones“ ihre Drachen aus. = Essos
-5 So heißt der Killer mit den Kühllastern aus der ersten Staffel „Dexter“ mit echtem Namen. = Brian Moser/Brian/Moser
+5 In dieser englischen Stadt spielt „Peaky Blinders“. = Birmingham
+5 So heißt das Stammcafé in „Friends“. = Central Perk
 F Mit dieser Serie begann 2013 der große Erfolg der Eigenproduktionen von Netflix. Kevin Spacey spielte die Hauptrolle. = House of Cards
-
 # Zeichentrick & Anime
 1 Dieser gelbe Schwamm wohnt in einer Ananas unter dem Meer. = SpongeBob Schwammkopf/SpongeBob/Spongebob
 1 In diesem Disney-Film singt Elsa im Schnee. = Die Eiskönigin/Frozen/Eiskönigin/Die Eiskönigin – Völlig unverfroren
@@ -138,14 +139,14 @@ F Mit dieser Serie begann 2013 der große Erfolg der Eigenproduktionen von Netfl
 3 In diesem Anime sucht Ruffy den größten Schatz der Welt. = One Piece
 3 Dieser Ninja trägt den neunschwänzigen Fuchs in sich. = Naruto/Naruto Uzumaki
 3 Diese Kleinstadt in Colorado ist der Schauplatz und Titel einer Serie mit Cartman. = South Park
-4 In diesem Anime schreibt Light Yagami Namen in ein Notizbuch. = Death Note
+3 In diesem Anime schreibt Light Yagami Namen in ein Notizbuch. = Death Note
 4 Dieses japanische Studio machte „Chihiros Reise ins Zauberland“. = Studio Ghibli/Ghibli
 4 In diesem Anime schützen drei Mauern die Menschen vor Riesen. = Attack on Titan/Shingeki no Kyojin
+4 So heißt der Drache, der in „Dragon Ball“ auf der Erde Wünsche erfüllt. = Shenlong/Shenron
 5 So heißt die Stadt, in der die „Family Guy“-Familie Griffin lebt. = Quahog
 5 So heißt das erste Schiff der Strohhutbande in „One Piece“. = Flying Lamb/Going Merry/Merry/Flamingo Lamm
-5 So heißt der Drache, der in „Dragon Ball“ auf der Erde Wünsche erfüllt. = Shenlong/Shenron
+5 So heißt der gelbe, dehnbare Hund aus „Adventure Time“. = Jake
 F Dieser Film von 1995 war der erste abendfüllende Kinofilm, der komplett am Computer entstand. = Toy Story
-
 # Videospiele
 1 Dieser Klempner mit roter Mütze rettet Prinzessin Peach. = Mario/Super Mario
 1 In diesem Spiel aus Blöcken baut man Häuser und flieht vor Creepern. = Minecraft
@@ -157,15 +158,15 @@ F Dieser Film von 1995 war der erste abendfüllende Kinofilm, der komplett am Co
 3 In „League of Legends“ muss man dieses Gebäude des Gegners zerstören, um zu gewinnen. = Nexus
 3 Dieser Hexer aus der Spielereihe „The Witcher“ stammt aus Riva. = Geralt/Geralt von Riva
 3 Dieses große neutrale Monster in „League of Legends“ trägt einen Adelstitel im Namen. = Baron Nashor/Baron/Nashor
+3 Dieses Spiel von Atari mit zwei Schlägern und einem Ball erschien 1972. = Pong
 4 So heißt die Region der ersten Pokémon-Spiele, Rot und Blau. = Kanto
 4 Dieser Entwickler machte „Counter-Strike“, „Half-Life“ und die Plattform Steam groß. = Valve
 4 Der Protagonist von „Red Dead Redemption 2“ heißt so. = Arthur Morgan/Arthur
-4 Dieses Spiel von Atari mit zwei Schlägern und einem Ball erschien 1972. = Pong
-5 In dieser fiktiven Stadt unter Wasser spielt „BioShock“. = Rapture
+4 So heißt der Physiker mit der Brechstange aus „Half-Life“. = Gordon Freeman/Freeman/Gordon
 5 Er erfand Super Mario, Donkey Kong und Zelda. = Shigeru Miyamoto/Miyamoto
-5 So heißt der Physiker mit der Brechstange aus „Half-Life“. = Gordon Freeman/Freeman/Gordon
+5 In diesem Königreich spielen die meisten „Zelda“-Spiele. = Hyrule
+5 Unter diesem Spitznamen wurde Markus Persson, der Erfinder von „Minecraft“, bekannt. = Notch
 F Diese Heimkonsole von Sony wurde rund 160 Millionen Mal verkauft. = PlayStation 2/PS2/Playstation2
-
 # Deutschrap
 1 Dieser Rapper wurde mit Panda-Maske bekannt. = Cro
 1 Dieser Berliner Rapper heißt bürgerlich Anis Ferchichi. = Bushido
@@ -180,12 +181,11 @@ F Diese Heimkonsole von Sony wurde rund 160 Millionen Mal verkauft. = PlayStatio
 3 Dieser Rapper heißt bürgerlich Vladislav Balovatsky. = Capital Bra/Capital
 4 Von diesem Rapper mit rauer Stimme stammt das Album „XOXO“. = Casper
 4 Dieser Rostocker veröffentlichte 2010 das Album „Zum Glück in die Zukunft“. = Marteria
-4 Jan Delay, Denyo und DJ Mad bilden diese Hamburger Gruppe. = Beginner/Absolute Beginner
+4 „Nordisch by Nature“ machte 1995 diese Hamburger Gruppe bekannt. = Fettes Brot
 5 Max Herre war der Rapper dieser Stuttgarter Gruppe, bekannt durch „A-N-N-A“. = Freundeskreis
-5 Dieser Heidelberger Rap-Pionier veröffentlichte 2000 das Album „Blauer Samt“. = Torch
-5 „Fremd im eigenen Land“ stammt 1992 von dieser Heidelberger Gruppe. = Advanced Chemistry
+5 Jan Delay, Denyo und DJ Mad bilden diese Hamburger Gruppe. = Beginner/Absolute Beginner
+5 Dieser Rapper aus Bietigheim-Bissingen veröffentlichte 2013 das Album „NWA“. = Shindy
 F Marsimoto mit der grünen Maske und der hohen Stimme ist das zweite Ich dieses Rappers. = Marteria
-
 # Musik international
 1 Er war der „King of Pop“. = Michael Jackson/Jackson
 1 John, Paul, George und Ringo bildeten diese Band. = The Beatles/Beatles
@@ -205,11 +205,11 @@ F Marsimoto mit der grünen Maske und der hohen Stimme ist das zweite Ich dieses
 4 Dieser Rapper aus Compton gewann 2018 den Pulitzer-Preis. = Kendrick Lamar/Kendrick
 4 Diese Band um Thom Yorke hatte mit „Creep“ ihren ersten Hit. = Radiohead
 4 Dieser New Yorker Rapper heißt bürgerlich Shawn Carter. = Jay-Z/Jay Z/JayZ
-5 So heißt das Erfolgsalbum von Fleetwood Mac aus dem Jahr 1977. = Rumours/Rumors
+4 Diese Band gründete Dave Grohl nach dem Ende von Nirvana. = Foo Fighters
 5 Er war vor Phil Collins der Sänger von Genesis. = Peter Gabriel/Gabriel
 5 So lautet der echte Vorname von The Weeknd. = Abel/Abel Tesfaye
+5 Dieser Sänger wurde als Farrokh Bulsara auf Sansibar geboren. = Freddie Mercury/Mercury
 F In dieser US-Stadt wurde das Soul-Label Motown gegründet. = Detroit
-
 # Sport
 1 In dieser Sportart gibt es Aufschlag, Vorhand und Rückhand auf Sand, Rasen oder Hartplatz. = Tennis
 1 Er lief 2009 in Berlin die 100 Meter in 9,58 Sekunden. = Usain Bolt/Bolt
@@ -224,14 +224,14 @@ F In dieser US-Stadt wurde das Soul-Label Motown gegründet. = Detroit
 3 So heißt beim Golf ein Loch, das man mit einem Schlag unter Par spielt. = Birdie
 3 In dieser Stadt fanden 1972 die Olympischen Sommerspiele in Deutschland statt. = München
 3 Von dieser Punktzahl spielt man sich beim Profi-Darts in jedem Leg auf null herunter. = 501
-4 Dieser US-Schwimmer gewann 23 olympische Goldmedaillen. = Michael Phelps/Phelps
+3 Dieser US-Schwimmer gewann 23 olympische Goldmedaillen. = Michael Phelps/Phelps
 4 So viele Punkte bringt ein perfektes Spiel beim Bowling. = 300
 4 So viele Punkte bringt ein perfektes Break beim Snooker ohne Fouls des Gegners. = 147
+4 Dieses Grand-Slam-Turnier im Tennis wird auf Sand gespielt. = French Open/Roland Garros/Paris
 5 In diesem Ort in Georgia wird jedes Jahr das Masters im Golf gespielt. = Augusta
-5 Dieser Äthiopier lief 2008 in Berlin den Marathon als Erster unter 2:04 Stunden. = Haile Gebrselassie/Gebrselassie/Haile
 5 So nennt man beim Bowling drei Strikes hintereinander. = Turkey/Truthahn
+5 So heißt beim Golf ein Loch, das man mit zwei Schlägen unter Par spielt. = Eagle
 F In dieser Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt. = Athen
-
 # Fußball
 1 So viele Spieler einer Mannschaft stehen zu Beginn auf dem Platz. = 11/elf
 1 Dieser Verein spielt in der Allianz Arena. = FC Bayern München/Bayern München/Bayern/FC Bayern
@@ -248,11 +248,11 @@ F In dieser Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt. =
 4 Dieses Land gewann die erste Fußball-WM im Jahr 1930. = Uruguay
 4 Er schoss 1954 im WM-Finale das 3:2 für Deutschland. = Helmut Rahn/Rahn
 4 Dieser Verein gewann 1998 als Aufsteiger direkt die Deutsche Meisterschaft. = 1. FC Kaiserslautern/Kaiserslautern/FC Kaiserslautern/FCK
-5 Dieser Franzose schoss bei der WM 1958 ganze 13 Tore. = Just Fontaine/Fontaine
+4 Dieses Land verlor 1974, 1978 und 2010 das WM-Finale. = Niederlande/Holland
 5 Dieser Verein wurde 1964 der erste Meister der Bundesliga. = 1. FC Köln/FC Köln/Köln
 5 Er gewann als bisher einziger Torwart den Ballon d’Or. = Lew Jaschin/Jaschin/Lev Yashin/Yashin
+5 Dieser Engländer schoss im WM-Finale 1966 drei Tore gegen Deutschland. = Geoff Hurst/Hurst
 F Dieser Stürmer schoss in einer einzigen Bundesliga-Saison 41 Tore und brach damit Gerd Müllers Rekord. = Robert Lewandowski/Lewandowski/Lewa
-
 # Essen & Trinken
 1 Aus dieser Frucht macht man Guacamole. = Avocado
 1 Aus diesem Getreide macht man Popcorn. = Mais
@@ -266,14 +266,15 @@ F Dieser Stürmer schoss in einer einzigen Bundesliga-Saison 41 Tore und brach d
 3 Mit diesen drei Buchstaben kürzt man ein Sandwich mit Speck, Salat und Tomate ab. = BLT
 3 So heißt fermentierter, scharfer Chinakohl aus Korea. = Kimchi/Gimchi
 3 Dieses Eiweiß im Weizen macht den Teig elastisch. = Gluten/Klebereiweiß
+3 So nennt man den fünften Geschmack neben süß, sauer, salzig und bitter. = Umami
 4 In echte Carbonara gehört dieser Teil vom Schwein, italienisch benannt. = Guanciale/Schweinebacke/Backe/Schweinebacken
-4 So nennt man den fünften Geschmack neben süß, sauer, salzig und bitter. = Umami
 4 In dieser Einheit misst man die Schärfe von Chilis. = Scoville
-5 Dieser Blauschimmelkäse aus Schafsmilch reift in den Höhlen eines französischen Dorfs. = Roquefort
-5 Daraus macht man japanische Soba-Nudeln. Trotz seines Namens ist es kein Getreide. = Buchweizen
+4 Dieser Blauschimmelkäse aus Schafsmilch reift in den Höhlen eines französischen Dorfs. = Roquefort
+4 Aus diesen gemahlenen Samen besteht Tahini. = Sesam/Sesamsamen
 5 Aus dieser Wurzel gewinnt man Tapioka. = Maniok/Cassava/Yuca
+5 Der Name dieser Nudelform bedeutet „Schmetterlinge“. = Farfalle
+5 Günstiger Wasabi besteht meist aus dieser grün gefärbten Wurzel. = Meerrettich/Kren
 F Dieses Gewürz gewinnt man aus der Schote einer Orchidee. = Vanille
-
 # Tiere
 1 Dieses Tier hat den längsten Hals. = Giraffe
 1 Dieser schwarz-weiße Bär frisst fast nur Bambus. = Panda/Pandabär/Großer Panda
@@ -286,15 +287,15 @@ F Dieses Gewürz gewinnt man aus der Schote einer Orchidee. = Vanille
 3 Dieses Säugetier legt Eier und hat einen Entenschnabel. = Schnabeltier
 3 Bei diesen Meerestieren werden die Männchen schwanger. = Seepferdchen/Seepferd
 3 Es ist das einzige Säugetier, das aktiv fliegen kann. = Fledermaus/Fledertiere/Flughund/Fledermäuse
+3 Es ist das größte Nagetier der Welt. = Wasserschwein/Capybara
+3 Diese Echse ist die größte der Welt und lebt in Indonesien. = Komodowaran/Waran
 4 So viele Herzen hat ein Oktopus. = 3/drei
-4 Es ist das größte Nagetier der Welt. = Wasserschwein/Capybara
 4 Dieser Vogel schafft im Sturzflug über 300 km/h. = Wanderfalke/Falke
-4 Diese Echse ist die größte der Welt und lebt in Indonesien. = Komodowaran/Waran
+4 Es ist der nächste lebende Verwandte der Giraffe und hat gestreifte Beine. = Okapi
 5 Dieser Halbaffe aus Madagaskar klopft mit seinem extrem dünnen Mittelfinger Holz nach Larven ab. = Fingertier/Aye-Aye
-5 So nennt man ein kastriertes männliches Schwein. = Borg
 5 Dieser Vogel legt im Verhältnis zu seinem Körper eines der größten Eier überhaupt. = Kiwi/Schnepfenstrauß
+5 Dieser urtümliche Fisch galt als ausgestorben, bis 1938 einer vor Südafrika gefangen wurde. = Quastenflosser
 F Diese winzigen Tiere überleben sogar im Weltall und heißen auch Wasserbären. = Bärtierchen
-
 # Der menschliche Körper
 1 Dieses Organ pumpt das Blut durch den Körper. = Herz
 1 Mit diesem Organ atmen wir. = Lunge/Lungen
@@ -308,14 +309,15 @@ F Diese winzigen Tiere überleben sogar im Weltall und heißen auch Wasserbären
 3 In diesem Organ wird Insulin gebildet. = Bauchspeicheldrüse/Pankreas
 3 So heißt der farbige Teil des Auges. = Iris/Regenbogenhaut
 3 So heißt die Hauptschlagader, die vom Herzen wegführt. = Aorta
-4 So heißt der rote Blutfarbstoff. = Hämoglobin
+3 So heißt der rote Blutfarbstoff. = Hämoglobin
 4 So viele Knochen hat ein Erwachsener üblicherweise. = 206
 4 So heißt der kleinste Knochen des Menschen. = Steigbügel/Stapes
+4 So heißt der oberste Halswirbel, benannt nach einem Titanen. = Atlas
+4 Es ist die härteste Substanz im menschlichen Körper. = Zahnschmelz/Schmelz
 5 Dieser Knochen am Hals ist mit keinem anderen Knochen direkt verbunden. = Zungenbein
-5 So heißt der oberste Halswirbel, benannt nach einem Titanen. = Atlas
 5 Er ist der längste Hirnnerv und reicht bis in den Bauch. = Vagusnerv/Vagus/Nervus vagus
+5 Diese kleine Drüse im Gehirn bildet das Schlafhormon Melatonin. = Zirbeldrüse/Epiphyse
 F Dieses Organ kann nachwachsen, selbst wenn ein großer Teil entfernt wurde. = Leber
-
 # Weltall
 1 Er betrat 1969 als erster Mensch den Mond. = Neil Armstrong/Armstrong
 1 Dieser Planet heißt auch der Rote Planet. = Mars
@@ -329,14 +331,14 @@ F Dieses Organ kann nachwachsen, selbst wenn ein großer Teil entfernt wurde. = 
 3 Er war 1961 der erste Mensch im Weltall. = Juri Gagarin/Gagarin/Yuri Gagarin
 3 So heißt unsere große Nachbargalaxie. = Andromeda/Andromedagalaxie/Andromedanebel
 3 Aus diesem Element besteht die Sonne zum größten Teil. = Wasserstoff
-4 Diese Hündin umkreiste 1957 als erstes Lebewesen die Erde. = Laika
+3 Diese Hündin umkreiste 1957 als erstes Lebewesen die Erde. = Laika
 4 Er ist der größte Mond des Saturn. = Titan
 4 Dieser Stern ist nach der Sonne der nächste zu uns. = Proxima Centauri/Proxima
+4 Er betrat als zweiter Mensch den Mond. = Buzz Aldrin/Aldrin/Edwin Aldrin
 5 Er ist der größte Mond des Sonnensystems. = Ganymed
 5 So heißt der höchste Vulkan des Sonnensystems, er steht auf dem Mars. = Olympus Mons/Olympus
-5 Sie flog 1963 als erste Frau ins Weltall. = Walentina Tereschkowa/Tereschkowa/Valentina Tereshkova/Tereshkova
+5 Er blieb bei Apollo 11 allein in der Mondumlaufbahn, während die anderen landeten. = Michael Collins/Collins
 F Diese 1977 gestartete Raumsonde ist das am weitesten entfernte Objekt aus Menschenhand. = Voyager 1/Voyager
-
 # Technik & Internet
 1 Diese Firma baut das iPhone. = Apple
 1 Mit diesem Zeichen beginnt ein Hashtag. = Raute/Rautezeichen/Rautenzeichen/Doppelkreuz
@@ -356,9 +358,8 @@ F Diese 1977 gestartete Raumsonde ist das am weitesten entfernte Objekt aus Mens
 4 Er baute 1941 mit der Z3 den ersten funktionsfähigen programmierbaren Computer. = Konrad Zuse/Zuse
 5 So hieß das US-Netz von 1969, aus dem das Internet entstand. = ARPANET/Arpa-Net
 5 Sie schrieb im 19. Jahrhundert das erste Computerprogramm. = Ada Lovelace/Lovelace/Ada
-5 Zu diesem Inselstaat gehört die Internetendung .tv. = Tuvalu
+5 Dieser Finne entwickelte den Kern von Linux. = Linus Torvalds/Torvalds/Linus
 F Diese Programmiersprache ist nach einer britischen Komikertruppe benannt. = Python
-
 # Marken & Firmen
 1 Diese Marke hat drei Streifen als Logo. = Adidas
 1 Dieses Möbelhaus kommt aus Schweden und verkauft das Regal Billy. = IKEA
@@ -379,9 +380,8 @@ F Diese Programmiersprache ist nach einer britischen Komikertruppe benannt. = Py
 4 Diesem Konzern aus Düsseldorf gehören Persil, Pritt und Schwarzkopf. = Henkel
 5 Zu diesem spanischen Konzern gehört Zara. = Inditex
 5 Diese US-Firma erfand die Haftnotizen Post-it. = 3M
-5 So hieß die Suchmaschine von Google ganz am Anfang. = BackRub
+5 Diesem französischen Luxuskonzern gehören Louis Vuitton, Dior und Sephora. = LVMH/Moët Hennessy Louis Vuitton
 F Aus den Anfangsbuchstaben von Hans Riegel und dieser Stadt entstand der Name Haribo. = Bonn
-
 # Autos
 1 Diese Marke hat vier Ringe als Logo. = Audi
 1 Diese italienische Marke hat ein springendes Pferd auf gelbem Grund. = Ferrari
@@ -395,14 +395,15 @@ F Aus den Anfangsbuchstaben von Hans Riegel und dieser Stadt entstand der Name H
 3 Er meldete 1886 den ersten Motorwagen mit Benzinmotor zum Patent an. = Carl Benz/Karl Benz/Benz
 3 Aus diesem Land kommt Volvo. = Schweden
 3 Dieses Bauteil im Auspuff wandelt giftige Abgase um. = Katalysator/Kat
+3 Diese Marke aus Molsheim baute den Veyron. = Bugatti
 4 Mit diesem Modell machte Henry Ford das Auto zum Massenprodukt. = Model T/Modell T/T/Tin Lizzie/Ford T/Ford Model T
 4 Diese japanische Marke baute den Skyline GT-R. = Nissan
-4 Diese Marke aus Molsheim baute den Veyron. = Bugatti
+4 Nach diesem Erfinder ist der Benzinmotor mit vier Takten benannt. = Nicolaus Otto/Otto/Nikolaus Otto/Nicolaus August Otto
+4 Dieser Motor im Mazda RX-7 hat keine Hubkolben, sondern einen rotierenden Kolben. = Wankelmotor/Wankel/Kreiskolbenmotor
 5 In dieser sächsischen Stadt wurde der Trabant gebaut. = Zwickau
-5 Nach diesem Erfinder ist der Benzinmotor mit vier Takten benannt. = Nicolaus Otto/Otto/Nikolaus Otto/Nicolaus August Otto
-5 Dieser Motor im Mazda RX-7 hat keine Hubkolben, sondern einen rotierenden Kolben. = Wankelmotor/Wankel/Kreiskolbenmotor
+5 Diese schwedische Marke baut Supersportwagen wie Agera und Jesko. = Koenigsegg/Königsegg
+5 So heißt die Kühlerfigur von Rolls-Royce. = Emily/Spirit of Ecstasy
 F Dieses deutsche Auto löste 1972 das Ford Model T als meistgebautes Auto der Welt ab. = VW Käfer/Käfer/Volkswagen Käfer
-
 # Sprichwörter
 1 Der Apfel fällt nicht weit vom … = Stamm
 1 Wer andern eine Grube gräbt, fällt selbst … = hinein/rein/herein
@@ -418,14 +419,15 @@ F Dieses deutsche Auto löste 1972 das Ford Model T als meistgebautes Auto der W
 3 Der Krug geht so lange zum Brunnen, bis er … = bricht/zerbricht
 3 Eine Schwalbe macht noch keinen … = Sommer
 3 Wer den Pfennig nicht ehrt, ist des Talers nicht … = wert
-4 Müßiggang ist aller Laster … = Anfang
+3 Müßiggang ist aller Laster … = Anfang
 4 Gottes Mühlen mahlen … = langsam
 4 Des Menschen Wille ist sein … = Himmelreich
+4 Viele Hunde sind des Hasen … = Tod
+4 Wes Brot ich ess, des … = Lied ich sing/Lied/Lied ich sing'
 5 Wer mit Hunden zu Bett geht, steht mit diesen wieder auf. = Flöhen/Flöhe/Floh
 5 Den Sack schlägt man, dieses Tier meint man. = Esel
-5 Quod licet Iovi, non licet … = bovi
+5 Der Prophet gilt nichts im eigenen … = Land/Lande/Vaterland
 F Es ist nicht alles Gold, was … = glänzt
-
 # Bücher
 1 Von ihr stammt „Harry Potter“. = J. K. Rowling/Rowling/JK Rowling/Joanne K. Rowling/Joanne Rowling
 1 Dieser Detektiv wohnt in der Baker Street 221b. = Sherlock Holmes/Holmes
@@ -438,14 +440,15 @@ F Es ist nicht alles Gold, was … = glänzt
 3 Kapitän Ahab jagt diesen weißen Wal. = Moby Dick/Moby-Dick
 3 In diesem Roman von Patrick Süskind mordet Grenouille für einen Duft. = Das Parfum/Parfum/Das Parfüm
 3 Von diesem Autor stammen „Sakrileg“ und „Illuminati“. = Dan Brown/Brown
+3 Diese Krimiautorin erfand Hercule Poirot und Miss Marple. = Agatha Christie/Christie
 4 In dieser Erzählung wacht Gregor Samsa als Ungeziefer auf. = Die Verwandlung/Verwandlung
 4 Er schrieb „Der alte Mann und das Meer“. = Ernest Hemingway/Hemingway
-4 Diese Krimiautorin erfand Hercule Poirot und Miss Marple. = Agatha Christie/Christie
+4 Dieser Roman von Thomas Mann erzählt vom Verfall einer Lübecker Kaufmannsfamilie. = Buddenbrooks/Die Buddenbrooks
+4 Er schrieb „Krieg und Frieden“. = Leo Tolstoi/Tolstoi/Tolstoy/Lew Tolstoi
 5 Er schrieb „Schuld und Sühne“. = Fjodor Dostojewski/Dostojewski/Dostojewskij/Dostoevsky/Dostojevski
-5 Er schrieb „Hundert Jahre Einsamkeit“. = Gabriel García Márquez/García Márquez/Garcia Marquez/Marquez
-5 Dieser Roman von Thomas Mann erzählt vom Verfall einer Lübecker Kaufmannsfamilie. = Buddenbrooks/Die Buddenbrooks
+5 Er schrieb „Im Westen nichts Neues“. = Erich Maria Remarque/Remarque
+5 Er schrieb „Der Steppenwolf“ und „Siddhartha“. = Hermann Hesse/Hesse
 F Dieser Roman von Mary Shelley erschien 1818. Sein Titel ist der Name des Forschers, nicht des Monsters. = Frankenstein
-
 # Götter & Sagen
 1 Er ist der oberste Gott der Griechen und schleudert Blitze. = Zeus
 1 Dieser nordische Gott schwingt den Hammer Mjölnir. = Thor/Donar
@@ -459,15 +462,16 @@ F Dieser Roman von Mary Shelley erschien 1818. Sein Titel ist der Name des Forsc
 3 Dieses Wesen mit Stierkopf lebte im Labyrinth auf Kreta. = Minotaurus/Minotauros/Minotaur
 3 So heißt die Halle der gefallenen Krieger in der nordischen Sage. = Walhalla/Valhalla
 3 Diese Frau öffnete eine Büchse und brachte das Unheil in die Welt. = Pandora
+3 Er besiegte im Nibelungenlied einen Drachen und starb durch Hagen. = Siegfried/Sigurd
 4 So heißt der dreiköpfige Hund am Eingang der Unterwelt. = Kerberos/Zerberus/Cerberus
 4 Dieser ägyptische Gott mit Schakalkopf wacht über die Toten. = Anubis
-4 Er besiegte im Nibelungenlied einen Drachen und starb durch Hagen. = Siegfried/Sigurd
 4 Dieser Fährmann bringt die Toten über den Fluss in die Unterwelt. = Charon
+4 Dieser Titan stahl den Göttern das Feuer und brachte es den Menschen. = Prometheus
 5 So heißt das achtbeinige Pferd Odins. = Sleipnir
 5 Diese Frau half Theseus mit einem Faden aus dem Labyrinth. = Ariadne
 5 So heißt die Weltenesche der nordischen Sage. = Yggdrasil
+5 Sie sah den Untergang Trojas voraus, doch niemand glaubte ihr. = Kassandra/Cassandra
 F So heißt der Untergang der Götter in der nordischen Sage. = Ragnarök/Ragnarok/Götterdämmerung
-
 # Kaffee & Bar
 1 Dieser kleine starke Kaffee ist die Basis für Cappuccino. = Espresso
 1 Aus dieser Frucht wird Wein gemacht. = Traube/Trauben/Weintraube/Weintrauben
@@ -486,7 +490,7 @@ F So heißt der Untergang der Götter in der nordischen Sage. = Ragnarök/Ragnar
 4 In diesem Land soll der Kaffee der Sage nach von einem Ziegenhirten entdeckt worden sein. = Äthiopien
 5 Whiskey, roter Wermut und Angostura ergeben diesen Cocktail, benannt nach einem Stadtteil von New York. = Manhattan
 5 Für diesen Kaffee frisst eine Schleichkatze die Kaffeekirschen vorher. = Kopi Luwak/Luwak/Katzenkaffee
-5 In diesem Land in Mittelamerika wurde die teure Kaffeesorte Geisha berühmt. = Panama
+5 Dieser Cocktail besteht aus Wodka, Kaffeelikör und Sahne. = White Russian
 F Kein Land der Welt erntet mehr Kaffee als dieses. = Brasilien
 `;
 const KAT=TEXT.split(/^# /m).slice(1).map(b=>{const[t,...z]=b.trim().split('\n'),k={t:t.trim(),s:[[],[],[],[],[]],f:[]};
