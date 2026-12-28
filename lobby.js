@@ -64,7 +64,7 @@ starte({
  lobby(){
   const h=role==='host',g=spiel(S.wahl)||GAMES[0],echt=S.pl.filter(p=>p.on&&!p.bot).length,bots=S.pl.length-S.pl.filter(p=>!p.bot).length,da=echt+(g.bots?bots:0),l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=echt>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
-  return `<div class="wrap"><div class="bar"><h1>Lobby</h1><button id="b-quit">Lobby verlassen</button></div><div class="raum"><section>
+  return `<div class="wrap"><div class="bar"><h1>Lobby</h1>${window.Klang?.knopf||''}<button id="b-quit">Lobby verlassen</button></div><div class="raum"><section>
   <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status" data-fest></span></div>
   ${!name()?`<form id="f-name" class="join taufe"><label for="myname">Wie heißt du?</label><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" value="${e(name())}"><button class="main">Speichern</button></form>`:''}
   <div class="zeile"><h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2>${zeigen?'<span class="note">Siege</span>':''}</div>

@@ -23,7 +23,8 @@ const Einblendung=(()=>{
   el.querySelectorAll('.w3k').forEach((k,i)=>{const[x,y]=DREH[+k.dataset.z],ziel=`rotateX(${x}deg) rotateY(${y}deg)`;k.style.transform=ziel;if(still)return;
    k.animate([{transform:`rotateX(${x+720+i*90}deg) rotateY(${y-900}deg)`},{transform:ziel}],{duration:rollen-120+i*60,easing:'cubic-bezier(.16,.7,.3,1)'});
    k.parentNode.animate([{transform:`translate(${(i-1)*160-120}px,-46vh) scale(.6)`,opacity:0},{transform:'translate(0,0)',opacity:1,offset:.42,easing:'ease-out'},{transform:'translate(0,-38px)',offset:.62,easing:'ease-in'},{transform:'translate(0,0)',offset:.82,easing:'ease-out'},{transform:'translate(0,-8px)',offset:.91},{transform:'translate(0,0)'}],{duration:rollen-120+i*60,easing:'ease-in'})});
-  spaeter(()=>{el.classList.add('liegt');document.body.classList.remove('rollt')},rollen);
+  if(!still)window.Klang?.spiel('wuerfel');
+  spaeter(()=>{el.classList.add('liegt');document.body.classList.remove('rollt');if(ertrag.includes('chs')||ertrag.includes('frei'))window.Klang?.spiel('ertrag')},rollen);
   ende(rollen+(ertrag.includes('chs')||ertrag.includes('frei')?2500:1600));
  }
  // Wer schon weiterspielen will: Ein Klick schließt den fertigen Wurf
