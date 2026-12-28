@@ -270,7 +270,7 @@ function klick(ev){
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
  else if(i==='b-weiter'){if(H?.phase==='play'){if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
- else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
+ else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play',raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
  else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
 }

@@ -178,7 +178,7 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=16"></script>
+<script src="../gemeinsam/huelle.js?v=17"></script>
 <script src="../spiele.js?v=24"></script>
 <script src="../gemeinsam/anleitung.js?v=8"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
@@ -520,7 +520,7 @@ app.addEventListener('click',ev=>{
   else if(d.set){const c=setup.cfg;c[d.set]=+d.v;if(d.set==='art')katOk(c);draw()}
   else if(d.tipp){const w=+d.tipp,z=S.g.z;b.blur();if(H)tipp(role==='local'?H.g.turn:me,w,z);else{gewaehlt=S.gi+'-'+z+'-'+S.rd;net?.send({t:'act',id:me,w,z});meinTipp=w;draw()}if(H){gewaehlt=S.gi+'-'+z+'-'+S.rd;meinTipp=w;draw()}}
   // Lokal führt der Knopf aus der Partie zu den Einstellungen und von dort zur Startseite
-  else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../?lokal':null})}
+  else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play',raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../?lokal':null})}
   else if(i==='b-next'){if(H.gi>=H.cfg.games)H.phase='end',push();else startGame();scrollTo(0,0)}
   else if(i==='b-again')LOKAL?lokal():toLobby();
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}

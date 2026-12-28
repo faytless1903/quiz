@@ -316,7 +316,7 @@ app.addEventListener('click',ev=>{
   else if(d.alle){const l=(d.alle==='g'?CATS:JAHRE).map(x=>x.id);setup.cfg.cats=setup.cfg.cats.filter(x=>!l.includes(x));draw()}
   else if(d.tile){const c=setup.cfg,t=d.tile;c.cats=c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
-  else if(i==='b-exit')zurKlick(b,{host:!!H,frage:running()&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me})});
+  else if(i==='b-exit')zurKlick(b,{host:!!H,frage:running(),raus:()=>net?.send({t:'raus',id:me})});
   else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
   else if(i==='b-again'){setup=null;toLobby();scrollTo(0,0)}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}

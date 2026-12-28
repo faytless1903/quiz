@@ -7,7 +7,7 @@ const TV=IST_LOBBY?location.search==='?tv':!!Q?.tv;
 if(TV)document.documentElement.classList.add('tv');
 const tvText=h=>h.replace(/Du bist ab (?:der|dem) nächsten [^.<"]*dabei\.?/g,'');       // Hinweise an Mitspieler, die am Fernseher keinen Sinn ergeben
 if(!IST_LOBBY&&!Q&&!LOKAL)location.replace('../');       // Spiele gibt es nur noch über die Lobby
-let fort=false,zurSeit=0;                                // fort: Dieser Mitspieler ist gerade auf dem Weg zurück in die Lobby
+let fort=false;                                          // fort: Dieser Mitspieler ist gerade auf dem Weg zurück in die Lobby
 document.head.insertAdjacentHTML('beforeend',`<style>
 .zur{background:#fff!important;color:#12357f!important;display:inline-flex;align-items:center;gap:10px;flex:none;min-height:50px;padding:6px 20px 6px 15px;font-size:18px;font-weight:700;white-space:nowrap}
 .zur svg{width:22px;height:22px;flex:none}.bar .zur{margin-left:0!important}
@@ -32,13 +32,25 @@ const Vollbild=(()=>{
   return{um,knopf:`<button type="button" class="vbk" aria-label="Vollbild ein oder aus" title="Vollbild">${bild('vbk-an','M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5')}${bild('vbk-aus','M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5')}</button>`};
 })();
 const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button><button type="button" class="mehr" aria-label="Ton, Spielregeln und mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button><span class="mbox">${window.Klang?.knopf||''}${window.Anleitung?.knopf||''}${Vollbild.knopf}</span>${window.Melden?.knopf()||''}`;
-// Der Admin holt alle zurück (mitten im Spiel nach Rückfrage), ein Mitspieler geht nur selbst.
+// Der Admin beendet mit „Zur Lobby“ das Spiel für alle, deshalb fragt vorher ein Fenster nach. Ein Mitspieler geht nur selbst.
 function zurKlick(b,{host,frage,raus,ziel}){
-  const t=b.lastElementChild;
-  if(host&&frage&&Date.now()-zurSeit>4000){const alt=t.textContent;zurSeit=Date.now();t.textContent=Q?'Spiel für alle beenden?':'Spiel beenden?';setTimeout(()=>{if(b.isConnected)t.textContent=alt},4000);return}
-  zurSeit=0;if(ziel)return ziel();if(host)return Q.zurLobby();
-  if(!fort){fort=true;raus();setTimeout(()=>Q.raus(),150)}
+  const los=()=>{if(ziel)return ziel();if(host)return Q.zurLobby();if(!fort){fort=true;raus();setTimeout(()=>Q.raus(),150)}};
+  host&&frage?beendenFrage(los):los();
 }
+let endBox=null;
+function beendenFrage(los){
+  const seit=Date.now();                                 // ein Doppelklick auf den Knopf soll das Fenster nicht gleich wieder schließen
+  if(!endBox){endBox=document.createElement('dialog');endBox.id='endbox';endBox.setAttribute('aria-labelledby','end-t');document.body.append(endBox);
+    for(const t of['keydown','keyup'])endBox.addEventListener(t,ev=>ev.stopPropagation())}   // damit die Leertaste nicht nebenbei buzzert
+  endBox.innerHTML=`<h2 id="end-t">Spiel beenden?</h2><p>${Q?'Das Spiel endet für alle und ihr landet wieder in der Lobby.':'Das laufende Spiel wird abgebrochen.'} Der Spielstand geht verloren.</p><div><button type="button" data-end="0" autofocus>Weiterspielen</button><button type="button" data-end="1">Spiel beenden</button></div>`;
+  endBox.onclick=ev=>{ev.stopPropagation();const k=ev.target.closest('[data-end]');if(k||ev.target===endBox&&Date.now()-seit>500)endBox.close();if(k?.dataset.end==='1')los()};
+  if(!endBox.open)endBox.showModal();
+}
+if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
+#endbox{border:0;border-radius:28px;padding:30px;width:min(520px,calc(100vw - 24px));background:#fff;color:#0c2459;font:500 19px/1.4 Outfit,"Segoe UI",sans-serif;text-align:left}#endbox::backdrop{background:#040d2699}
+#endbox h2{margin:0 0 10px;font:800 32px/1.1 Outfit,sans-serif;color:#0c2459;letter-spacing:-.02em}#endbox p{margin:0 0 24px;color:#0c2459}#endbox div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#endbox button{min-height:56px;margin:0;padding:6px 14px;border:0;border-radius:16px;background:#2b62ee;color:#fff;font:700 19px/1.15 Outfit,sans-serif;cursor:pointer}#endbox [data-end="1"]{background:#ffe3dd;color:#a32512}#endbox button:focus-visible{outline:3px solid #0c2459;outline-offset:3px}
+@media(max-width:800px){#endbox{padding:22px;border-radius:22px;font-size:17px}#endbox h2{font-size:27px}}</style>`);
 // Warteraum für Mitspieler, während der Admin das Spiel einstellt
 const warteraum=(titel,regeln,liste,extra='')=>`<div class="wrap"><div class="bar">${zurueck()}<h1>${titel}</h1></div><div class="lobby"><section><h2>So geht’s</h2>${regeln}</section><section>${extra}<p class="bad">Gleich geht’s los. Der Admin stellt das Spiel gerade ein.</p>${liste}</section></div></div>`;
 // Sieger an die Lobby melden, einmal pro Runde. Allein oder bei komplettem Gleichstand gewinnt niemand.
