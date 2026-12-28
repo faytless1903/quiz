@@ -134,7 +134,7 @@ textarea{min-height:190px;resize:vertical}
 @keyframes plopp{from{scale:.3}}
 .wort{font-weight:700;font-size:21px;min-height:32px;margin-top:4px}.wort.gut{color:var(--ok)}.wort.schlecht{color:#ffc1b6}.auf .wort{animation:plopp .4s .5s backwards}
 .kl .pp{background:#0a2158}.kl .pp.on{background:var(--act)}.kl .pp.rj{border-color:var(--ok)}.kl .pp.rn{border-color:var(--hi)}.kl .pp em{white-space:nowrap;font-size:14px}
-.kl .chip{background:#0a2158}.quelle{font-size:13px;color:var(--soft);margin-top:8px}
+.kl .chip{background:#0a2158}
 @media(max-width:860px){
  .kl{background:linear-gradient(var(--deep) 44%,#2351b8 44%);padding:12px 14px}
  .kl .q{font-size:22px}.duell{grid-template-columns:1fr;gap:34px 0;min-height:0}.zahl{margin-top:6px}.sub{font-size:16px;margin:0;min-height:22px}
@@ -270,7 +270,7 @@ function startGame(){
 function ohneGleiche(r){const o=[];r=[...r];while(r.length){const i=r.findIndex(x=>x.v!==o.at(-1)?.v);if(i<0)break;o.push(r.splice(i,1)[0])}return o}
 function startKlassik(c,all,was,old){
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
-  H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,sub:c.s,src:c.src,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
+  H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,sub:c.s,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
   gesehen();H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 // Nur wirklich gezeigte Begriffe gelten als gespielt
@@ -286,7 +286,7 @@ function kPruef(){
 function kAufl(){
   const g=H.g,auf=g.l[g.i+1].v>g.l[g.i].v?1:-1,n=H.pl.filter(p=>p.out).length+1;g.res={};
   for(const p of dran()){const ok=g.tipps[p.id]===auf;g.res[p.id]=ok?1:0;if(ok)p.pts++;else if(--p.lives<1)p.out=n}
-  g.ph='aufl';H.end=Date.now()+4500;
+  g.ph='aufl';H.end=Date.now()+2500;const z=g.z;setTimeout(()=>{if(H?.g===g&&H.phase==='play'&&g.ph==='aufl'&&g.z===z){kNext();push()}},2500);
 }
 function kNext(){
   const g=H.g;if(kAus()){H.phase='end';return}
@@ -443,8 +443,7 @@ function klassik(){
   <div class="duell"><section class="links"><h2 class="${n(g.a.n)}">${e(g.a.n)}</h2>${such(g.a.n)}${zahl(g.a.v)}</section>
   <span class="vs ${auf&&ok!=null?ok?'ja':'nein':''}" aria-hidden="true">${auf&&ok!=null?ok?'✓':'✗':'VS'}</span>
   <section class="rechts"><h2 class="${n(g.b.n)}">${e(g.b.n)}</h2>${such(g.b.n)}${auf?zahl(g.b.v,'zaehl'):`<div class="kns">${knopf(1,g.hi)}${knopf(-1,g.lo)}</div><p class="sub">als ${e(g.a.n)}</p>`}<p class="wort ${auf&&ok!=null?ok?'gut':'schlecht':''}" role="status">${text}</p></section></div>
-  <div class="ppl">${S.pl.map(p=>{const r=g.res?.[p.id],w=g.wahl?.[p.id];return `<div class="pp ${lok&&p.id===g.turn?'on':''} ${auf&&r!=null?r?'rj':'rn':''} ${p.in&&(p.lives>0||r!=null)&&p.on&&!p.weg?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${auf&&r!=null?(w?w>0?'▲ ':'▼ ':'')+(r?'✓':'✗'):!auf&&!lok&&g.ab.includes(p.id)?'hat getippt':p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':p.weg?'pausiert':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`}).join('')}</div>
-  ${g.src?`<p class="quelle">Quelle: ${e(g.src)}</p>`:''}</div>`;
+  <div class="ppl">${S.pl.map(p=>{const r=g.res?.[p.id],w=g.wahl?.[p.id];return `<div class="pp ${lok&&p.id===g.turn?'on':''} ${auf&&r!=null?r?'rj':'rn':''} ${p.in&&(p.lives>0||r!=null)&&p.on&&!p.weg?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${auf&&r!=null?(w?w>0?'▲ ':'▼ ':'')+(r?'✓':'✗'):!auf&&!lok&&g.ab.includes(p.id)?'hat getippt':p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':p.weg?'pausiert':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`}).join('')}</div></div>`;
 }
 // Die gesuchte Zahl zählt beim Aufdecken hoch
 function zaehle(){
