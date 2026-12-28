@@ -90,19 +90,25 @@ function neuerBot(){const n=BOTS.find(b=>!H.pl.some(p=>p.raw==='Bot '+b));if(!n|
 function botDran(p,min,max,was=''){const m=(H.merk??={})[p.id]??={},k=H.z+was;if(m.k!==k){m.k=k;m.ab=Date.now()+(min+Math.random()*(max-min))*1000}return Date.now()>=m.ab}
 const botTut=(p,a)=>{G.act(p,a);G.weiter();push()};
 const botsDa=()=>H.pl.filter(p=>p.bot&&p.in);
-function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;G.neu();push()}
+function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;H.sn=[];G.neu();push()}
 function schluss(){H.phase='end';H.g=null;H.end=0;H.z++}
 function toLobby(){H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
 // Noch nie gespielte Inhalte zuerst, danach die, die am längsten her sind. Gilt auch über neue Lobbys hinweg.
 function ziehe(liste,id,anz){
  const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1,l=mix(liste).sort((a,b)=>(was[id(a)]||0)-(was[id(b)]||0)).slice(0,anz);
- for(const x of l)was[id(x)]=nr;store.set('seen',was);return mix(l);
+ for(const x of l)was[id(x)]=nr;store.set('seen',was);(H.sn??=[]).push(...l.map(id));return mix(l);
+}
+// Am Ende einer Partie merken sich alle Mitspieler, was dran war. So wiederholt sich auch dann nichts, wenn beim nächsten Mal jemand anderes die Lobby öffnet.
+let snZ='';
+function merkeGesehen(s){
+ if(TV||s.phase!=='end'||!Array.isArray(s.sn)||snZ===s.code+s.rd)return;snZ=s.code+s.rd;
+ const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1;for(const x of s.sn.slice(0,400))if(typeof x==='string'&&x.length<300)was[x]=nr;store.set('seen',was);
 }
 // Phasen, die nur kurz etwas zeigen und dann von selbst weitergehen: dort läuft kein Zeitbalken
 const KURZ=['laden','aufl','faufl','raus','plopp','sieger'];
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
  pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
- g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
+ g:H.g?G.sicht():null,...(H.phase==='end'&&H.sn?.length?{sn:H.sn}:{}),...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);if(LOKAL)lokalStand();S=pub();dead=Date.now()+S.left;gesendet=Date.now();net?.send({t:'state',s:S});store.set(LOKAL?'save-lokal':'save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
@@ -177,7 +183,7 @@ function link(){
     if(IST_LOBBY){if(m.s.adm===me||(S&&m.s.adm!==S.adm&&!zaehlt(m.s,S)))return;tot=0}
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=FIG.gut(p.f)});
     if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-    S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';
+    S=m.s;merkeGesehen(S);seen=Date.now();dead=seen+(S.left||0);msg='';
     const i=ich();if(TV);else if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
     draw()}
    else if(m.t==='voll'&&m.id===me&&!ich()){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}

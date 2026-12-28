@@ -587,5 +587,179 @@ Nenne eine App
 60 Bumble, Lovoo, Reddit, Threads, Bolt, Lime, Tier, FlixBus, Booking/Booking.com, Airbnb, Check24, Trade Republic, N26, Revolut, Klarna, Prime Video/Amazon Prime Video/Amazon Prime, Canva, CapCut, InShot, Teams/Microsoft Teams, Outlook, Word, Excel, OneDrive, Dropbox, Google Drive, Google Fotos, Kalender, Notizen, Uhr/Wecker, Taschenrechner, Kompass, Apple Pay/Wallet, Strava, MyFitnessPal, Yazio, Lidl Plus, Payback, Rewe, McDonald's, Kicker, OneFootball, Sky Go/Sky, DAZN, Joyn, RTL+, ARD Mediathek/ARD, ZDF Mediathek/ZDF, Waipu/Waipu.tv, Zattoo, SoundCloud, Deezer, Audible, Kindle, Wikipedia, Google Translate/Google Übersetzer, DeepL, Messenger/Facebook Messenger, Hinge, Too Good To Go, Komoot, Waze, WarnWetter, NINA, Katwarn, Tagesschau, Spiegel, Bild, Kik, Claude, Gemini, Siri, App Store, Play Store, Photomath, ImmoScout24/Immobilienscout, AutoScout24, mobile.de, Clash of Clans, Clash Royale, Subway Surfers, Quizduell, Pokémon Go, Roblox, Among Us, Minecraft, Brawl Stars, Notion, Life360, Wolt, Uber Eats, FlightRadar24/Flightradar, Hevy
 85 Babbel, Anki, Headspace, Calm, 7Mind, Flo, Clue, Freeletics, Adidas Running/Runtastic, Garmin Connect, Fitbit, Polar Flow, Zepp, Health, Splitwise, Finanzguru, Outbank, Comdirect, ING, DKB, Sparkasse, Scalable Capital, Coinbase, Binance, Bitpanda, Bitvavo, Wise, Google Pay, SumUp, Doodle, Trello, Asana, Todoist, Any.do, TickTick, Bring!, Google Keep/Keep, Evernote, OneNote, GoodNotes, Obsidian, Slack, Webex, Jodel, Tumblr, Vero, Bluesky, Mastodon, Clubhouse, WeChat, Line, Viber, Threema, Wire, Grindr, Parship, ElitePartner, OkCupid, Badoo, Raya, Once, Lyft, Free Now, Sixt/Sixt Share, Miles/Miles Mobility, Share Now, Nextbike, Voi, BlaBlaCar, Trainline, Skyscanner, Kayak, Momondo, Expedia, Trivago, HRS, Tripadvisor, Yelp, OpenTable, TheFork, Chefkoch, Kitchen Stories, Cookidoo, Samsung Notes, Vivino, Untappd, YouTube Music, Tidal, Amazon Music, TuneIn, Radioplayer, Letterboxd, IMDb, JustWatch, Goodreads, Blinkist, Storytel, Pocket, Flipboard, Feedly, VSCO, Lightroom, Photoshop, Snapseed, Picsart, Facetune, Remini, Midjourney, Perplexity, Copilot, DeepSeek, Grok, GitHub, Firefox, Opera, Brave, DuckDuckGo, Edge, Ecosia, NordVPN, LastPass, 1Password, Bitwarden, Authenticator/Google Authenticator, ELSTER/MeinELSTER, AusweisApp, TK-App/TK, Jameda, Doctolib, Corona-Warn-App, Luca, DHL/Post & DHL, Hermes, Parcel, AliExpress, Etsy, Otto, About You, MediaMarkt, Ikea, H&M, dm, Mein dm, Edeka, Penny, Aldi Talk, Mein Magenta, Home/Apple Home, Philips Hue/Hue, SmartThings, Alexa/Amazon Alexa, Home Connect, Ring, Tado, Wordle, Candy Crush Saga, Angry Birds, Temple Run, Hay Day, Homescapes, Gardenscapes, Coin Master, Monopoly Go, Royal Match, Hearthstone, Fruit Ninja, Flappy Bird, Doodle Jump, Plants vs. Zombies, Geometry Dash, Stadt Land Fluss, Chess.com, Lichess, Finch
 100 Halide, Darkroom, Procreate, GarageBand, Koala Sampler, Ferrite, Overcast, Pocket Casts, Castro, Citymapper, Öffi, Transit, Organic Maps, OsmAnd, Maps.me, Peakfinder, Sky Guide, Stellarium, Star Walk, BirdNET, Flora Incognita, PlantNet, iNaturalist, Seek, Merlin Bird ID, Picture This, Vesselfinder, MarineTraffic, Windy, Windfinder, RegenRadar, Bergfex, Outdooractive, Alpenvereinaktiv, Locus Map, What3Words, Geocaching, Forest, Habitica, Streaks, Things, Drafts, Bear, Day One, Daylio, Zettlr, Structured, Toggl, YNAB, Splid, Tricount, Steady, Nebenan.de, Codecheck, Yuka, ToxFox, Stocard, Barcoo, WhoCallsMe, Truecaller, Tellows, Termux, Shortcuts/Kurzbefehle, Tasker, IFTTT, Pushover, Plex, Infuse, VLC, Kodi, Jellyfin, Steam Link, Moonlight, Delta, Locket, Gas, Yik Yak, Vine, Periscope, Musical.ly, Path, Foursquare, Swarm, Beli, Partiful, Marco Polo, Cash App, Venmo, Zelle, Robinhood, eToro, Alipay, Gojek, Grab, Rappi, Glovo, Cocktail Flow, Beanconqueror, Speak, Memrise, Busuu, Seterra, Peak, Lumosity, Elevate
-`;
+
+Nenne eine Stadt in Österreich
+10 Wien, Salzburg, Graz, Linz, Innsbruck
+30 Klagenfurt, Villach, Bregenz, St. Pölten/Sankt Pölten, Wels, Steyr, Dornbirn, Eisenstadt
+60 Kufstein, Krems, Bad Ischl, Schärding, Hallein, Baden, Wiener Neustadt, Leoben, Kitzbühel, Zell am See, Braunau, Lienz
+85 Rohrbach, Ried/Ried im Innkreis, Gmunden, Amstetten, Tulln, Feldkirch, Bludenz, Kapfenberg, Vöcklabruck, Freistadt, Melk, Wolfsberg, Spittal, Traun, Leonding
+100 Zwettl, Horn, Gmünd, Mistelbach, Hollabrunn, Judenburg, Knittelfeld, Bruck an der Mur/Bruck, Oberwart, Telfs, Schwechat, Klosterneuburg, Mödling, Ternitz, Neunkirchen, Enns, Marchtrenk, Hohenems, Lustenau
+
+Nenne eine Stadt in Spanien
+10 Madrid, Barcelona, Palma/Palma de Mallorca, Valencia
+30 Sevilla, Málaga, Bilbao, Granada, Saragossa/Zaragoza, Alicante
+60 Córdoba, San Sebastián/Donostia, Toledo, Marbella, Santiago de Compostela, Cádiz, Pamplona, Salamanca, Benidorm, Girona, Santander
+85 Valladolid, Murcia, Vigo, Gijón, Oviedo, Burgos, León, Tarragona, Las Palmas, Santa Cruz de Tenerife/Santa Cruz, Almería, Huelva, Cartagena, Segovia, Ronda, Elche, Getafe, Villarreal
+100 Logroño, Lleida, Badajoz, Cáceres, Mérida, Ávila, Cuenca, Zamora, Lugo, Ourense, Pontevedra, A Coruña/La Coruña, Vitoria/Vitoria-Gasteiz, Jaén, Albacete, Castellón, Huesca, Soria, Teruel, Ceuta, Melilla, Tarifa, Algeciras, Jerez/Jerez de la Frontera, Badalona, Sabadell, Hospitalet
+
+Nenne eine Stadt in Frankreich
+10 Paris, Marseille, Lyon, Nizza
+30 Straßburg, Bordeaux, Toulouse, Cannes, Lille, Nantes
+60 Montpellier, Metz, Reims, Rennes, Monaco, Le Havre, Avignon, Colmar, Mülhausen/Mulhouse, Calais, Saint-Tropez, Nancy, Dijon, Grenoble, Le Mans
+85 Toulon, Brest, Rouen, Orléans, Tours, Nîmes, Arles, Lens, Lourdes, Versailles, Limoges, Caen, Clermont-Ferrand, Saint-Étienne/St. Etienne, Aix-en-Provence, Dünkirchen, Annecy, Biarritz, Perpignan
+100 Amiens, Angers, Besançon, Poitiers, La Rochelle, Pau, Bayonne, Troyes, Chartres, Verdun, Ajaccio, Bastia, Antibes, Fréjus, Béziers, Narbonne, Carcassonne, Valence, Chambéry, Épinal, Auxerre, Lorient, Quimper, Vannes, Belfort, Cherbourg
+
+Nenne ein bayerisches Gericht oder eine bayerische Spezialität
+10 Weißwurst/Weißwürste, Schweinebraten/Schweinsbraten, Breze/Brezen/Brezel, Leberkäse/Leberkäs
+30 Obatzda/Obazda/Obatzter, Knödel/Semmelknödel, Schweinshaxe/Haxe/Haxn, Hendl/Brathendl, Kaiserschmarrn, Apfelstrudel, Kartoffelsalat, Käsespätzle/Kässpatzen
+60 Kartoffelknödel, Leberknödelsuppe/Leberknödel, Dampfnudel/Dampfnudeln, Steckerlfisch, Wurstsalat, Radi/Rettich, Krautsalat, Blaukraut, Sauerkraut, Fleischpflanzerl, Schnitzel, Spanferkel, Pfannkuchensuppe, Bratwurst/Nürnberger Rostbratwurst, Bayerische Creme/Bayrisch Creme
+85 Tellerfleisch, Ente/Bauernente, Krustenbraten, Schäufele, Krapfen, Auszogne/Ausgezogene/Schmalzgebäck/Knieküchle, Zwetschgendatschi/Zwetschgenknödel, Reiberdatschi/Reiberdatschi mit Apfelmus/Kartoffelpuffer, Griebenschmalz, Regensburger/Regensburger Wurst, Wollwurst, Milzwurst, Stockwurst, Saure Zipfel, Leberspätzle, Griesnockerlsuppe/Grießnockerlsuppe, Prinzregententorte, Semmelschmarrn
+100 Schuxen, Kronfleisch, Saures Lüngerl/Lüngerl, Kalbsvögerl, Beuscherl, Pichelsteiner, Rohrnudel/Rohrnudeln, Brotsuppe, Biersuppe, Schwammerl/Schwammerlsuppe/Rahmschwammerl, Gwixte, Erdäpfelkas/Erdäpfelkäs, Blunzn/Blutwurst, Pressack, Hollerkücherl
+
+Nenne ein Getränk ohne Alkohol
+10 Wasser, Cola/Coca-Cola, Apfelschorle, Saft, Kaffee, Tee, Milch
+30 Fanta, Sprite, Orangensaft, Apfelsaft, Limonade/Limo, Kakao, Spezi, Eistee, Pepsi, Red Bull, Energydrink
+60 Mineralwasser, Traubensaft, Multivitaminsaft, Tomatensaft, Bionade, Tonic/Tonic Water, Ginger Ale, Bitter Lemon, Mezzo Mix, Club-Mate/Mate, Smoothie, Milchshake, Monster, Holunderschorle, Johannisbeerschorle, Kirschsaft, Ananassaft, Alkoholfreies Bier, Kiba
+85 Almdudler, Rhabarberschorle, Karottensaft, Ayran, Buttermilch, Hafermilch, Kokoswasser, Kombucha, Ginger Beer, Dr Pepper, Schwip Schwap, Capri-Sonne/Capri Sun, Malzbier, Matcha, Bubble Tea, Mangosaft, Lassi, Punica, Granini, Sinalco, Orangina, Maracujasaft, Grapefruitsaft, Molke, Volvic, Mountain Dew
+100 Kefir, Kwas/Kwass, Rivella, Horchata, Birkenwasser, Aloe-Vera-Saft/Aloe Vera, Mandelmilch, Sojamilch, Root Beer, Afri-Cola, Fritz-Kola, Powerade, Gatorade, Isostar, Sauerkrautsaft, Quittensaft, Birnensaft, Zitronensaft, Schweppes, Vita Cola, Bluna, Frucade, Switchel
+
+Nenne einen Schnaps, Likör oder eine Spirituose
+10 Wodka, Rum, Whisky/Whiskey, Gin, Tequila, Jägermeister
+30 Ouzo, Aperol, Baileys, Likör 43, Obstler, Sambuca, Berliner Luft, Absinth, Pfeffi/Pfefferminzlikör
+60 Campari, Malibu, Limoncello, Amaretto, Grappa, Cognac, Ramazzotti, Averna, Raki, Korn, Williams Christ/Williams/Birnenschnaps, Kirschwasser, Kahlúa, Bourbon, Cointreau, Eierlikör
+85 Mezcal, Cachaça, Calvados, Brandy, Weinbrand, Pernod, Pastis, Triple Sec, Blue Curaçao/Curacao, Marillenschnaps/Marillenbrand, Zwetschgenwasser/Pflaumenschnaps, Underberg, Fernet-Branca/Fernet, Kümmerling, Batida de Coco, Southern Comfort, Grand Marnier, Scotch, Bärwurz, Blutwurz, Haselnussschnaps, Küstennebel, Saurer Apfel, Wermut, Sake, Drambuie
+100 Pisco, Armagnac, Slibowitz/Sliwowitz, Aquavit/Akvavit, Chartreuse, Bénédictine, Cynar, Maraschino, Galliano, Frangelico, Soju, Baijiu, Metaxa, Enzian, Kümmel, Genever, Himbeergeist, Vogelbeerschnaps, Unicum, Becherovka, Arrak, Tia Maria, St. Germain, Midori, Chambord, Quittenbrand
+
+Nenne eine Rebsorte oder einen Wein
+10 Riesling, Rotwein, Weißwein, Merlot, Chardonnay, Rosé
+30 Sauvignon Blanc, Grauburgunder/Pinot Grigio, Lugana, Primitivo, Prosecco, Champagner, Spätburgunder/Pinot Noir, Silvaner
+60 Cabernet Sauvignon, Weißburgunder/Pinot Blanc, Grüner Veltliner/Veltliner, Dornfelder, Müller-Thurgau, Chianti, Rioja, Lambrusco, Sekt, Bordeaux, Zweigelt, Portwein, Trollinger, Glühwein
+85 Gewürztraminer/Traminer, Syrah/Shiraz, Tempranillo, Malbec, Montepulciano, Bacchus, Kerner, Lemberger/Blaufränkisch, Portugieser, Barolo, Chablis, Muskateller, Scheurebe, Sherry, Cava, Crémant, Schwarzriesling, Regent, Nero d’Avola, Sangiovese, Zinfandel, Vinho Verde, Côtes du Rhône, Burgunder, Beaujolais
+100 Grenache/Garnacha, Nebbiolo, Barbera, Carménère, Pinotage, Viognier, Chenin Blanc, Sémillon, Gutedel, Elbling, Huxelrebe, Cabernet Franc, Mourvèdre, Verdejo, Albariño, Vermentino, Soave, Amarone, Valpolicella, Brunello, Barbaresco, Sancerre, Tokajer, Retsina, Marsala, Madeira, Solaris, Johanniter, Glera
+
+Nenne eine Soße oder einen Dip
+10 Ketchup, Mayonnaise/Mayo, Senf, Tomatensoße, Barbecuesoße/BBQ/BBQ-Soße, Bratensoße
+30 Sojasoße, Knoblauchsoße, Zaziki/Tzatziki, Guacamole, Bolognese, Pesto, Currysoße, Cocktailsoße, Tabasco, Aioli, Sauce hollandaise/Hollandaise
+60 Süßsauersoße/Süß-Sauer, Remoulade, Hummus, Carbonara, Sour Cream, Salsa, Joghurtsoße, Käsesoße, Pfeffersoße, Jägersoße, Sriracha, Sweet Chili, Béchamel/Bechamel, Rahmsoße, Teriyaki, Worcestersoße/Worcestershiresauce, Kräuterquark
+85 Honig-Senf-Soße, Paprikasoße, Sauce béarnaise/Bernaise/Béarnaise, Burgersoße, Arrabbiata, Alfredo, Samuraisoße, Sahnesoße, Erdnusssoße/Satay, Vinaigrette, Hoisin, Austernsoße, Fischsoße, Caesar-Dressing, Ranch, Tahini, Cumberlandsoße, Minzsoße, Meerrettich, Relish, Vanillesoße, Karamellsoße, Dillsoße, Grüne Soße, Pico de Gallo
+100 Chimichurri, Mole, Ajvar, Harissa, Chutney, Mojo, Romesco, Tapenade, Raita, Ponzu, Gochujang, Bagna cauda, Velouté, Gribiche, Baba Ganoush, Skordalia, Salsa Verde, Sambal/Sambal Oelek, Toum, Piri-Piri
+
+Nenne einen Brotaufstrich oder Brotbelag
+10 Nutella, Marmelade, Butter, Käse, Honig, Wurst, Salami, Schinken
+30 Frischkäse, Leberwurst, Erdnussbutter, Philadelphia, Streichkäse, Margarine, Teewurst, Obatzda/Obazda, Lyoner
+60 Hummus, Avocado, Mett, Ei/Eier, Gouda, Quark, Schmalz, Konfitüre, Tomate, Gurke, Nougatcreme/Nuss-Nougat-Creme, Lachs, Thunfisch, Speck, Mortadella, Camembert, Eiersalat, Fleischsalat, Remoulade
+85 Mandelmus, Pflaumenmus/Powidl, Kräuterbutter, Kräuterquark, Lemon Curd, Biscoff/Speculoos/Lotus-Creme, Marshmallow Fluff, Schokostreusel/Hagelslag, Bratwurst, Roastbeef, Pesto, Putenbrust, Sülze, Pressack, Radieschen, Schnittlauch, Zuckerrübensirup, Apfelkraut, Griebenschmalz, Mozzarella
+100 Vegemite, Marmite, Tapenade, Rillettes, Ajvar, Tahini, Matjes, Kaviar, Corned Beef, Krautsalat, Kürbiskernaufstrich, Dulce de Leche, Ahornsirup, Linsenaufstrich, Handkäse, Aspik
+
+Nenne ein Gericht aus Italien
+10 Pizza, Spaghetti Bolognese/Bolognese, Lasagne, Tiramisu, Spaghetti Carbonara/Carbonara
+30 Risotto, Ravioli, Gnocchi, Bruschetta, Tortellini, Caprese/Tomate-Mozzarella, Panna cotta, Cannelloni, Minestrone
+60 Vitello tonnato, Carpaccio, Calzone, Focaccia, Saltimbocca, Aglio e Olio/Spaghetti Aglio e Olio, Penne Arrabbiata/Arrabbiata, Antipasti, Spaghetti Napoli/Napoli, Gelato/Eis, Spaghetti alle Vongole/Vongole, Pesto/Pasta al Pesto
+85 Ossobuco, Cacio e Pepe, Amatriciana, Arancini, Cannoli, Panettone, Zabaione, Polenta, Parmigiana, Tartufo, Affogato, Porchetta, Tramezzini, Panini, Puttanesca, Crostini, Frittata, Scaloppine
+100 Ribollita, Pasta e Fagioli, Caponata, Panzanella, Orecchiette, Cotoletta alla Milanese/Cotoletta, Piadina, Gricia, Bistecca Fiorentina/Bistecca, Sfogliatelle, Cassata, Supplì, Farinata, Bagna cauda, Trippa, Granita, Semifreddo, Acquacotta, Tortelloni
+
+Nenne einen Film mit einer Zahl im Titel
+10 101 Dalmatiner, Sieben, 007 – Lizenz zum Töten/Lizenz zum Töten, Schneewittchen und die sieben Zwerge, 300
+30 2001: Odyssee im Weltraum/2001/Odyssee im Weltraum, 8 Mile, Die zwei Türme/Der Herr der Ringe: Die zwei Türme, 2012, Ocean’s Eleven/Oceans Eleven, Apollo 13, The Sixth Sense/Sixth Sense, Shades of Grey/Fifty Shades of Grey
+60 Ocean’s Twelve/Oceans Twelve, Ocean’s Thirteen/Oceans Thirteen, 21, 21 Jump Street, 22 Jump Street, 12 Years a Slave, The Hateful Eight/Hateful Eight, District 9, 28 Days Later, Die zwölf Geschworenen, 50 erste Dates, Zwei Glorreiche Halunken, 1917, Toy Story 3, Kill Bill 2/Kill Bill: Volume 2
+85 127 Hours, 21 Gramm, 12 Monkeys, 28 Weeks Later, The 40-Year-Old Virgin/Jungfrau (40) männlich sucht, Vier Hochzeiten und ein Todesfall, Die fabelhaften Vier/Fantastic Four, 10 Dinge die ich an dir hasse, 96 Hours/Taken, 1984, Zwei vom alten Schlag, 13 Hours, Number 23, Die glorreichen Sieben, Das fünfte Element, Nummer 5 lebt, 7 Zwerge/7 Zwerge – Männer allein im Wald, 100 Dinge
+100 8½/Achteinhalb, Fahrenheit 451, Three Billboards, Thirteen Days, 500 Days of Summer, 25 Stunden, 9½ Wochen, Sieben Leben, Sieben Jahre in Tibet, Die sieben Samurai, U-571, K-19, Area 51, Ronin 47/47 Ronin, 10 Cloverfield Lane, 1408, Super 8
+
+Nenne einen James-Bond-Film
+10 Casino Royale, Skyfall, Goldfinger, Spectre
+30 Keine Zeit zu sterben, Ein Quantum Trost, GoldenEye, Stirb an einem anderen Tag, Der Mann mit dem goldenen Colt
+60 James Bond jagt Dr. No/Dr. No, Liebesgrüße aus Moskau, Feuerball, Moonraker/Moonraker – Streng geheim, Der Morgen stirbt nie, Die Welt ist nicht genug, Octopussy, Der Spion der mich liebte
+85 Man lebt nur zweimal, Diamantenfieber, Leben und sterben lassen, Lizenz zum Töten, Der Hauch des Todes, Im Angesicht des Todes, In tödlicher Mission
+100 Im Geheimdienst Ihrer Majestät, Sag niemals nie
+
+Nenne eine Figur aus Der Herr der Ringe oder Der Hobbit
+10 Frodo, Gandalf, Gollum/Smeagol, Legolas, Aragorn, Sauron
+30 Sam/Samweis, Bilbo, Gimli, Saruman, Arwen, Boromir, Pippin, Merry, Elrond
+60 Galadriel, Éowyn/Eowyn, Théoden/Theoden, Faramir, Smaug, Thorin/Thorin Eichenschild, Baumbart, Éomer/Eomer, Schattenfell, Isildur, Der Balrog/Balrog, Kankra
+85 Denethor, Gríma/Schlangenzunge/Grima Schlangenzunge, Balin, Radagast, Bard, Tauriel, Thranduil, Tom Bombadil, Kili, Fili, Dwalin, Haldir, Bombur, Beorn, Lurtz, Gothmog, Celeborn, Der Hexenkönig/Hexenkönig, Azog
+100 Glorfindel, Morgoth, Goldbeere, Gil-galad, Elendil, Rosie/Rosie Hüttinger, Gloin, Oin, Ori, Dori, Nori, Bifur, Bofur, Lutz, Gamling, Háma, Butterblume/Gerstenmann Butterblume, Déagol, Celebrían, Bolg
+
+Nenne eine Figur aus Game of Thrones
+10 Jon Snow/Jon Schnee, Daenerys/Daenerys Targaryen/Khaleesi, Tyrion/Tyrion Lennister, Cersei, Arya, Ned Stark/Eddard Stark
+30 Sansa, Jaime, Joffrey, Bran, Robb, Hodor, Brienne, Khal Drogo/Drogo, Der Hund/Sandor Clegane/The Hound, Der Nachtkönig/Nachtkönig, Der Berg/Gregor Clegane
+60 Samwell/Samwell Tarly/Sam, Theon/Theon Graufreud, Tywin, Catelyn, Melisandre, Stannis, Kleinfinger/Petyr Baelish/Littlefinger, Varys, Ramsay/Ramsay Bolton, Davos, Jorah/Jorah Mormont, Ygritte, Tormund, Robert Baratheon/Robert, Bronn, Missandei, Margaery
+85 Grauer Wurm, Oberyn/Oberyn Martell, Podrick, Rickon, Gendry, Roose Bolton, Walder Frey, Olenna, Viserys, Euron, Asha/Yara, Tommen, Myrcella, Goldy/Gilly, Shireen, Der Hohe Spatz/Hoher Spatz, Lyanna Mormont, Jaqen H’ghar/Jaqen, Benjen, Renly, Loras
+100 Daario, Osha, Ellaria/Ellaria Sand, Beric/Beric Dondarrion, Thoros, Qyburn, Pycelle, Janos Slynt, Jeor Mormont, Maester Aemon/Aemon, Alliser Thorne, Meera Reet/Meera, Jojen, Edmure Tully, Lysa/Lysa Arryn, Hot Pie/Heiße Pastete, Shae, Talisa, Mance Rayder, Balon, Randyll Tarly, Rhaegar, Septa Unella, Syrio Forel
+
+Nenne einen Champion aus League of Legends
+10 Ahri, Yasuo, Teemo, Lux, Garen, Jinx, Ashe
+30 Zed, Ezreal, Lee Sin, Vayne, Darius, Master Yi, Caitlyn, Vi, Miss Fortune, Thresh, Akali, Katarina, Blitzcrank, Annie, Tryndamere, Yone, Kai’Sa/Kaisa, Draven
+60 Jhin, Morgana, Leona, Syndra, Ekko, Fizz, Veigar, Warwick, Nasus, Renekton, Riven, Fiora, Irelia, Camille, Singed, Malphite, Amumu, Rammus, Nidalee, Kha’Zix/Khazix, Rengar, Soraka, Janna, Nami, Sona, Lulu, Pyke, Senna, Lucian, Twitch, Tristana, Samira, Sett, Viego, Jax, Shaco, Volibear, LeBlanc/Le Blanc, Orianna, Viktor, Diana, Kayn, Aatrox, Mordekaiser, Sylas, Sivir, Xayah, Rakan
+85 Shen, Kennen, Gragas, Udyr, Olaf, Trundle, Hecarim, Nocturne, Evelynn, Elise, Kindred, Graves, Karthus, Cassiopeia, Brand, Zyra, Xerath, Vel’Koz/Velkoz, Lissandra, Malzahar, Anivia, Ryze, Swain, Vladimir, Kassadin, Zoe, Neeko, Aphelios, Zeri, Kalista, Kog’Maw/Kogmaw, Varus, Alistar, Braum, Nautilus, Bard, Karma, Zilean, Yuumi, Seraphine, Renata/Renata Glasc, Gwen, Lillia, Illaoi, Gangplank, Gnar, Kled, Poppy, Sion, Cho’Gath/Chogath, Dr. Mundo/Mundo, Ornn, Jayce, Kayle, Urgot, Quinn, Heimerdinger, Rumble, Pantheon, Wukong, Jarvan IV/Jarvan, Xin Zhao, Vex, Akshan, Briar, Milio, Naafiri, Nilah, Bel’Veth/Belveth, K’Sante/Ksante, Hwei, Smolder, Aurora, Ambessa, Mel
+100 Skarner, Zac, Ivern, Rell, Rek’Sai/Reksai, Taliyah, Azir, Aurelion Sol, Galio, Corki, Ziggs, Taric, Tahm Kench, Maokai, Sejuani, Fiddlesticks, Nunu/Nunu und Willump, Yorick, Qiyana, Talon, Twisted Fate, Yunara, Zaahen
+
+Nenne ein Fabelwesen
+10 Einhorn, Drache, Vampir, Zombie, Hexe, Zwerg, Elfe/Elf, Riese, Fee
+30 Werwolf, Meerjungfrau, Troll, Kobold, Geist/Gespenst, Zauberer, Phönix, Yeti, Oger, Ork, Dämon
+60 Zentaur, Minotaurus, Nixe, Zyklop, Gnom, Greif, Pegasus, Engel, Teufel, Bigfoot, Wolpertinger, Hydra, Goblin, Loch-Ness-Monster/Nessie, Golem, Mumie, Kraken, Sirene
+85 Basilisk, Kerberos/Zerberus, Medusa/Gorgone, Harpyie, Chimäre, Sphinx, Faun, Satyr, Banshee, Ghul, Dschinn/Flaschengeist, Walküre, Hippogreif, Leviathan, Lindwurm, Klabautermann, Wichtel, Heinzelmännchen, Halbling/Hobbit, Alb/Nachtalb, Krampus, Chupacabra, Seeungeheuer
+100 Nymphe, Dryade, Sukkubus, Inkubus, Kelpie, Selkie, Leprechaun, Baba Jaga, Wendigo, Kappa, Kitsune, Tengu, Oni, Kentauride, Mantikor, Lamia, Nøkken/Nöck, Undine, Sylphe, Salamander, Wyvern, Tatzelwurm, Aufhocker, Perchta/Percht, Irrlicht, Roc, Garuda, Naga, Jackalope, Mothman
+
+Nenne eine Pokémon-Attacke oder einen Pokémon-Typ
+10 Feuer, Wasser, Pflanze, Elektro, Donnerblitz
+30 Drache, Psycho, Geist, Flug, Normal, Kampf, Eis, Gift, Gestein, Tackle, Flammenwurf, Käfer
+60 Boden, Unlicht, Stahl, Fee, Ruckzuckhieb, Hyperstrahl, Surfer, Kratzer, Glut, Aquaknarre, Rasierblatt, Solarstrahl, Erdbeben, Donnerschock, Eisstrahl, Donner, Blizzard, Fliegen
+85 Rankenhieb, Biss, Heuler, Hydropumpe, Feuersturm, Psychokinese, Spukball, Metronom, Platscher, Hypnose, Gesang, Rutenschlag, Stärke, Zerschneider, Kaskade, Sandwirbel, Egelsamen, Konfusion, Schlafpuder, Toxin, Drachenwut, Explosion, Finale, Donnerwelle, Eisenschweif, Seher, Erholung
+100 Drachenklaue, Traumfresser, Schwerttanz, Silberblick, Härtner, Fadenschuss, Blubbstrahl, Siedewasser, Nitroladung, Schattenstoß, Finsteraura, Matschbombe, Steinhagel, Steinkante, Nahkampf, Doppelteam, Agilität, Lichtschild, Reflektor, Walzer, Delegator, Horrorblick, Ampelleuchte, Zauberschein, Knuddler, Sternschauer, Aurasphäre, Fokusstoß, Sturzflug, Kreuzhieb
+
+Nenne eine Parfümmarke oder einen bekannten Duft
+10 Chanel/Chanel No. 5, Dior/Sauvage, Hugo Boss/Boss, Gucci, Calvin Klein, 1 Million/One Million/Paco Rabanne
+30 Joop/Joop!, Armani/Acqua di Giò, Versace/Eros, Yves Saint Laurent/YSL/Black Opium, Jean Paul Gaultier/Le Male, Davidoff/Cool Water, Lancôme/La vie est belle, Prada, 4711, Burberry, Dolce & Gabbana/Dolce und Gabbana/Light Blue
+60 Tom Ford, Creed/Aventus, Hermès/Terre d’Hermès, Azzaro, Axe, Playboy, Bruno Banani, Montblanc/Explorer, Givenchy, Lacoste, Diesel, Marc Jacobs/Daisy, Thierry Mugler/Mugler/Angel/Alien, Viktor & Rolf/Flowerbomb/Spicebomb, Valentino, Kenzo, Issey Miyake, Bvlgari/Bulgari, Carolina Herrera/Good Girl, Invictus, Cacharel
+85 Jo Malone, Xerjoff/Naxos, Maison Francis Kurkdjian/Baccarat Rouge 540/Baccarat Rouge, Byredo, Le Labo/Santal 33, Parfums de Marly/Layton, Montale, Mancera, Maison Margiela/Replica, Diptyque, Penhaligon’s, Narciso Rodriguez, Chloé, Jil Sander, Tommy Hilfiger, Ralph Lauren, Elizabeth Arden, Guerlain, Estée Lauder, Kilian, Lattafa, Acqua di Parma, Loewe, Hollister, Abercrombie & Fitch/Abercrombie, Cartier, Escada, Tabac, Old Spice, Kayali
+100 Simone Andreoli, Amouage, Nishane, Initio, Frederic Malle, Tiziana Terenzi, Roja/Roja Dove, Memo/Memo Paris, Zoologist, Nasomatto, Orto Parisi, Serge Lutens, Clive Christian, Bond No. 9, Escentric Molecules/Molecule 01, L’Artisan Parfumeur, Etat Libre d’Orange, Atelier Cologne, Essential Parfums, Juliette Has a Gun, Goldfield & Banks, Etro, Matiere Premiere, Armaf, Afnan, Rasasi, Al Haramain, BDK, Marc-Antoine Barrois
+
+Nenne etwas, das man in einem Supermarkt kaufen kann und das mit K beginnt
+10 Käse, Kaffee, Kartoffeln/Kartoffel, Karotten/Karotte, Kaugummi, Kekse/Keks, Ketchup
+30 Kiwi, Kirschen/Kirsche, Kuchen, Kakao, Knoblauch, Kohl, Kerzen/Kerze, Kinderriegel/Kinder Riegel, Kürbis, Katzenfutter, Küchenrolle, Kokosnuss
+60 Kräuter, Knödel, Kohlrabi, Klopapier, Kichererbsen, Kokosmilch, Kümmel, Kurkuma, Kresse, Krapfen, Kotelett, Kaviar, Korn, Kaki, Koriander, Knäckebrot, Kondome/Kondom, Kinder Bueno, KitKat, Knabberzeug, Kräuterbutter
+85 Kidneybohnen, Kapern, Kohlensäurewasser/Kohlensäure, Kloreiniger, Kondensmilch, Krabben, Krabbenchips, Kaiserschmarrn, Kefir, Kumquat, Klebeband, Kassler, Kroketten, Krautsalat, Kabeljau, Karamell, Kölsch, Kamillentee, Kleber, Konfitüre, Kaminholz, Kohle, Kühlakku, Kosmetiktücher, Kaffeefilter, Knorr
+100 Kaktusfeige, Karambole, Kochbananen, Kürbiskernöl, Kürbiskerne, Kartoffelstärke, Kandis, Kerbel, Kasseler, Kombucha, Kimchi, Krillöl, Kohlrouladen, Kochschinken, Kernseife, Katzenstreu, Kleiebrot, Korkenzieher, Krustenbrot, Königsberger Klopse, Kochsahne
+
+Nenne einen Vornamen für Jungen, der mit M beginnt
+10 Max, Michael, Markus/Marcus, Martin, Moritz, Matthias/Mathias, Maximilian, Manuel
+30 Marcel, Mario, Marc/Mark, Marco/Marko, Mohammed/Muhammad, Marvin, Mike/Maik, Manfred, Mats/Mads, Milan, Matteo/Mateo
+60 Mika, Marius, Magnus, Malte, Merlin, Mattis/Mathis, Marlon, Matti, Maurice, Mirko, Morten, Miguel, Marinus, Maxim, Mehmet, Mustafa, Murat, Mert
+85 Melvin, Milo, Miro, Moses, Mateusz, Marek, Mason, Mattheo, Merten, Mael, Marten, Marian, Marlin, Massimo, Mauro, Meinhard, Mick, Mirco, Mahmud/Mahmoud, Malik, Mustapha, Musa, Mikael, Mikhail, Morris, Moriz, Meik, Menno, Mitch, Miles, Mats Ole
+100 Makarios, Mandus, Marbod, Markward, Medard, Melchior, Meinolf, Meinrad, Mamadou, Mariano, Maddox, Marcin, Marvyn, Maurus, Micha, Michel, Modestus, Momo, Mortimer, Murdoch, Myron
+
+Nenne einen Vornamen für Mädchen, der mit L beginnt
+10 Laura, Lisa, Lena, Lea, Luisa/Louisa, Lina, Lara
+30 Leonie, Lilly/Lilli, Lia, Larissa, Linda, Luise/Louise, Lotte, Lucy, Laila/Leila/Layla
+60 Lorena, Leni, Luna, Lynn, Livia, Lara-Sophie, Lana, Liv, Lucia/Luzia, Liana, Lydia, Loreen, Lieselotte, Lou, Lotta, Liliana
+85 Leyla, Letizia, Leona, Levke, Leticia, Lavinia, Liane, Lidia, Lilian/Lillian, Loretta, Lola, Louna, Ludmilla, Lucie, Luana, Lore, Lisbeth, Lisa-Marie, Linn, Linea/Linnea, Lauren, Lenia, Lilith, Lorin, Lucille
+100 Laetitia, Lamia, Laurentia, Leandra, Leda, Leontine, Lenka, Lenore, Leokadia, Leopoldine, Lucinda, Lucrezia, Ludwiga, Lyra, Lioba, Lisanne, Ljudmila, Lorraine, Lale, Lamya
+
+Nenne etwas, das man auf eine Bergwanderung mitnimmt
+10 Rucksack, Wasser/Trinken/Wasserflasche, Wanderschuhe/Bergschuhe, Brotzeit/Essen/Proviant, Handy, Jacke/Regenjacke
+30 Sonnencreme, Sonnenbrille, Wanderstöcke/Stöcke, Karte/Wanderkarte, Mütze/Kappe/Hut, Pflaster/Blasenpflaster, Erste-Hilfe-Set/Verbandszeug, Geld, Kamera, Müsliriegel/Riegel, Ersatzkleidung/Wechselkleidung
+60 Taschenlampe/Stirnlampe, Taschenmesser/Messer, Kompass, Socken, Obst/Apfel/Banane, Taschentücher, Fernglas, Schokolade, Powerbank, Schal, Handschuhe, Regenschirm, Thermoskanne, Bier, Ausweis, Hund, Freunde
+85 GPS/GPS-Gerät/Navi, Seil/Kletterseil, Rettungsdecke, Zelt, Schlafsack, Feuerzeug/Streichhölzer, Müllbeutel, Sitzkissen, Gamaschen, Helm, Karabiner, Klettersteigset, Handtuch, Klopapier, Hüttenschlafsack, Insektenspray, Traubenzucker, Pfeife, Isomatte, Campingkocher, Schmerztabletten, Alpenvereinsausweis
+100 Steigeisen, Eispickel, Höhenmesser, Biwaksack, Tape, Gipfelschnaps, Kartenspiel, Hirschtalg, Schnürsenkel, Schneeschuhe, Wasserfilter, Zeckenzange, Tütensuppe, Drohne, Kinderkraxe/Kraxe, Magnesium, Merinowäsche/Merinoshirt, Grödel, Skizzenbuch, Lippenpflege/Labello
+
+Nenne etwas, das zu Weihnachten gehört
+10 Christbaum/Weihnachtsbaum/Tannenbaum, Geschenke/Geschenk, Plätzchen, Christkind, Weihnachtsmann, Kerzen/Kerze, Christbaumkugeln/Kugeln, Schnee
+30 Adventskalender, Adventskranz, Krippe, Glühwein, Lichterkette/Lichterketten, Lebkuchen, Nikolaus, Stern/Weihnachtsstern/Strohstern, Rentier/Rentiere, Lametta, Weihnachtsmarkt/Christkindlmarkt, Engel, Lieder/Weihnachtslieder
+60 Gans/Weihnachtsgans, Stollen/Christstollen, Familie, Kirche/Christmette/Mette, Zimt, Vanillekipferl, Räuchermännchen, Mistelzweig, Schlitten, Stiefel, Bratapfel, Spekulatius, Heiligabend, Raclette, Fondue, Kartoffelsalat mit Würstchen/Würstchen, Nussknacker, Wunschzettel, Punsch, Jesus/Jesuskind, Wichteln, Marzipan
+85 Maria und Josef/Maria/Josef, Zimtsterne, Makronen/Kokosmakronen, Weihnachtspyramide/Pyramide, Schwibbogen, Karpfen, Knecht Ruprecht, Krampus, Barbarazweig/Barbarazweige, Stille Nacht, Last Christmas, Kevin allein zu Haus/Kevin – Allein zu Haus, Nelken, Orangen, Mandarinen, Nüsse, Zuckerstange, Schneekugel, Christbaumspitze, Weihnachtsferien, Weihnachtsgeld, Ochs und Esel, Hirten, Heilige Drei Könige, Weihnachtspullover, Weihnachtskarte
+100 Weihrauch, Myrrhe, Gold, Dominosteine, Früchtebrot/Kletzenbrot, Elisenlebkuchen, Pfeffernüsse, Springerle, Bethmännchen, Feuerzangenbowle, Eierpunsch, Quempas, Oratorium/Weihnachtsoratorium, Herrnhuter Stern, Rauhnächte, Sternsinger, Julklapp, Eggnog, Sissi, Drei Haselnüsse für Aschenbrödel, Lichterbogen, Christrose, Bescherung
+
+Nenne etwas, das man auf dem Oktoberfest findet
+10 Bier/Maß, Dirndl, Lederhose/Lederhosen, Riesenrad, Bierzelt/Festzelt/Zelt, Hendl/Brathendl, Brezn/Breze/Brezen, Achterbahn
+30 Lebkuchenherz/Lebkuchenherzen, Gebrannte Mandeln, Karussell, Betrunkene/Besoffene, Touristen, Kellnerin/Bedienung, Blaskapelle/Musik, Zuckerwatte, Autoscooter, Polizei, Toiletten/Klo
+60 Geisterbahn, Kettenkarussell, Schießbude, Losbude/Lose, Steckerlfisch, Weißwurst, Obatzda, Bavaria/Bavaria-Statue, Sanitäter, Schweinshaxe/Haxe, Italiener, Maßkrug/Maßkrüge, Hau den Lukas, Käsespätzle, Radi/Rettich, Fahrgeschäfte, Tracht, Bierbank/Bierbänke, Kotzhügel, Prominente
+85 Olympia-Looping/Olympia Looping, Schottenhamel, Käfer/Käferzelt, Hacker/Hackerzelt/Himmel der Bayern, Augustiner, Schützenzelt/Schützen-Festzelt, Freefall/Free-Fall-Tower, Teufelsrad, Toboggan, Schichtl, Ochsenbraterei, Hofbräuzelt/Hofbräu, Löwenbräu, Paulaner, Spaten, Security, Taschendiebe, Ochs am Spieß, Oberbürgermeister, Oide Wiesn, Kinderwagen, Schokofrüchte, Wilde Maus
+100 Krinoline, Flohzirkus, Rutsche, Hexenschaukel, Fundbüro, Armbrustschützenzelt, Bräurosl, Fischer-Vroni, Weinzelt, Schmuckfuhrwerke/Brauereipferde, Hirschgarten, Charivari, Gamsbart, Haferlschuhe, Loferl, Trinkgeld, Bierzeichen/Biermarken, Schnupftabak, Kirchweih, Böllerschützen, Anstich
+
+Nenne ein Musical oder eine Oper
+10 Der König der Löwen/König der Löwen, Die Zauberflöte/Zauberflöte, Cats, Das Phantom der Oper/Phantom der Oper, Starlight Express, Tanz der Vampire
+30 Mamma Mia!/Mamma Mia, Carmen, Aida, Grease, Les Misérables, Die Eiskönigin/Eiskönigin, Tarzan, Hamilton, West Side Story, La Traviata, Elisabeth
+60 Wicked, Aladdin, Hair, Miss Saigon, Der fliegende Holländer, Der Barbier von Sevilla, Die Hochzeit des Figaro/Figaros Hochzeit, Don Giovanni, Tosca, Rigoletto, Nabucco, Ich war noch niemals in New York, We Will Rock You, Chicago, Cabaret, My Fair Lady, Jesus Christ Superstar, Evita, Die Schöne und das Biest, Mary Poppins, Hinterm Horizont, Tina/Tina Turner, Rocky, La Bohème
+85 Fidelio, Tristan und Isolde, Lohengrin, Tannhäuser, Parsifal, Der Freischütz, Madame Butterfly/Madama Butterfly, Turandot, Hänsel und Gretel, Billy Elliot, The Rocky Horror Show/Rocky Horror Picture Show, Anatevka, Mozart!, Rebecca, Kinky Boots, Moulin Rouge, Hercules, Pretty Woman, Bodyguard, Ku’damm 56, Der Schuh des Manitu, Die Walküre, Siegfried, Götterdämmerung, Das Rheingold, Otello, Falstaff, Così fan tutte, The Book of Mormon, Dear Evan Hansen
+100 Salome, Der Rosenkavalier, Elektra, Wozzeck, Lulu, Norma, Il trovatore/Der Troubadour, Un ballo in maschera/Ein Maskenball, Eugen Onegin, Boris Godunow, Pagliacci/Der Bajazzo, Cavalleria rusticana, Orpheus und Eurydike, Die Entführung aus dem Serail, Idomeneo, Hoffmanns Erzählungen, Der Liebestrank/L’elisir d’amore, Lucia di Lammermoor, Peter Grimes, Porgy and Bess, Oklahoma!, Kiss Me Kate, Gypsy, Rent, Spamalot, Avenue Q, Sweeney Todd, Hairspray, Six, Hadestown`;
 const FR=TEXT.trim().split(/\n\s*\n/).map(b=>{const[q,...z]=b.split('\n'),a=[];for(const l of z){const x=parseInt(l);for(const w of l.replace(/^\d+ /,'').split(', '))a.push({t:w.split('/')[0].trim().replace('¦','/'),w:w.split('/').map(s=>s.trim()),x})}return{q:q.replace(/^Nenne /,''),a}});

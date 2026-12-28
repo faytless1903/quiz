@@ -61,6 +61,31 @@ Wo hebt ein Flugzeug ab?|Flughafen|Bahnhof|Hafen|Parkhaus
 Welcher Körperteil pumpt das Blut?|Herz|Lunge|Magen|Leber
 Welches Meerestier hat acht Arme?|Krake|Delfin|Hai|Robbe
 Aus welcher Frucht wird Rotwein gemacht?|Traube|Banane|Melone|Ananas
+Welches Tier sagt „Quak“?|Frosch|Hase|Pferd|Igel
+Wie viele Ecken hat ein Quadrat?|4|3|5|6
+Womit schreibt man an eine Schultafel?|Kreide|Butter|Seife|Nagel
+Welcher Tag kommt nach Montag?|Dienstag|Mittwoch|Sonntag|Freitag
+Was zieht man über die Füße?|Socken|Mütze|Schal|Handschuhe
+Welche Farbe hat Gras normalerweise?|Grün|Blau|Rosa|Weiß
+Was macht man in einem Schwimmbad?|Schwimmen|Skifahren|Reiten|Pflügen
+Was isst ein Kaninchen gern?|Karotten|Steine|Schrauben|Kerzen
+Womit bezahlt man in Deutschland?|Euro|Dollar|Yen|Rubel
+Welches Tier lebt in einem Aquarium?|Fisch|Pferd|Adler|Igel
+Was kommt nach dem Blitz?|Donner|Schnee|Regenbogen|Mondschein
+Wer repariert Zähne?|Zahnarzt|Metzger|Friseur|Pilot
+Was fährt auf Schienen?|Zug|Traktor|Boot|Fahrrad
+Wie nennt man den Vater der Mutter?|Opa|Onkel|Neffe|Cousin
+Welche Jahreszeit ist die wärmste?|Sommer|Winter|Herbst|Frühling
+Womit hört man?|Ohren|Knie|Ellbogen|Haare
+Was findet man oben auf einer Pizza Salami?|Salami|Erdbeeren|Reis|Schokolade
+Wie heißt das runde Haus aus Schnee?|Iglu|Zelt|Burg|Hochhaus
+Was hat ein Baum, das im Herbst herunterfällt?|Blätter|Fenster|Räder|Knöpfe
+Womit löscht man seinen Durst?|Wasser|Sand|Salz|Mehl
+Welches Tier hat Streifen und jagt im Dschungel?|Tiger|Eisbär|Kuh|Schwan
+Welcher Buchstabe kommt nach dem C?|D|B|F|E
+Wie viele Jahre hat ein Jahrhundert?|100|10|50|1000
+Was trägt man bei einer Hochzeit traditionell am Finger?|Ring|Uhr|Kette|Krone
+Wie nennt man jemanden, der Brände bekämpft?|Feuerwehrmann|Postbote|Bäcker|Gärtner
 # 2
 Wie viele Bundesländer hat Deutschland?|16|14|15|17
 Welches ist das größte Tier der Welt?|Blauwal|Elefant|Walhai|Giraffe
@@ -122,6 +147,31 @@ Welcher deutsche See wird auch „Schwäbisches Meer“ genannt?|Bodensee|Chiems
 In welchem Gebäude tagt der Deutsche Bundestag?|Reichstag|Schloss Bellevue|Bundeskanzleramt|Rotes Rathaus
 Welche Insekten bauen große Hügel aus Tannennadeln?|Ameisen|Bienen|Heuschrecken|Libellen
 Bei welcher Sportart wirft man auf zehn Pins?|Bowling|Darts|Boccia|Curling
+Welches Tier ist auf dem Logo von Ferrari zu sehen?|Pferd|Stier|Löwe|Jaguar
+Welche Stadt ist die Hauptstadt von Italien?|Rom|Mailand|Neapel|Turin
+Wie heißt der rosa Seestern bei SpongeBob?|Patrick|Thaddäus|Gary|Plankton
+Welcher Monat hat manchmal nur 28 Tage?|Februar|April|Juni|November
+Aus welchem Land kommt der Döner ursprünglich als Gericht?|Türkei|Italien|Mexiko|Indien
+Wie viele Eier braucht man für ein halbes Dutzend?|6|12|5|10
+Welcher Käfer ist rot mit schwarzen Punkten und gilt als Glücksbringer?|Marienkäfer|Maikäfer|Hirschkäfer|Mistkäfer
+Wer ist der beste Freund von Asterix?|Obelix|Miraculix|Troubadix|Majestix
+Welcher Fluss fließt durch München?|Isar|Donau|Inn|Lech
+Welche Farbe hat ein Smaragd?|Grün|Rot|Blau|Gelb
+Wie heißt der Klempner in den Spielen von Nintendo?|Mario|Sonic|Link|Kirby
+Was ist die Hauptzutat von Pommes frites?|Kartoffeln|Mais|Reis|Karotten
+Wie viele Beine hat ein Insekt?|6|8|4|10
+Welcher Vogel ist das Symbol des Friedens?|Taube|Adler|Rabe|Pfau
+Wie heißt die Hauptstadt von Bayern?|München|Nürnberg|Augsburg|Regensburg
+Mit welcher Sportart wurde Roger Federer berühmt?|Tennis|Golf|Eishockey|Fußball
+Wie heißt der Fußballverein aus Dortmund?|Borussia|Eintracht|Fortuna|Arminia
+Wo steht das Brandenburger Tor?|Berlin|Potsdam|Hamburg|Dresden
+Welches Metall zieht ein Magnet an?|Eisen|Gold|Aluminium|Kupfer
+Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Saturn
+Welches Land hat die meisten Einwohner?|Indien|USA|Russland|Brasilien
+Wie nennt man ein Haus für Bücher zum Ausleihen?|Bibliothek|Apotheke|Galerie|Kanzlei
+Was misst man mit einer Waage?|Gewicht|Länge|Zeit|Temperatur
+Wie viele Minuten hat eine halbe Stunde?|30|15|45|60
+Was zeigt der Tachometer im Auto an?|Geschwindigkeit|Benzinstand|Öldruck|Temperatur
 # 3
 Welches Metall ist bei Zimmertemperatur flüssig?|Quecksilber|Zinn|Blei|Zink
 Wie heißt die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
@@ -183,6 +233,31 @@ Welches Tier ist das Wappentier Berlins?|Bär|Adler|Löwe|Pferd
 Welches Volk baute Machu Picchu?|Inka|Maya|Azteken|Olmeken
 Wie heißt der angeborene Mangel am Farbstoff Melanin?|Albinismus|Anämie|Rachitis|Skorbut
 Was bedeutet „a cappella“?|Gesang ohne Instrumente|Sehr schnell gespielt|Nur für Klavier|Mit großem Orchester
+Wie heißt die Hauptstadt von Portugal?|Lissabon|Porto|Faro|Madrid
+Welcher Regisseur drehte „Jurassic Park“?|Steven Spielberg|George Lucas|James Cameron|Ridley Scott
+In welchem Jahr sank die Titanic?|1912|1905|1918|1923
+Welches Land gewann die Fußball-WM 2014?|Deutschland|Argentinien|Brasilien|Spanien
+Wie heißt die Hauptstadt von Polen?|Warschau|Krakau|Danzig|Breslau
+Welcher Muskel sitzt an der Vorderseite des Oberarms?|Bizeps|Trizeps|Wadenmuskel|Zwerchfell
+Welches Gas atmen Pflanzen bei der Fotosynthese ein?|Kohlendioxid|Sauerstoff|Stickstoff|Helium
+Wer ist in der griechischen Sage die Göttin der Liebe?|Aphrodite|Hera|Athene|Artemis
+Welches Tier ist der größte lebende Affe?|Gorilla|Schimpanse|Orang-Utan|Pavian
+Wie viele Tage hat ein Schaltjahr?|366|365|364|367
+Aus welchem Land kommt der Käse Gouda?|Niederlande|Schweiz|Frankreich|Dänemark
+Was ist ein Sommelier?|Weinkellner|Hutmacher|Reitlehrer|Notar
+Wie heißt der Hauptcharakter in „Breaking Bad“?|Walter White|Saul Goodman|Hank Schrader|Tony Soprano
+Welche Stadt liegt an der Donau?|Regensburg|Würzburg|Erfurt|Kassel
+Was bedeutet das italienische Wort „Gelato“?|Speiseeis|Kuchen|Obst|Zucker
+Wie nennt man die Lehre vom Leben?|Biologie|Geologie|Psychologie|Theologie
+Aus welchem Material besteht ein Diamant?|Kohlenstoff|Silizium|Kalk|Quarz
+Welcher Kaiser krönte sich 1804 selbst?|Napoleon|Karl der Große|Wilhelm I.|Franz Joseph I.
+Welches Instrument hat normalerweise vier Saiten?|Geige|Gitarre|Harfe|Klavier
+Welches Tier ist auf dem Wappen von Bayern zu sehen?|Löwe|Bär|Adler|Pferd
+Welcher See grenzt an Deutschland, Österreich und die Schweiz?|Bodensee|Chiemsee|Genfersee|Gardasee
+Wie heißt das Gegenteil von „konvex“?|Konkav|Konform|Komplex|Konkret
+Wie viele Spieler hat eine Basketballmannschaft auf dem Feld?|5|6|7|4
+Welcher Fluss fließt durch London?|Themse|Severn|Seine|Rhein
+Was ist eine Mandoline in der Musik?|Zupfinstrument|Blasinstrument|Trommel|Tasteninstrument
 # 4
 Wie heißt die Hauptstadt von Neuseeland?|Wellington|Auckland|Christchurch|Dunedin
 Welches Element hat die Ordnungszahl 1?|Wasserstoff|Helium|Sauerstoff|Lithium
@@ -244,6 +319,31 @@ Wie heißt die japanische Kunst des Papierfaltens?|Origami|Ikebana|Bonsai|Kintsu
 In welchem Jahrhundert lebte Martin Luther, als er seine 95 Thesen veröffentlichte?|16. Jahrhundert|14. Jahrhundert|15. Jahrhundert|17. Jahrhundert
 Welches ist das kleinste Land der Welt nach Fläche?|Vatikanstadt|Monaco|San Marino|Nauru
 Wie heißt die Hauptstadt von Marokko?|Rabat|Casablanca|Marrakesch|Fès
+Wie heißt die Hauptstadt von Chile?|Santiago|Valparaíso|Lima|Montevideo
+Wer schrieb „Die Verwandlung“?|Franz Kafka|Stefan Zweig|Robert Musil|Joseph Roth
+In welchem Jahr endete der Dreißigjährige Krieg?|1648|1618|1698|1555
+Welches Element hat das Symbol Sn?|Zinn|Silber|Schwefel|Selen
+Wer malte „Der Schrei“?|Edvard Munch|Gustav Klimt|Paul Klee|Egon Schiele
+Welcher Berg ist der höchste Europas, wenn man den Kaukasus dazuzählt?|Elbrus|Mont Blanc|Matterhorn|Ararat
+Welcher Knochen heißt auf Lateinisch „Patella“?|Kniescheibe|Schlüsselbein|Schulterblatt|Steißbein
+Welche Stadt war Hauptstadt des Byzantinischen Reichs?|Konstantinopel|Athen|Ravenna|Antiochia
+Wer komponierte „Peer Gynt“?|Edvard Grieg|Jean Sibelius|Franz Liszt|Antonín Dvořák
+Welches Land hat die Hauptstadt Reykjavik?|Island|Grönland|Estland|Norwegen
+Was ist ein Haiku?|Kurzes japanisches Gedicht|Japanischer Tanz|Fischgericht|Kampfsport
+Welcher Film gewann 1998 elf Oscars?|Titanic|Braveheart|Gladiator|Forrest Gump
+Welche Währung hat Japan?|Yen|Won|Yuan|Baht
+Wer gründete Microsoft zusammen mit Bill Gates?|Paul Allen|Steve Jobs|Larry Page|Steve Ballmer
+Wie heißt das Fachwort für Bluthochdruck?|Hypertonie|Hypotonie|Anämie|Arthrose
+In welchem Land liegt die Stadt Timbuktu?|Mali|Marokko|Ägypten|Äthiopien
+Welcher Komponist schrieb „Eine kleine Nachtmusik“?|Wolfgang Amadeus Mozart|Joseph Haydn|Franz Schubert|Ludwig van Beethoven
+Was wird mit der Richterskala angegeben?|Stärke von Erdbeben|Windstärke|Lautstärke|Schärfe
+Welcher Römer gehörte zu den Mördern Cäsars?|Brutus|Augustus|Cicero|Marcus Antonius
+Wie heißt der Zeichner von „Donald Duck“, der Entenhausen prägte?|Carl Barks|Walt Kelly|Hergé|Charles M. Schulz
+Welcher Philosoph schrieb die „Kritik der reinen Vernunft“?|Immanuel Kant|Friedrich Nietzsche|G. W. F. Hegel|Arthur Schopenhauer
+Welche Insel gehört zu Griechenland?|Rhodos|Elba|Korsika|Menorca
+Was ist ein „Pangramm“?|Satz mit allen Buchstaben|Rundes Diagramm|Altes Gewichtsmaß|Wort ohne Vokale
+Welches dieser Tiere ist ein Nagetier?|Stachelschwein|Igel|Maulwurf|Spitzmaus
+Welches Metall steckt im roten Blutfarbstoff Hämoglobin?|Eisen|Kupfer|Zink|Magnesium
 # 5
 Welcher ist der einzige Bundesstaat der USA, dessen Name nur aus einer Silbe besteht?|Maine|Texas|Utah|Vermont
 Welches Element ist nach dem Dorf Ytterby in Schweden benannt?|Erbium|Europium|Scandium|Holmium
@@ -304,4 +404,29 @@ Wie heißt die Hauptstadt von Mikronesien?|Palikir|Majuro|Suva|Ngerulmud
 Wer schrieb das Theaterstück „Warten auf Godot“?|Samuel Beckett|Eugène Ionesco|Bertolt Brecht|Harold Pinter
 Welcher römische Kaiser ließ im Norden Britanniens ab 122 n. Chr. einen Grenzwall bauen?|Hadrian|Trajan|Mark Aurel|Vespasian
 Welche chemische Verbindung ist als Lachgas bekannt?|Distickstoffmonoxid|Stickstoffdioxid|Kohlenmonoxid|Ammoniak
-Welches Buch ist die älteste erhaltene große Dichtung der Menschheit aus Mesopotamien?|Gilgamesch-Epos|Ilias|Mahabharata|Beowulf`;
+Welches Buch ist die älteste erhaltene große Dichtung der Menschheit aus Mesopotamien?|Gilgamesch-Epos|Ilias|Mahabharata|Beowulf
+Wie heißt die Hauptstadt von Suriname?|Paramaribo|Georgetown|Cayenne|Belmopan
+Wer schrieb „Die Pest“?|Albert Camus|Jean-Paul Sartre|Émile Zola|Marcel Proust
+In welchem Jahr wurde die Magna Carta besiegelt?|1215|1066|1314|1415
+Welches Element hat das Symbol Sb?|Antimon|Selen|Scandium|Samarium
+Wer war der zweite Mensch auf dem Mond?|Buzz Aldrin|Michael Collins|Alan Shepard|Pete Conrad
+Welcher Fluss ist der längste Europas nach der Wolga?|Donau|Rhein|Dnepr|Ural
+Welcher Maler schuf „Das Floß der Medusa“?|Théodore Géricault|Eugène Delacroix|Jacques-Louis David|Gustave Courbet
+Wie heißt der größte Mond des Neptun?|Triton|Oberon|Charon|Europa
+Welche Stadt war vor Ankara der Regierungssitz des Osmanischen Reichs?|Istanbul|Izmir|Bursa|Konya
+Welcher Dichter schrieb „Deutschland. Ein Wintermärchen“?|Heinrich Heine|Eduard Mörike|Theodor Storm|Joseph von Eichendorff
+Welcher Vertrag regelte 1920 die neuen Grenzen Ungarns?|Vertrag von Trianon|Vertrag von Versailles|Vertrag von Locarno|Vertrag von Rapallo
+Was ist die SI-Einheit der Stoffmenge?|Mol|Candela|Pascal|Tesla
+Welches Land grenzt nicht ans Meer?|Paraguay|Uruguay|Ecuador|Suriname
+Wer entdeckte 1781 den Planeten Uranus?|Wilhelm Herschel|Galileo Galilei|Edmond Halley|Johann Gottfried Galle
+Welche Oper stammt von Giacomo Puccini?|Tosca|Rigoletto|Fidelio|Carmen
+Wer war der letzte Zar von Russland?|Nikolaus II.|Alexander III.|Peter III.|Iwan IV.
+Wie heißt die Angst vor der Zahl 13?|Triskaidekaphobie|Agoraphobie|Akrophobie|Nomophobie
+Welcher Philosoph schrieb „Leviathan“?|Thomas Hobbes|John Locke|David Hume|Francis Bacon
+Welche Stadt war von 1920 bis 1939 als Freie Stadt weder Teil Deutschlands noch Polens?|Danzig|Königsberg|Stettin|Breslau
+Welches Volk gründete Tenochtitlan?|Azteken|Maya|Inka|Tolteken
+Wie heißt die tiefste Männerstimme im Gesang?|Bass|Bariton|Tenor|Countertenor
+Welcher Nobelpreis wird in Oslo statt in Stockholm verliehen?|Frieden|Literatur|Medizin|Chemie
+Welcher Architekt entwarf die gläserne Pyramide am Louvre?|I. M. Pei|Norman Foster|Renzo Piano|Le Corbusier
+Wer schrieb „Ulysses“?|James Joyce|Oscar Wilde|Samuel Beckett|W. B. Yeats
+Welches Teilchen hat keine elektrische Ladung?|Neutron|Proton|Elektron|Positron`;

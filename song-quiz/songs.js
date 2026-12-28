@@ -119,7 +119,30 @@ const CATS=[
 2015 Bist du real|KC Rebell|Moé
 2018 Tamam Tamam|Summer Cem
 2018 Casanova|Summer Cem|Bausa
-2020 90-60-111|SHIRIN DAVID`},
+2020 90-60-111|SHIRIN DAVID
+2017 Bitte Spitte 5.0|RIN
+2017 Bros|RIN
+2018 Cataleya|Eno
+2019 Affalterbach|Shindy
+2018 DODI|Shindy
+2013 Panamera Flow|Shindy
+2018 Melodien|Capital Bra|Juju
+2019 Hardcore High|Juju
+2016 Mörder|Bonez MC|RAF Camora
+2016 An ihnen vorbei|Bonez MC|RAF Camora
+2018 Kokain|Bonez MC|RAF Camora;Gzuz
+2018 Was hast du gedacht|Gzuz
+2009 Beweg dein Arsch|Sido|Kitty Kat;Tony D
+1998 Hammerhart|Beginner|Absolute Beginner
+2003 Gustav Gans|Beginner|Absolute Beginner
+2000 Wie jetzt|Dynamite Deluxe
+2005 Aufstehn!|Seeed|Cee-Lo Green|Aufstehen
+2006 Schwinger|Seeed
+2019 Ticket|Seeed
+2014 Bad Chick|Cro
+2017 Unendlichkeit|Cro
+2010 Sekundenschlaf|Marteria|Peter Fox
+2017 Aliens|Marteria|Teutilla`},
 {id:'deutschpop',t:'Deutschpop',d:`1983 99 Luftballons|Nena
 1985 Rock Me Amadeus|Falco
 1984 Männer|Herbert Grönemeyer|Grönemeyer
@@ -232,7 +255,35 @@ const CATS=[
 2024 Tau mich auf|Zartmann
 2024 Wunder|AYLIVA|Apache 207;Apache
 2021 Drei Uhr Nachts|Mark Forster|LEA;Forster
-2021 Wer wenn nicht wir|Wincent Weiss`},
+2021 Wer wenn nicht wir|Wincent Weiss
+1998 Du trägst keine Liebe in dir|Echt
+1999 Weinst du|Echt
+1993 Alles nur geklaut|Die Prinzen
+1991 Millionär|Die Prinzen
+2001 Deutschland|Die Prinzen
+1992 Küssen verboten|Die Prinzen
+2011 Nur noch kurz die Welt retten|Tim Bendzko
+2011 Wenn Worte meine Sprache wären|Tim Bendzko
+2016 Keine Maschine|Tim Bendzko
+2010 Da müsste Musik sein|Wise Guys
+2014 Zuhause|Adel Tawil|Matisyahu
+2008 Wo fängt dein Himmel an?|Philipp Poisel
+2010 Froh dabei zu sein|Philipp Poisel
+2014 Wolke 4|Philipp Dittberner|Marv
+2015 Das ist dein Leben|Philipp Dittberner
+2001 Jetzt ist Sommer|Wise Guys
+2018 Je ne parle pas français|Namika|Black M
+2016 Kogong|Mark Forster
+2019 194 Länder|Mark Forster
+2017 Frische Luft|Wincent Weiss
+2015 Regenbogenfarben|Kerstin Ott
+1984 1000 und 1 Nacht (Zoom!)|Klaus Lage|Klaus Lage Band|Tausend und eine Nacht;1000 und 1 Nacht
+1987 Tausendmal du|Münchener Freiheit
+1981 Fred vom Jupiter|Andreas Dorau
+1983 Kleine Taschenlampe brenn|Markus|Nena
+1983 Bruttosozialprodukt|Geier Sturzflug
+1986 Kinder an die Macht|Herbert Grönemeyer
+2007 Stück vom Himmel|Herbert Grönemeyer`},
 {id:'deutschrock',t:'Deutschrock',d:`1988 Westerland|Die Ärzte|Ärzte
 1993 Schrei nach Liebe|Die Ärzte|Ärzte
 1998 Männer sind Schweine|Die Ärzte|Ärzte
@@ -285,7 +336,21 @@ const CATS=[
 1994 Es geht mir gut|Marius Müller-Westernhagen|Westernhagen
 1998 Wieder hier|Marius Müller-Westernhagen|Westernhagen
 1981 Verdamp lang her|BAP
-2004 Augen auf!|OOMPH!`},
+2004 Augen auf!|OOMPH!
+2001 Manchmal haben Frauen…|Die Ärzte||Manchmal haben Frauen
+1996 3-Tage-Bart|Die Ärzte||Drei-Tage-Bart
+2007 Lied vom Scheitern|Die Ärzte
+2012 zeiDverschwÄndung|Die Ärzte
+1990 Azzurro|Die Toten Hosen
+1996 Nichts bleibt für die Ewigkeit|Die Toten Hosen
+2002 Frauen dieser Welt|Die Toten Hosen
+2012 Draußen vor der Tür|Die Toten Hosen
+2004 Keine Lust|Rammstein
+2004 Mein Teil|Rammstein
+2009 Pussy|Rammstein
+2001 Links 2 3 4|Rammstein
+2005 Rette mich|Tokio Hotel
+2013 Schüsse in die Luft|Kraftklub`},
 {id:'pop',t:'Pop',d:`1983 Thriller|Michael Jackson
 1985 Material Girl|Madonna
 2005 Hung Up|Madonna
@@ -496,7 +561,100 @@ const CATS=[
 2025 Ordinary|Alex Warren
 2025 Golden|HUNTR/X|Huntrix;KPop Demon Hunters
 2025 The Fate of Ophelia|Taylor Swift
-2025 Abracadabra|Lady Gaga`},
+2025 Abracadabra|Lady Gaga
+1982 Come On Eileen|Dexys Midnight Runners
+1983 Karma Chameleon|Culture Club
+1983 Total Eclipse of the Heart|Bonnie Tyler
+1984 Holding Out for a Hero|Bonnie Tyler
+1984 Ghostbusters|Ray Parker Jr.
+1985 Live Is Life|Opus
+1986 Brother Louie|Modern Talking
+1985 Cheri, Cheri Lady|Modern Talking
+1986 Papa Don't Preach|Madonna
+1987 La Isla Bonita|Madonna
+1990 Vogue|Madonna
+1998 Frozen|Madonna
+1987 Heaven Is a Place on Earth|Belinda Carlisle
+1987 Bad|Michael Jackson
+1987 Smooth Criminal|Michael Jackson
+1995 Earth Song|Michael Jackson
+1995 They Don't Care About Us|Michael Jackson
+1988 Orinoco Flow|Enya
+1989 Eternal Flame|The Bangles
+1986 Walk Like an Egyptian|The Bangles
+1992 Would I Lie to You?|Charles & Eddie
+1993 Go West|Pet Shop Boys
+1987 It's a Sin|Pet Shop Boys
+1984 West End Girls|Pet Shop Boys
+1996 Lovefool|The Cardigans
+1997 Bitch|Meredith Brooks
+1998 Ray of Light|Madonna
+1999 Sing It Back|Moloko
+1996 2 Become 1|Spice Girls
+1999 Larger Than Life|Backstreet Boys
+2000 It Wasn't Me|Shaggy
+2000 Bye Bye Bye|*NSYNC|NSYNC
+2001 Because I Got High|Afroman
+2002 Sk8er Boi|Avril Lavigne
+2002 Dirrty|Christina Aguilera
+2002 Beautiful|Christina Aguilera
+2003 White Flag|Dido
+2004 This Love|Maroon 5
+2004 She Will Be Loved|Maroon 5
+2005 Bad Day|Daniel Powter
+2007 Bubbly|Colbie Caillat
+2008 Just Dance|Lady Gaga
+2008 Mercy|Duffy
+2008 So What|P!nk|Pink
+2001 Get the Party Started|P!nk|Pink
+2012 Try|P!nk|Pink
+2009 TiK ToK|Ke$ha|Kesha
+2009 Paparazzi|Lady Gaga
+2009 Alejandro|Lady Gaga
+2010 Grenade|Bruno Mars
+2010 The Lazy Song|Bruno Mars
+2012 Locked Out of Heaven|Bruno Mars
+2012 When I Was Your Man|Bruno Mars
+2011 Price Tag|Jessie J
+2011 Video Games|Lana Del Rey
+2012 Summertime Sadness|Lana Del Rey
+2011 Paradise|Coldplay
+2005 Fix You|Coldplay
+2000 Yellow|Coldplay
+2014 A Sky Full of Stars|Coldplay
+2012 Skyfall|Adele
+2012 Let Her Go|Passenger
+2011 The A Team|Ed Sheeran
+2014 Sing|Ed Sheeran
+2017 Galway Girl|Ed Sheeran
+2014 Stay with Me|Sam Smith
+2014 All About That Bass|Meghan Trainor
+2014 Stolen Dance|Milky Chance
+2014 Budapest|George Ezra
+2018 Shotgun|George Ezra
+2015 What Do You Mean?|Justin Bieber
+2015 Lush Life|Zara Larsson
+2016 7 Years|Lukas Graham
+2016 Cheap Thrills|Sia
+2016 Cake by the Ocean|DNCE
+2017 Attention|Charlie Puth
+2017 Look What You Made Me Do|Taylor Swift
+2017 What About Us|P!nk|Pink
+2018 no tears left to cry|Ariana Grande
+2018 In My Blood|Shawn Mendes
+2019 Sucker|Jonas Brothers
+2019 Memories|Maroon 5
+2019 Circles|Post Malone
+2018 lovely|Billie Eilish|Khalid
+2021 Happier Than Ever|Billie Eilish
+2021 deja vu|Olivia Rodrigo
+2021 abcdefu|GAYLE
+2022 Bad Habit|Steve Lacy
+2022 I Ain't Worried|OneRepublic
+2023 greedy|Tate McRae
+2023 What Was I Made For?|Billie Eilish
+2020 Pink Pony Club|Chappell Roan
+2024 Fortnight|Taylor Swift`},
 {id:'hiphop',t:'Rap international',d:`2002 Lose Yourself|Eminem
 2000 The Real Slim Shady|Eminem
 2002 Without Me|Eminem
@@ -574,7 +732,38 @@ const CATS=[
 2022 First Class|Jack Harlow
 2023 FE!N|Travis Scott|Playboi Carti
 2024 luther|Kendrick Lamar|SZA
-2021 Body|Russ Millions|Tion Wayne`},
+2021 Body|Russ Millions|Tion Wayne
+1993 Gin and Juice|Snoop Dogg|Snoop Doggy Dogg
+1993 It Was a Good Day|Ice Cube
+1994 Big Poppa|The Notorious B.I.G.|Biggie
+1997 Mo Money Mo Problems|The Notorious B.I.G.|Biggie;Puff Daddy
+1997 I'll Be Missing You|Puff Daddy|Faith Evans;Diddy
+1993 Whoomp! (There It Is)|Tag Team
+1998 It's Like That|Run-DMC|Jason Nevins;Run DMC
+1999 Forgot About Dre|Dr. Dre|Eminem
+2002 Cleanin' Out My Closet|Eminem
+2004 Mockingbird|Eminem
+2013 Rap God|Eminem
+2005 Hate It or Love It|The Game|50 Cent
+2004 Jesus Walks|Kanye West
+2008 Heartless|Kanye West
+2008 Lollipop|Lil Wayne
+2008 A Milli|Lil Wayne
+2008 Live Your Life|T.I.|Rihanna
+2010 Airplanes|B.o.B|Hayley Williams
+2011 Young, Wild & Free|Snoop Dogg|Wiz Khalifa;Bruno Mars
+2013 Started from the Bottom|Drake
+2018 In My Feelings|Drake
+2014 Trap Queen|Fetty Wap
+2017 DNA.|Kendrick Lamar
+2012 Swimming Pools (Drank)|Kendrick Lamar
+2018 This Is America|Childish Gambino
+2017 Gucci Gang|Lil Pump
+2016 Black Beatles|Rae Sremmurd
+2016 Bad and Boujee|Migos
+2017 Mask Off|Future
+2015 White Iverson|Post Malone
+2020 WHATS POPPIN|Jack Harlow`},
 {id:'rock',t:'Rock',d:`1975 Bohemian Rhapsody|Queen
 1977 We Will Rock You|Queen
 1978 Don't Stop Me Now|Queen
@@ -688,7 +877,58 @@ const CATS=[
 2021 ZITTI E BUONI|Måneskin
 2024 The Emptiness Machine|Linkin Park
 2023 Lost|Linkin Park
-2022 Black Summer|Red Hot Chili Peppers|RHCP`},
+2022 Black Summer|Red Hot Chili Peppers|RHCP
+1974 Killer Queen|Queen
+1979 Crazy Little Thing Called Love|Queen
+1986 A Kind of Magic|Queen
+1991 The Show Must Go On|Queen
+1980 You Shook Me All Night Long|AC/DC
+1976 T.N.T.|AC/DC||TNT
+1976 Go Your Own Way|Fleetwood Mac
+1977 Dreams|Fleetwood Mac
+1987 Everywhere|Fleetwood Mac
+1969 Whole Lotta Love|Led Zeppelin
+1969 Fortunate Son|Creedence Clearwater Revival|CCR
+1981 Start Me Up|The Rolling Stones|Rolling Stones
+1973 Angie|The Rolling Stones|Rolling Stones
+1984 Still Loving You|Scorpions
+1991 November Rain|Guns N' Roses
+1991 Don't Cry|Guns N' Roses
+1998 Whiskey in the Jar|Metallica
+1986 Master of Puppets|Metallica
+1991 The Unforgiven|Metallica
+1999 Otherside|Red Hot Chili Peppers
+1999 Scar Tissue|Red Hot Chili Peppers
+2002 By the Way|Red Hot Chili Peppers
+2006 Snow (Hey Oh)|Red Hot Chili Peppers
+1991 Lithium|Nirvana
+1993 Heart-Shaped Box|Nirvana
+2000 One Step Closer|Linkin Park
+2001 Crawling|Linkin Park
+2007 What I've Done|Linkin Park
+2004 Holiday|Green Day
+2004 Wake Me Up When September Ends|Green Day
+2000 Teenage Dirtbag|Wheatus
+2002 The Middle|Jimmy Eat World
+2003 In the Shadows|The Rasmus
+2003 Somewhere I Belong|Linkin Park
+2003 I Miss You|blink-182
+2005 Photograph|Nickelback
+2008 Human|The Killers
+2004 Somebody Told Me|The Killers
+2002 No One Knows|Queens of the Stone Age
+2007 The Pretender|Foo Fighters
+1999 Learn to Fly|Foo Fighters
+2006 Supermassive Black Hole|Muse
+2009 Uprising|Muse
+2003 Time Is Running Out|Muse
+2006 Hey There Delilah|Plain White T's
+2006 When You Were Young|The Killers
+2015 Ride|Twenty One Pilots
+2017 Thunder|Imagine Dragons
+2012 Demons|Imagine Dragons
+2021 Enemy|Imagine Dragons
+2016 Human|Rag'n'Bone Man`},
 {id:'dance',t:'Dance & EDM',d:`1993 What Is Love|Haddaway
 1992 Rhythm Is a Dancer|Snap!
 1993 Mr. Vain|Culture Beat
@@ -782,7 +1022,39 @@ const CATS=[
 2023 Miracle|Calvin Harris|Ellie Goulding
 2024 Move|Adam Port|Stryv;Malachiii
 2024 Somedays|Sonny Fodera|Jazzy;D.O.D
-2022 Ferrari|James Hype|Miggy Dela Rosa`},
+2022 Ferrari|James Hype|Miggy Dela Rosa
+1994 Eins, zwei, Polizei|Mo-Do
+1994 The Rhythm of the Night|Corona
+1998 Horny|Mousse T.|Hot 'N' Juicy
+1999 Kernkraft 400|Zombie Nation
+2000 It Feels So Good|Sonique
+2000 Freestyler|Bomfunk MC's
+2001 Castles in the Sky|Ian Van Dahl
+2001 Something|Lasgo
+2002 Heaven|DJ Sammy|Yanou;Do
+2006 Put Your Hands Up for Detroit|Fedde Le Grand
+2005 Every Time We Touch|Cascada||Everytime We Touch
+2009 Evacuate the Dancefloor|Cascada
+2010 Alors on danse|Stromae
+2013 Papaoutai|Stromae
+2011 Turn Me On|David Guetta|Nicki Minaj
+2011 Without You|David Guetta|Usher
+2014 Dangerous|David Guetta|Sam Martin
+2013 I Could Be the One|Avicii|Nicky Romero
+2014 The Nights|Avicii
+2013 You Make Me|Avicii
+2015 Waiting for Love|Avicii
+2017 Without You|Avicii|Sandro Cavazza
+2013 Reload|Sebastian Ingrosso|Tommy Trash;John Martin
+2013 Tsunami|DVBBS|Borgeous
+2014 Jubel|Klingande
+2015 Stole the Show|Kygo
+2017 It Ain't Me|Kygo|Selena Gomez
+2016 Don't Be So Shy (Filatov & Karas Remix)|Imany|Filatov & Karas|Don't Be So Shy
+2018 Friends|Marshmello|Anne-Marie|FRIENDS
+2018 Body|Loud Luxury
+2019 Post Malone|Sam Feldt|RANI
+2020 Lose Control|Meduza|Becky Hill;Goodboys`},
 {id:'rnb',t:'R&B und Soul',d:`1999 No Scrubs|TLC
 1995 Waterfalls|TLC
 1999 Say My Name|Destiny's Child|Beyoncé
@@ -860,7 +1132,37 @@ const CATS=[
 2023 Snooze|SZA
 2023 Water|Tyla
 2024 Saturn|SZA
-2022 Calm Down|Rema|Selena Gomez`},
+2022 Calm Down|Rema|Selena Gomez
+1968 I Say a Little Prayer|Aretha Franklin
+1965 I Can't Help Myself|Four Tops
+1967 Soul Man|Sam & Dave
+1972 Papa Was a Rollin' Stone|The Temptations
+1977 Easy|Commodores
+1992 I'm Every Woman|Whitney Houston
+1996 Un-Break My Heart|Toni Braxton
+1999 Bills, Bills, Bills|Destiny's Child
+2001 Bootylicious|Destiny's Child
+2001 U Got It Bad|USHER
+2002 Foolish|Ashanti
+2003 Baby Boy|Beyoncé|Sean Paul
+2003 Get Busy|Sean Paul
+2002 Gimme the Light|Sean Paul
+2005 Temperature|Sean Paul
+2006 Sexy Love|Ne-Yo
+2007 Hate That I Love You|Rihanna|Ne-Yo
+2007 With You|Chris Brown
+2011 Beautiful People|Chris Brown|Benny Benassi
+2010 Rude Boy|Rihanna
+2010 What's My Name?|Rihanna|Drake
+2010 Only Girl (In the World)|Rihanna
+2006 SOS|Rihanna
+2005 Pon de Replay|Rihanna
+2012 Stay|Rihanna|Mikky Ekko
+2012 Thinkin Bout You|Frank Ocean
+2016 Redbone|Childish Gambino
+2015 The Hills|The Weeknd
+2018 Call Out My Name|The Weeknd
+2016 Needed Me|Rihanna`},
 {id:'party',t:'Schlager & Party',d:`2013 Atemlos durch die Nacht|Helene Fischer||Atemlos
 1975 Er gehört zu mir|Marianne Rosenberg
 1974 Griechischer Wein|Udo Jürgens
@@ -926,7 +1228,20 @@ const CATS=[
 2002 Asereje|Las Ketchup||The Ketchup Song;Ketchup Song
 2010 Waka Waka (This Time for Africa)|Shakira|Freshlyground|Waka Waka
 2011 Ai Se Eu Te Pego|Michel Teló
-1997 Samba de Janeiro|Bellini`},
+1997 Samba de Janeiro|Bellini
+2007 Finger im Po, Mexiko|Mickie Krause
+1972 Ein bisschen Spaß muss sein|Roberto Blanco
+1976 Die kleine Kneipe|Peter Alexander
+1983 Jenseits von Eden|Nino de Angelo
+1982 Adios Amor|Andy Borg
+1999 Maschendrahtzaun|Stefan Raab|Truck Stop
+2000 Wadde hadde dudde da?|Stefan Raab
+2008 Sie liebt den DJ|Michael Wendler
+2001 Du hast mich tausendmal belogen|Andrea Berg
+1993 Kling Klang|Keimzeit
+1974 Theo, wir fahr'n nach Lodz|Vicky Leandros
+1989 Lambada|Kaoma
+1997 Tubthumping|Chumbawamba`},
 {id:'xmas',t:'Weihnachten',d:`1984 Last Christmas|Wham!|George Michael
 1994 All I Want for Christmas Is You|Mariah Carey
 1986 Driving Home for Christmas|Chris Rea

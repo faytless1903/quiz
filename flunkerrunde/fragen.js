@@ -152,4 +152,97 @@ Als was war YouTube laut seinen Gründern anfangs gedacht?|Dating-Seite;Dating;D
 Was verkaufte William Wrigley, bevor er mit Kaugummi reich wurde?|Seife;Backpulver;Seifen|Zahnbürsten;Schnürsenkel;Regenschirme
 Was stellte Nokia nach der Gründung 1865 her?|Papier;Zellstoff;Papiermasse;Toilettenpapier|Streichhölzer;Skier;Fischkonserven
 Welches Tier exportiert Australien ausgerechnet nach Saudi-Arabien?|Kamel;Kamele;Dromedar;Dromedare|Falke;Skorpion;Wüstenfuchs
+Was sammelt ein Tegestologe?|Bierdeckel;Bierfilze;Bierfilz;Untersetzer|Zuckertütchen;Flaschenöffner;Eintrittskarten
+Welche Tiere überqueren auf der Weihnachtsinsel jedes Jahr zu Millionen die Straßen?|Krabben;Krabbe;Rote Krabben;Landkrabben;Krebse;Krebs|Pinguine;Kröten;Ameisen
+Womit stopfte man früher die Lederhülle von Golfbällen aus?|Federn;Gänsefedern;Feder;Hühnerfedern|Pferdehaar;Sägespäne;Schafwolle
+Wie nennt man eine Gruppe Eulen auf Englisch, wörtlich übersetzt?|Parlament|Bibliothek;Universität;Mitternacht
+Was erfand Walter Hunt 1849, um kleine Schulden zu bezahlen?|Sicherheitsnadel;Sicherheitsnadeln|Korkenzieher;Reißzwecke;Schuhlöffel
+Welches Büroprodukt entstand, weil ein Klebstoff viel zu schwach geriet?|Post-it;Haftnotiz;Post-its;Haftnotizen;Klebezettel;Haftzettel|Tesafilm;Etiketten;Briefmarken
+Welches Küchengerät entstand, nachdem einem Ingenieur ein Schokoriegel in der Tasche schmolz?|Mikrowelle;Mikrowellenherd;Mikrowellenofen|Toaster;Kühlschrank;Thermoskanne
+Was konnte Superman in seinen ersten Comics noch nicht?|Fliegen;Flug|Durch Wände sehen;Schwimmen;Sprechen
+Welches Tier kann sich nicht übergeben?|Pferd;Pferde;Ratte;Ratten;Kaninchen|Hund;Kamel;Katze
+Was steckt lebendig im sardischen Käse „Casu Marzu“?|Maden;Made;Fliegenmaden;Larven;Würmer|Ameisen;Milben;Schnecken
+Was bedeutet der Name „Las Vegas“ auf Spanisch?|Die Wiesen;Wiesen;Die Auen;Auen|Die Sünden;Die Lichter;Die Sterne
+Was bedeutet der Name „Buenos Aires“?|Gute Lüfte;Gute Luft;Gute Winde|Schöne Häfen;Guter Morgen;Weite Ebene
+Was bedeutet das Wort „Muskel“ vom Lateinischen her?|Mäuschen;Maus;Kleine Maus|Kleines Seil;Knoten;Löwe
+Was bedeutet das französische Wort für Fledermaus, „chauve-souris“, wörtlich?|Kahle Maus;Glatzköpfige Maus;Kahlköpfige Maus|Nachtmaus;Fliegende Ratte;Ledermaus
+Welches Organ ist etwa so groß wie die eigene Faust?|Herz|Leber;Niere;Magen
+Was heißt das chinesische Wort für Computer wörtlich?|Elektrisches Gehirn;Elektrogehirn;Elektrohirn;Strom-Gehirn;Elektronengehirn|Rechnendes Fenster;Denkende Kiste;Zahlenmaschine
+Was heißt das chinesische Wort für Panda wörtlich?|Bärenkatze;Katzenbär;Bär-Katze;Große Bärenkatze|Bambusbär;Schattenbär;Nudelbär
+Was heißt das isländische Wort für Computer, „tölva“, etwa?|Zahlenprophetin;Zahlenseherin;Zahlenwahrsagerin;Zahlenhexe|Eisfenster;Denkstein;Schreibgeist
+Was machten Zuschauer im alten Rom, um Gladiatorenschweiß zu nutzen?|Als Schönheitsmittel;Kosmetik;Salbe;Als Creme;Hautcreme;Heilmittel|Als Suppe;Als Lampenöl;Als Klebstoff
+Wofür benutzten die alten Ägypter Honig neben dem Essen?|Wunden;Wundheilung;Wunden heilen;Einbalsamieren;Medizin|Haarfärben;Hausbau;Schmieröl für Wagen
+Was trugen Pestärzte in ihrer Schnabelmaske?|Kräuter;Gewürze;Blumen;Duftstoffe;Duftkräuter|Holzkohle;Essigschwämme;Weihwasser
+Welches Tier wurde im Ersten Weltkrieg mit Orden ausgezeichnet, weil es Nachrichten überbrachte?|Taube;Tauben;Brieftaube;Brieftauben|Esel;Frettchen;Falke
+Was wurde 1911 aus dem Louvre gestohlen und dadurch erst richtig weltberühmt?|Mona Lisa|Venus von Milo;Goldmaske;Krone Napoleons
+Welches Spielzeug wurde aus Versehen entdeckt, als eine Feder vom Regal fiel und die Treppe „hinunterlief“?|Slinky;Treppenläufer;Spirale;Treppenspirale;Regenbogenspirale|Jo-Jo;Kreisel;Flummi
+Welches Gebäck wurde laut Legende erfunden, weil ein Waffelverkäufer einem Eisverkäufer ohne Schalen half?|Eiswaffel;Eistüte;Eishörnchen;Waffeltüte;Eiswaffeln|Crêpe;Donut;Zimtschnecke
+Welcher Snack soll der Sage nach entstanden sein, weil ein Gast sich über zu dicke Bratkartoffeln beschwerte?|Kartoffelchips;Chips|Pommes;Kroketten;Rösti
+Was druckte man in den USA bis in die 1950er-Jahre auf Säcke mit Mehl, weil arme Familien daraus Kleidung nähten?|Muster;Blumen;Blumenmuster;Schnittmuster;Bunte Muster|Bibelverse;Kochrezepte;Tierbilder
+Was machen Wale der Art Buckelwal, um Fische einzukreisen?|Blasen;Luftblasen;Blasennetz;Blasen blasen|Schlamm aufwirbeln;Singen;Wellen schlagen
+Womit locken Laubenvogel-Männchen ihre Weibchen an?|Deko;Dekoration;Blaue Gegenstände;Blaue Dinge;Gebaute Laube;Laube;Nestbau|Gefangene Käfer;Trommeln;Purzelbäume
+Welches Tier spielt bei Gefahr tot und stinkt dabei sogar?|Opossum;Beutelratte;Opossums|Waschbär;Dachs;Marder
+Welches Tier verteidigt sich, indem es seine Eingeweide ausstößt?|Seegurke;Seegurken|Quallen;Igelfisch;Tausendfüßler
+Welcher Vogel kann rückwärts fliegen?|Kolibri;Kolibris|Specht;Falke;Meise
+Welches Tier hat rechteckige Pupillen?|Ziege;Ziegen;Schaf;Schafe;Krake;Oktopus|Eule;Wolf;Biber
+Welches Tier hat Zähne, die durch Eisen orange sind?|Biber|Pferd;Dachs;Fuchs
+Welches Tier wechselt oft sein Haus und bildet dafür mit Artgenossen eine Warteschlange nach Größe?|Einsiedlerkrebs;Einsiedlerkrebse|Schnecke;Biber;Höhleneule
+Welches Tier kann bis zu 100 Mal schneller zuschlagen, als wir blinzeln, und Aquarienglas zerbrechen?|Fangschreckenkrebs;Mantis-Garnele;Heuschreckenkrebs;Mantisgarnele|Hummer;Kugelfisch;Muräne
+Womit putzen sich manche Elefanten vor Sonnenbrand?|Schlamm;Sand;Staub;Matsch;Dreck|Blätter;Speichel;Kot
+Welches Tier ist mit dem Elefanten nah verwandt und nur so groß wie ein Kaninchen?|Klippschliefer;Schliefer|Murmeltier;Meerschweinchen;Erdferkel
+Was tun Kühe laut Studien, wenn ihre beste Freundin nicht da ist?|Stress haben;Gestresst sein;Sie sind gestresst;Stress|Lauter muhen;Mehr Milch geben;Rückwärts laufen
+Wohin schauen grasende Kühe laut einer Auswertung von Satellitenbildern meistens?|Norden;Nach Norden;Nord-Süd;Norden oder Süden;Süden|Zum Bauernhof;Zur Sonne;Bergab
+Wie alt war der Junge, der 1905 aus Versehen das Eis am Stiel erfand?|11;Elf;11 Jahre;Elf Jahre|6;15;17
+Woran erkennen sich Pinguinpaare in riesigen Kolonien wieder?|Stimme;Ruf;Rufe;Stimmen;Laute|Geruch;Fußabdrücke;Tanz
+Welches Tier ist das Nationaltier von Australien neben dem Känguru auf dem Wappen?|Emu|Koala;Wombat;Schnabeltier
+Welches Lebensmittel darf in Japan nur von speziell geprüften Köchen zubereitet werden?|Kugelfisch;Fugu|Oktopus;Wal;Seeigel
+Was schenkt Norwegen der Stadt London jedes Jahr zum Dank für die Hilfe im Zweiten Weltkrieg?|Weihnachtsbaum;Baum;Tannenbaum;Tanne;Fichte|Lachs;Goldmünze;Rentier
+Was darf man auf der Insel Sark im Ärmelkanal nicht fahren?|Auto;Autos;PKW|Fahrrad;Traktor;Kutsche
+Was trägt die Freiheitsstatue in der linken Hand?|Tafel;Tafeln;Buch;Schrifttafel;Inschriftentafel|Schwert;Waage;Schriftrolle
+Welchen Behälter voller Babysachen schenkt der finnische Staat werdenden Eltern?|Karton;Box;Pappkarton;Schachtel;Babybox;Kiste;Pappschachtel|Rucksack;Schlitten;Kinderwagen
+Welche Farbe hatte das Weiße Haus ungefähr, bevor man es weiß anstrich?|Grau;Sandfarben;Beige;Sandstein|Rot;Gelb;Hellblau
+In welcher Farbe ist die Golden Gate Bridge offiziell gestrichen, wörtlich „International …“?|Orange|Rot;Kupfer;Rost
+Was wächst dem Eiffelturm im Sommer durch die Hitze?|Höhe;Länge;Er wird größer;Er wird höher;Zentimeter|Moos;Rost;Ein Riss
+Womit wurden die Steine der Chinesischen Mauer teilweise verbunden?|Klebreis;Reis;Reisbrei;Reismörtel|Bienenwachs;Eiweiß;Schweineblut
+Wofür waren Zimmerleute im Mittelalter in Venedig gefragt: Worauf steht die Stadt?|Holzpfähle;Holz;Pfähle;Holzpfählen;Baumstämme|Vulkangestein;Schiffswracks;Ziegelschutt
+Welche Zahl gilt in Italien als Unglückszahl statt der 13?|17;Siebzehn|4;7;9
+Welche Zahl lassen viele Gebäude in China und Japan bei Stockwerken aus?|4;Vier|8;6;14
+Was bringt man in Dänemark an Silvester vor die Türen der Freunde, zerbrochen?|Teller;Geschirr;Tassen|Eier;Kerzen;Flaschen
+Welche Farbe tragen viele Italiener an Silvester als Unterwäsche für Glück?|Rot|Gold;Weiß;Grün
+Was isst man in Spanien um Mitternacht an Silvester zu jedem Glockenschlag?|Weintrauben;Trauben;Weintraube;Traube|Oliven;Mandeln;Datteln
+Womit bewerfen sich Tausende im spanischen Buñol jedes Jahr?|Tomaten;Tomate|Wassermelonen;Eier;Mehlsäcke
+Was versteckt man in Norwegen an Heiligabend traditionell vor Hexen?|Besen|Spiegel;Schuhe;Kochlöffel
+Welches Tier versteckt sich in Polen und der Ukraine als Glücksbringer im Weihnachtsbaum?|Spinne;Spinnen;Spinnennetz|Maus;Igel;Marienkäfer
+Was tut die Figur „Caganer“ in katalanischen Weihnachtskrippen?|Kacken;Scheißen;Aufs Klo gehen;Sein Geschäft;Großes Geschäft;Kot|Schlafen;Weinen;Wein trinken
+Welches Gemüse soll laut einem deutsch-amerikanischen Brauch im Weihnachtsbaum versteckt werden?|Gurke;Essiggurke;Saure Gurke;Gewürzgurke;Weihnachtsgurke|Knoblauch;Karotte;Rosenkohl
+Was war 1935 in der ersten Getränkedose, die in den USA verkauft wurde?|Bier|Limonade;Tomatensaft;Milch
+Was verkaufte der erste bekannte Automat im alten Ägypten nach Heron von Alexandria?|Weihwasser;Wasser;Heiliges Wasser|Brot;Weihrauch;Lose
+Was verkaufte der Gründer von Avon an der Haustür, bevor er auf Parfüm kam?|Bücher;Buch|Seife;Bürsten;Kerzen
+Was stellte Toyota her, bevor es Autos baute?|Webstühle;Webmaschinen;Webstuhl|Klaviere;Reiskocher;Nähnadeln
+Was stellte LEGO in den Anfangsjahren vor den Plastiksteinen her?|Holzspielzeug;Spielzeug aus Holz;Leitern;Bügelbretter;Holz|Porzellanpuppen;Zinnsoldaten;Türklinken
+Was verkaufte Tiffany & Co. bei der Gründung 1837 vor allem?|Schreibwaren;Papier;Schreibwaren und Geschenke;Briefpapier|Hüte;Pelze;Kronleuchter
+Was baute BMW nach dem Ersten Weltkrieg vor den ersten Autos?|Motorräder;Motorrad;Flugzeugmotoren;Flugmotoren;Bremsen;Motoren|Pflüge;Kochtöpfe;Schlitten
+Welches Tier hat der Erfinder des Klettverschlusses bei einem Spaziergang dabei gehabt?|Hund|Esel;Ziege;Falke
+Was sollte das Getränk 7 Up in den Anfangsjahren wegen eines Zusatzstoffs verbessern?|Stimmung;Laune;Die Laune;Depressionen;Gemüt|Haarwuchs;Sehkraft;Verdauung von Käse
+Was tranken Kinder in Bayern und Franken früher morgens oft als Suppe?|Bier;Biersuppe|Most;Kaffee;Molke
+Welchen Beinamen trugen die Hunde Belka und Strelka 1960: Was schafften sie als Erste im All?|Lebend zurückkommen;Überleben;Zurückkommen;Rückkehr;Lebend zurück;Lebend landen|Bellen über Funk;Welpen bekommen;Den Mond umrunden
+Wie hieß die Katze, die Frankreich 1963 ins All schickte?|Félicette;Felicette|Mimi;Coco;Étoile
+Was schmeckt im Weltraum anders, weshalb Astronauten gern scharfe Soße nehmen?|Essen;Alles;Das Essen;Fast alles|Nur Obst;Wasser;Schokolade
+Wonach riecht das Weltall laut Astronauten an ihren Anzügen?|Verbranntes Steak;Steak;Metall;Schweißen;Verbranntes Fleisch;Verbranntes;Gegrilltes;Schweißbrenner|Schwimmbad;Nassem Hund;Veilchen
+Was wird man im Weltall vorübergehend ein paar Zentimeter?|Größer;Länger|Breiter;Kleiner;Schwerer
+Welchen Gegenstand verlor eine Astronautin 2008 bei einem Außeneinsatz im All?|Werkzeugtasche;Werkzeug;Tasche|Handschuh;Kamera;Uhr
+Welcher Lebensmittelform ähneln große Regentropfen beim Fallen wirklich?|Hamburgerbrötchen;Brötchen;Bohne;Linse;Burgerbrötchen;Semmel|Birne;Ei;Spaghetti
+Welche Farbe hat ein Spiegel, wenn man ganz genau misst, leicht?|Grün;Grünlich|Blau;Silber;Rosa
+Welche Farbe hat flüssiger Sauerstoff?|Blau;Hellblau|Gelb;Rosa;Weiß
+Welches Obst schwimmt auf Wasser, weil es zu einem Viertel aus Luft besteht?|Apfel;Äpfel|Birne;Mango;Weintraube
+Welche Nuss kann in großen Mengen sich selbst entzünden und gilt beim Transport als Gefahrgut?|Pistazie;Pistazien|Haselnuss;Mandel;Cashew
+Welches Lebensmittel fand man essbar in Gräbern des alten Ägypten?|Honig|Käse;Brot;Rosinen
+Welche Körperstelle benutzen Fliegen, um zu schmecken?|Füße;Beine;Fuß|Flügel;Augen;Bauch
+Womit atmen viele Insekten?|Löcher;Löcher im Körper;Tracheen;Bauch;Haut;Löcher am Bauch|Mund;Flügel;Fühler
+Welches Insekt kann ohne Kopf noch tagelang leben?|Kakerlake;Schabe;Kakerlaken;Küchenschabe|Libelle;Hummel;Marienkäfer
+Welche Tiere benutzen Seegras und Kugelfischgift angeblich, um sich zu berauschen?|Delfine;Delphine;Delfin|Seehunde;Haie;Möwen
+Welches Tier hat einen Schlag mit bis zu 600 Volt?|Zitteraal|Seeschlange;Feuerqualle;Manta
+Welches Tier küsst sich zur Begrüßung mit Zähnen an der Nase?|Präriehund;Präriehunde|Känguru;Dachs;Lama
+Womit sprechen Heringe vermutlich miteinander?|Pupsen;Furzen;Furz;Pupse;Fürze;Blähungen|Zähneknirschen;Leuchten;Singen
+Wer brütet bei Kaiserpinguinen das Ei aus?|Männchen;Der Vater;Vater;Das Männchen;Vater Pinguin|Die Oma;Das Weibchen;Alle abwechselnd stündlich
 `;

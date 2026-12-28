@@ -9,6 +9,10 @@
 - `gemeinsam/kern.js`, `gemeinsam/stil.css`: Grundgerüst für Lobby und Spiele. Higher or Lower und Song-Quiz haben ein eigenes.
 - Nach Änderungen die Versionsnummer `?v=` in den HTML-Dateien erhöhen, sonst zeigt der Browser bis zu 10 Minuten den alten Stand.
 
+## Keine Wiederholungen
+
+Was schon gespielt wurde, merkt sich jeder Browser unter `seen` (`ziehe()` in `kern.js`). Neues kommt immer zuerst, danach das, was am längsten her ist. Am Ende einer Partie schickt der Admin die gespielten Fragen als `sn` mit, damit auch alle Mitspieler sie sich merken.
+
 ## Fernseher-Ansicht
 
 `?tv` auf der Startseite (Knopf „Als Fernseher öffnen“). Der Fernseher schaut nur zu: Er belegt keinen Platz, sendet keine Eingaben und speichert nichts. In allen Spielen steht dafür `TV` (aus `huelle.js`) bereit. Mit der Nachricht `tv` fragt er beim Admin nach dem Stand. Das Spiel läuft im Rahmen vergrößert (`tvMass()` in `lobby.js`). Hinweise wie „Du bist ab der nächsten Frage dabei“ entfernt `tvText()`.
@@ -37,11 +41,11 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 
 ## Fragenwand
 
-`fragenwand/fragen.js`: Kategorien mit Hinweisen in fünf Schwierigkeiten und je einer Finalfrage. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
+`fragenwand/fragen.js`: 82 Kategorien mit Hinweisen in fünf Schwierigkeiten und je zwei Finalfragen. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
 
 ## Millionenleiter
 
-- `millionenleiter/fragen.js`: 300 Fragen in fünf Schwierigkeiten, je Zeile Frage, richtige Antwort und drei falsche. Pro Partie kommen drei aus jeder Stufe.
+- `millionenleiter/fragen.js`: 425 Fragen in fünf Schwierigkeiten, je Zeile Frage, richtige Antwort und drei falsche. Pro Partie kommen drei aus jeder Stufe.
 
 ## Siedler
 

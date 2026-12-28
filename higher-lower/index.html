@@ -184,7 +184,7 @@ textarea{min-height:190px;resize:vertical}
 <script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=5"></script>
-<script src="../daten/kategorien.js"></script>
+<script src="../daten/kategorien.js?v=2"></script>
 <script src="../daten/symbole.js"></script>
 <script src="../daten/google.js?v=2"></script>
 <script>
@@ -262,7 +262,7 @@ function startGame(){
   const nr=Math.max(0,...Object.values(was))+1;for(const x of it)was[x.n]=nr;store.set('seen',{...old,[c.id]:was});
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,it,z:0,last:null,turn:mix(H.pl)[0].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,cid:c.id,it,z:0,last:null,turn:mix(H.pl)[0].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 /* Klassisch: Alle tippen gleichzeitig, ob der rechte Begriff höher oder niedriger liegt, danach rückt er nach links.
@@ -276,6 +276,11 @@ function startKlassik(c,all,was,old){
 }
 // Nur wirklich gezeigte Begriffe gelten als gespielt
 function gesehen(){const g=H.g,o=store.get('seen')||{},w=o[g.cid]||{};g.nr??=Math.max(0,...Object.values(w))+1;for(const x of g.l.slice(0,g.i+2))w[x.n]=g.nr;store.set('seen',{...o,[g.cid]:w})}
+// Am Ende merken sich auch die Mitspieler die Begriffe, falls beim nächsten Mal jemand anderes die Lobby öffnet
+let snZ='';
+function merkeGesehen(s){
+  if(TV||s.phase!=='end'||!Array.isArray(s.sn?.n)||snZ===s.code+s.gi)return;snZ=s.code+s.gi;
+  const o=store.get('seen')||{},w=o[s.sn.c]||{},nr=Math.max(0,...Object.values(w))+1;for(const x of s.sn.n.slice(0,300))if(typeof x==='string')w[x]=nr;store.set('seen',{...o,[s.sn.c]:w})}
 const dran=()=>alive().filter(p=>p.on&&!p.weg&&(!H.g.turn||p.id===H.g.turn));
 const kAus=()=>H.g.i+2>=H.g.l.length||!alive().some(p=>!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0);
 function tipp(id,w,z){const g=H.g;if(H.phase!=='play'||g.ph!=='tipp'||g.z!==z||(w!==1&&w!==-1)||g.tipps[id]||!dran().some(p=>p.id===id))return;g.tipps[id]=w;kPruef();push()}
@@ -321,7 +326,7 @@ function act(id,k,gap,z){
   g.last={who:p.name,k,ok,out:p.lives<1,c:(g.last?.c||0)+1};turnOn();push();
 }
 function pub(){
-  const g=H.g;return{code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,rd:H.rd,
+  const g=H.g;return{...(H.phase==='end'&&g?.cid?{sn:{c:g.cid,n:(g.art?g.l.slice(0,g.i+2):g.it).map(x=>x.n)}}:{}),code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,rd:H.rd,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
     pl:H.pl.map(({id,name,pts,lives,on,f,out,weg,in:i})=>({id,name,pts,lives,on,f,out,weg:!!weg,in:i})),
     g:g&&g.art?kPub():g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer&&g?.ph!=='aufl'?Math.max(0,H.end-Date.now()):0}
@@ -369,7 +374,7 @@ function link(){
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
       if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=FIG.gut(p.f)});
         if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(TV);else if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
+        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;merkeGesehen(S);seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(TV);else if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}}});
 }
 // Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js

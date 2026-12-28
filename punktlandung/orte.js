@@ -442,4 +442,345 @@ gesch|Wo fanden 1972 die Olympischen Sommerspiele statt?|München|48.173|11.546
 gesch|Wo steht das berühmteste Tennisstadion mit Rasen?|Wimbledon, London, England|51.434|-0.214
 gesch|Wo gewann Spanien 2010 das WM-Finale?|Johannesburg, Südafrika|-26.235|27.983
 gesch|Wo steht das Sambodrom, das berühmteste Karnevalsstadion der Welt?|Rio de Janeiro, Brasilien|-22.911|-43.197
+de|Wo liegt Straubing?|Straubing|48.881|12.574
+de|Wo liegt Landshut?|Landshut|48.530|12.162
+de|Wo liegt Deggendorf?|Deggendorf|48.841|12.961
+de|Wo liegt Rosenheim?|Rosenheim|47.856|12.122
+de|Wo liegt Kempten?|Kempten|47.727|10.314
+de|Wo liegt Memmingen?|Memmingen|47.984|10.185
+de|Wo liegt Schweinfurt?|Schweinfurt|50.049|10.222
+de|Wo liegt Aschaffenburg?|Aschaffenburg|49.977|9.152
+de|Wo liegt Hof?|Hof|50.313|11.913
+de|Wo liegt Amberg?|Amberg|49.443|11.863
+de|Wo liegt Ansbach?|Ansbach|49.305|10.593
+de|Wo liegt Coburg?|Coburg|50.259|10.964
+de|Wo liegt Plauen?|Plauen|50.497|12.138
+de|Wo liegt Gera?|Gera|50.880|12.082
+de|Wo liegt Suhl?|Suhl|50.609|10.694
+de|Wo liegt Eisenach?|Eisenach|50.981|10.315
+de|Wo liegt Gotha?|Gotha|50.948|10.702
+de|Wo liegt Nordhausen?|Nordhausen|51.502|10.796
+de|Wo liegt Halberstadt?|Halberstadt|51.896|11.056
+de|Wo liegt Stendal?|Stendal|52.606|11.861
+de|Wo liegt Wittenberg?|Wittenberg|51.866|12.650
+de|Wo liegt Neubrandenburg?|Neubrandenburg|53.557|13.261
+de|Wo liegt Wismar?|Wismar|53.892|11.456
+de|Wo liegt Güstrow?|Güstrow|53.797|12.173
+de|Wo liegt Neumünster?|Neumünster|54.074|9.985
+de|Wo liegt Husum?|Husum|54.486|9.052
+de|Wo liegt Lingen?|Lingen|52.523|7.326
+de|Wo liegt Wilhelmshaven?|Wilhelmshaven|53.548|8.104
+de|Wo liegt Celle?|Celle|52.623|10.080
+de|Wo liegt Hildesheim?|Hildesheim|52.151|9.951
+de|Wo liegt Goslar?|Goslar|51.904|10.428
+de|Wo liegt Hameln?|Hameln|52.104|9.356
+de|Wo liegt Gütersloh?|Gütersloh|51.907|8.379
+de|Wo liegt Detmold?|Detmold|51.939|8.873
+de|Wo liegt Krefeld?|Krefeld|51.336|6.554
+de|Wo liegt Mönchengladbach?|Mönchengladbach|51.185|6.442
+de|Wo liegt Bochum?|Bochum|51.482|7.216
+de|Wo liegt Duisburg?|Duisburg|51.432|6.765
+de|Wo liegt Gelsenkirchen?|Gelsenkirchen|51.505|7.097
+de|Wo liegt Leverkusen?|Leverkusen|51.030|6.984
+de|Wo liegt Offenbach?|Offenbach|50.101|8.766
+de|Wo liegt Worms?|Worms|49.633|8.359
+de|Wo liegt Speyer?|Speyer|49.321|8.431
+de|Wo liegt Ludwigshafen?|Ludwigshafen|49.481|8.446
+de|Wo liegt Pforzheim?|Pforzheim|48.884|8.699
+de|Wo liegt Offenburg?|Offenburg|48.474|7.945
+de|Wo liegt Villingen-Schwenningen?|Villingen-Schwenningen|48.062|8.494
+de|Wo liegt Ravensburg?|Ravensburg|47.782|9.611
+de|Wo liegt Reutlingen?|Reutlingen|48.491|9.204
+de|Wo liegt Aalen?|Aalen|48.838|10.093
+de|Wo liegt Bautzen?|Bautzen|51.180|14.435
+de|Wo liegt Zittau?|Zittau|50.898|14.808
+de|Wo liegt Meißen?|Meißen|51.162|13.474
+de|Wo liegt Freiberg?|Freiberg|50.911|13.339
+de|Wo liegt Limburg?|Limburg|50.384|8.050
+de|Wo liegt Bitburg?|Bitburg|49.968|6.527
+de|Wo liegt Freyung?|Freyung|48.810|13.548
+de|Wo liegt Zwiesel?|Zwiesel|49.017|13.238
+de|Wo liegt Cham?|Cham|49.226|12.655
+de|Wo liegt Weiden?|Weiden|49.677|12.156
+eu|Wo liegt Klagenfurt?|Klagenfurt, Österreich|46.625|14.305
+eu|Wo liegt Lausanne?|Lausanne, Schweiz|46.516|6.633
+eu|Wo liegt Luzern?|Luzern, Schweiz|47.050|8.306
+eu|Wo liegt Pilsen?|Pilsen, Tschechien|49.747|13.378
+eu|Wo liegt Ostrau?|Ostrau, Tschechien|49.835|18.292
+eu|Wo liegt Karlsbad?|Karlsbad, Tschechien|50.233|12.871
+eu|Wo liegt Lublin?|Lublin, Polen|51.251|22.570
+eu|Wo liegt Stettin?|Stettin, Polen|53.429|14.553
+eu|Wo liegt Kattowitz?|Kattowitz, Polen|50.260|19.022
+eu|Wo liegt Košice?|Košice, Slowakei|48.714|21.258
+eu|Wo liegt Szeged?|Szeged, Ungarn|46.253|20.148
+eu|Wo liegt Debrecen?|Debrecen, Ungarn|47.532|21.624
+eu|Wo liegt Maribor?|Maribor, Slowenien|46.556|15.646
+eu|Wo liegt Rijeka?|Rijeka, Kroatien|45.327|14.442
+eu|Wo liegt Zadar?|Zadar, Kroatien|44.116|15.225
+eu|Wo liegt Pula?|Pula, Kroatien|44.868|13.848
+eu|Wo liegt Novi Sad?|Novi Sad, Serbien|45.252|19.837
+eu|Wo liegt Podgorica?|Podgorica, Montenegro|42.441|19.263
+eu|Wo liegt Pristina?|Pristina, Kosovo|42.673|21.167
+eu|Wo liegt Cluj-Napoca?|Cluj-Napoca, Rumänien|46.767|23.600
+eu|Wo liegt Timișoara?|Timișoara, Rumänien|45.754|21.226
+eu|Wo liegt Constanța?|Constanța, Rumänien|44.181|28.634
+eu|Wo liegt Warna?|Warna, Bulgarien|43.219|27.910
+eu|Wo liegt Plowdiw?|Plowdiw, Bulgarien|42.154|24.750
+eu|Wo liegt Patras?|Patras, Griechenland|38.246|21.735
+eu|Wo liegt Heraklion?|Heraklion, Kreta, Griechenland|35.328|25.143
+eu|Wo liegt Valletta?|Valletta, Malta|35.900|14.515
+eu|Wo liegt Nikosia?|Nikosia, Zypern|35.173|33.354
+eu|Wo liegt Bari?|Bari, Italien|41.121|16.870
+eu|Wo liegt Catania?|Catania, Sizilien, Italien|37.492|15.070
+eu|Wo liegt Rimini?|Rimini, Italien|44.058|12.565
+eu|Wo liegt Perugia?|Perugia, Italien|43.112|12.389
+eu|Wo liegt Pescara?|Pescara, Italien|42.458|14.203
+eu|Wo liegt Saragossa?|Saragossa, Spanien|41.656|-0.877
+eu|Wo liegt Alicante?|Alicante, Spanien|38.345|-0.481
+eu|Wo liegt Palma?|Palma, Mallorca, Spanien|39.569|2.650
+eu|Wo liegt San Sebastián?|San Sebastián, Spanien|43.313|-1.975
+eu|Wo liegt Valladolid?|Valladolid, Spanien|41.655|-4.724
+eu|Wo liegt Faro?|Faro, Portugal|37.019|-7.927
+eu|Wo liegt Coimbra?|Coimbra, Portugal|40.207|-8.420
+eu|Wo liegt Montpellier?|Montpellier, Frankreich|43.611|3.876
+eu|Wo liegt Lille?|Lille, Frankreich|50.634|3.055
+eu|Wo liegt Rennes?|Rennes, Frankreich|48.111|-1.674
+eu|Wo liegt Brest?|Brest, Frankreich|48.390|-4.486
+eu|Wo liegt Dijon?|Dijon, Frankreich|47.313|5.014
+eu|Wo liegt Le Havre?|Le Havre, Frankreich|49.493|0.108
+eu|Wo liegt Cannes?|Cannes, Frankreich|43.551|7.013
+eu|Wo liegt Gent?|Gent, Belgien|51.050|3.717
+eu|Wo liegt Brügge?|Brügge, Belgien|51.209|3.224
+eu|Wo liegt Den Haag?|Den Haag, Niederlande|52.077|4.299
+eu|Wo liegt Eindhoven?|Eindhoven, Niederlande|51.441|5.478
+eu|Wo liegt Groningen?|Groningen, Niederlande|53.219|6.567
+eu|Wo liegt Maastricht?|Maastricht, Niederlande|50.848|5.689
+eu|Wo liegt Newcastle upon Tyne?|Newcastle upon Tyne, England|54.973|-1.614
+eu|Wo liegt Birmingham?|Birmingham, England|52.481|-1.900
+eu|Wo liegt Plymouth?|Plymouth, England|50.372|-4.143
+eu|Wo liegt Brighton?|Brighton, England|50.828|-0.139
+eu|Wo liegt Aberdeen?|Aberdeen, Schottland|57.144|-2.098
+eu|Wo liegt Inverness?|Inverness, Schottland|57.479|-4.224
+eu|Wo liegt Cork?|Cork, Irland|51.898|-8.471
+eu|Wo liegt Galway?|Galway, Irland|53.272|-9.051
+eu|Wo liegt Odense?|Odense, Dänemark|55.396|10.388
+eu|Wo liegt Aalborg?|Aalborg, Dänemark|57.048|9.919
+eu|Wo liegt Stavanger?|Stavanger, Norwegen|58.970|5.733
+eu|Wo liegt Tromsø?|Tromsø, Norwegen|69.649|18.955
+eu|Wo liegt Uppsala?|Uppsala, Schweden|59.859|17.639
+eu|Wo liegt Kiruna?|Kiruna, Schweden|67.856|20.225
+eu|Wo liegt Umeå?|Umeå, Schweden|63.828|20.260
+eu|Wo liegt Turku?|Turku, Finnland|60.451|22.269
+eu|Wo liegt Tampere?|Tampere, Finnland|61.499|23.787
+eu|Wo liegt Oulu?|Oulu, Finnland|65.012|25.468
+eu|Wo liegt Tartu?|Tartu, Estland|58.381|26.725
+eu|Wo liegt Kaunas?|Kaunas, Litauen|54.902|23.909
+eu|Wo liegt Charkiw?|Charkiw, Ukraine|49.982|36.255
+eu|Wo liegt Dnipro?|Dnipro, Ukraine|48.467|35.041
+eu|Wo liegt Sankt Petersburg?|Sankt Petersburg, Russland|59.939|30.314
+eu|Wo liegt Kaliningrad?|Kaliningrad, Russland|54.706|20.511
+eu|Wo liegt Akureyri?|Akureyri, Island|65.684|-18.088
+welt|Wo liegt Philadelphia?|Philadelphia, USA|39.952|-75.164
+welt|Wo liegt San Diego?|San Diego, USA|32.716|-117.165
+welt|Wo liegt Portland?|Portland, USA|45.523|-122.676
+welt|Wo liegt Salt Lake City?|Salt Lake City, USA|40.761|-111.891
+welt|Wo liegt Minneapolis?|Minneapolis, USA|44.980|-93.264
+welt|Wo liegt Nashville?|Nashville, USA|36.166|-86.784
+welt|Wo liegt Memphis?|Memphis, USA|35.150|-90.049
+welt|Wo liegt Orlando?|Orlando, USA|28.538|-81.379
+welt|Wo liegt Kansas City?|Kansas City, USA|39.100|-94.579
+welt|Wo liegt Honolulu?|Honolulu, Hawaii, USA|21.307|-157.858
+welt|Wo liegt Juneau?|Juneau, Alaska, USA|58.302|-134.420
+welt|Wo liegt Ottawa?|Ottawa, Kanada|45.411|-75.698
+welt|Wo liegt Québec?|Québec, Kanada|46.812|-71.215
+welt|Wo liegt Winnipeg?|Winnipeg, Kanada|49.884|-97.147
+welt|Wo liegt Halifax?|Halifax, Kanada|44.643|-63.577
+welt|Wo liegt Edmonton?|Edmonton, Kanada|53.550|-113.469
+welt|Wo liegt Guadalajara?|Guadalajara, Mexiko|20.677|-103.347
+welt|Wo liegt Monterrey?|Monterrey, Mexiko|25.684|-100.317
+welt|Wo liegt Guatemala-Stadt?|Guatemala-Stadt, Guatemala|14.641|-90.513
+welt|Wo liegt Managua?|Managua, Nicaragua|12.133|-86.250
+welt|Wo liegt San José?|San José, Costa Rica|9.934|-84.085
+welt|Wo liegt San Salvador?|San Salvador, El Salvador|13.689|-89.187
+welt|Wo liegt Tegucigalpa?|Tegucigalpa, Honduras|14.082|-87.207
+welt|Wo liegt Santo Domingo?|Santo Domingo, Dominikanische Republik|18.472|-69.892
+welt|Wo liegt Port-au-Prince?|Port-au-Prince, Haiti|18.543|-72.339
+welt|Wo liegt Medellín?|Medellín, Kolumbien|6.245|-75.572
+welt|Wo liegt Guayaquil?|Guayaquil, Ecuador|-2.196|-79.886
+welt|Wo liegt Cusco?|Cusco, Peru|-13.532|-71.967
+welt|Wo liegt Asunción?|Asunción, Paraguay|-25.286|-57.647
+welt|Wo liegt Salvador?|Salvador, Brasilien|-12.976|-38.491
+welt|Wo liegt Recife?|Recife, Brasilien|-8.054|-34.881
+welt|Wo liegt Porto Alegre?|Porto Alegre, Brasilien|-30.033|-51.230
+welt|Wo liegt Fortaleza?|Fortaleza, Brasilien|-3.717|-38.543
+welt|Wo liegt Ushuaia?|Ushuaia, Argentinien|-54.811|-68.316
+welt|Wo liegt Punta Arenas?|Punta Arenas, Chile|-53.163|-70.909
+welt|Wo liegt Paramaribo?|Paramaribo, Suriname|5.866|-55.167
+welt|Wo liegt Algier?|Algier, Algerien|36.732|3.087
+welt|Wo liegt Fès?|Fès, Marokko|34.033|-5.000
+welt|Wo liegt Alexandria?|Alexandria, Ägypten|31.202|29.916
+welt|Wo liegt Luxor?|Luxor, Ägypten|25.699|32.642
+welt|Wo liegt Bamako?|Bamako, Mali|12.609|-7.975
+welt|Wo liegt Abidjan?|Abidjan, Elfenbeinküste|5.354|-4.002
+welt|Wo liegt Abuja?|Abuja, Nigeria|9.058|7.495
+welt|Wo liegt Kano?|Kano, Nigeria|12.000|8.517
+welt|Wo liegt Douala?|Douala, Kamerun|4.048|9.704
+welt|Wo liegt Kampala?|Kampala, Uganda|0.316|32.582
+welt|Wo liegt Kigali?|Kigali, Ruanda|-1.950|30.059
+welt|Wo liegt Daressalam?|Daressalam, Tansania|-6.823|39.270
+welt|Wo liegt Mombasa?|Mombasa, Kenia|-4.055|39.664
+welt|Wo liegt Mogadischu?|Mogadischu, Somalia|2.037|45.344
+welt|Wo liegt Lusaka?|Lusaka, Sambia|-15.407|28.287
+welt|Wo liegt Harare?|Harare, Simbabwe|-17.828|31.053
+welt|Wo liegt Maputo?|Maputo, Mosambik|-25.966|32.583
+welt|Wo liegt Antananarivo?|Antananarivo, Madagaskar|-18.914|47.536
+welt|Wo liegt Durban?|Durban, Südafrika|-29.858|31.029
+welt|Wo liegt Gaborone?|Gaborone, Botswana|-24.655|25.909
+welt|Wo liegt Damaskus?|Damaskus, Syrien|33.510|36.291
+welt|Wo liegt Amman?|Amman, Jordanien|31.955|35.945
+welt|Wo liegt Sanaa?|Sanaa, Jemen|15.355|44.206
+welt|Wo liegt Maskat?|Maskat, Oman|23.584|58.408
+welt|Wo liegt Kuwait-Stadt?|Kuwait-Stadt, Kuwait|29.367|47.974
+welt|Wo liegt Isfahan?|Isfahan, Iran|32.652|51.675
+welt|Wo liegt Jerewan?|Jerewan, Armenien|40.178|44.513
+welt|Wo liegt Aşgabat?|Aşgabat, Turkmenistan|37.950|58.383
+welt|Wo liegt Samarkand?|Samarkand, Usbekistan|39.655|66.964
+welt|Wo liegt Bischkek?|Bischkek, Kirgisistan|42.870|74.590
+welt|Wo liegt Almaty?|Almaty, Kasachstan|43.252|76.912
+welt|Wo liegt Astana?|Astana, Kasachstan|51.180|71.446
+welt|Wo liegt Lahore?|Lahore, Pakistan|31.558|74.351
+welt|Wo liegt Islamabad?|Islamabad, Pakistan|33.721|73.043
+welt|Wo liegt Bangalore?|Bangalore, Indien|12.972|77.594
+welt|Wo liegt Chennai?|Chennai, Indien|13.088|80.278
+welt|Wo liegt Jaipur?|Jaipur, Indien|26.920|75.788
+welt|Wo liegt Hyderabad?|Hyderabad, Indien|17.384|78.456
+welt|Wo liegt Thimphu?|Thimphu, Bhutan|27.466|89.642
+welt|Wo liegt Vientiane?|Vientiane, Laos|17.967|102.600
+welt|Wo liegt Phnom Penh?|Phnom Penh, Kambodscha|11.562|104.916
+welt|Wo liegt Chiang Mai?|Chiang Mai, Thailand|18.790|98.985
+welt|Wo liegt Phuket?|Phuket, Thailand|7.891|98.398
+welt|Wo liegt Da Nang?|Da Nang, Vietnam|16.068|108.221
+welt|Wo liegt Surabaya?|Surabaya, Indonesien|-7.249|112.751
+welt|Wo liegt Denpasar?|Denpasar, Bali, Indonesien|-8.650|115.217
+welt|Wo liegt Cebu City?|Cebu City, Philippinen|10.317|123.891
+welt|Wo liegt Chengdu?|Chengdu, China|30.667|104.067
+welt|Wo liegt Chongqing?|Chongqing, China|29.560|106.558
+welt|Wo liegt Guangzhou?|Guangzhou, China|23.117|113.250
+welt|Wo liegt Wuhan?|Wuhan, China|30.583|114.267
+welt|Wo liegt Harbin?|Harbin, China|45.750|126.650
+welt|Wo liegt Ürümqi?|Ürümqi, China|43.801|87.600
+welt|Wo liegt Pjöngjang?|Pjöngjang, Nordkorea|39.034|125.754
+welt|Wo liegt Busan?|Busan, Südkorea|35.102|129.030
+welt|Wo liegt Sapporo?|Sapporo, Japan|43.067|141.350
+welt|Wo liegt Fukuoka?|Fukuoka, Japan|33.600|130.417
+welt|Wo liegt Kyoto?|Kyoto, Japan|35.021|135.754
+welt|Wo liegt Irkutsk?|Irkutsk, Russland|52.296|104.291
+welt|Wo liegt Jekaterinburg?|Jekaterinburg, Russland|56.857|60.615
+welt|Wo liegt Jakutsk?|Jakutsk, Russland|62.031|129.723
+welt|Wo liegt Murmansk?|Murmansk, Russland|68.968|33.099
+welt|Wo liegt Adelaide?|Adelaide, Australien|-34.929|138.599
+welt|Wo liegt Darwin?|Darwin, Australien|-12.461|130.842
+welt|Wo liegt Canberra?|Canberra, Australien|-35.283|149.128
+welt|Wo liegt Cairns?|Cairns, Australien|-16.924|145.766
+welt|Wo liegt Hobart?|Hobart, Tasmanien, Australien|-42.879|147.329
+welt|Wo liegt Christchurch?|Christchurch, Neuseeland|-43.533|172.633
+welt|Wo liegt Port Moresby?|Port Moresby, Papua-Neuguinea|-9.477|147.151
+welt|Wo liegt Suva?|Suva, Fidschi|-18.137|178.425
+welt|Wo liegt Nuuk?|Nuuk, Grönland|64.183|-51.722
+bau|Wo steht das Empire State Building?|New York, USA|40.748|-73.986
+bau|Wo steht der Louvre?|Paris, Frankreich|48.861|2.336
+bau|Wo steht der Petersdom?|Vatikanstadt|41.902|12.453
+bau|Wo steht die Semperoper?|Dresden|51.054|13.735
+bau|Wo steht die Allianz Arena?|München|48.219|11.625
+bau|Wo steht die Walhalla, der Tempel mit den Büsten berühmter Deutscher?|Donaustauf bei Regensburg|49.031|12.224
+bau|Wo steht die Porta Nigra?|Trier|49.760|6.644
+bau|Wo steht der Michel, die Kirche St. Michaelis?|Hamburg|53.548|9.979
+bau|Wo steht das Holstentor?|Lübeck|53.866|10.680
+bau|Wo steht die Karlsbrücke?|Prag, Tschechien|50.086|14.411
+bau|Wo steht die Kleine Meerjungfrau am Ufer?|Kopenhagen, Dänemark|55.693|12.599
+bau|Wo steht das Hotel Marina Bay Sands mit dem Pool auf dem Dach?|Singapur|1.284|103.861
+bau|Wo steht das Taipei 101?|Taipeh, Taiwan|25.034|121.565
+bau|Wo steht der Palast Real Alcázar?|Sevilla, Spanien|37.383|-5.991
+bau|Wo steht der Turm von Belém?|Lissabon, Portugal|38.692|-9.216
+bau|Wo steht die Blaue Moschee?|Istanbul, Türkei|41.005|28.977
+bau|Wo stehen die Felsenhäuser von Kappadokien?|Göreme, Türkei|38.643|34.829
+bau|Wo steht die Mezquita, die Moschee-Kathedrale mit den rot-weißen Bögen?|Córdoba, Spanien|37.879|-4.779
+bau|Wo steht das Kapitol der USA?|Washington, D.C., USA|38.890|-77.009
+bau|Wo steht die Brooklyn Bridge?|New York, USA|40.706|-73.997
+bau|Wo steht die Festung Königstein?|Sächsische Schweiz|50.919|14.057
+bau|Wo steht die Veste Oberhaus?|Passau|48.578|13.470
+bau|Wo steht das Hundertwasserhaus?|Wien, Österreich|48.207|16.394
+bau|Wo steht das Maracanã-Stadion?|Rio de Janeiro, Brasilien|-22.912|-43.230
+bau|Wo steht das Azteken-Stadion?|Mexiko-Stadt|19.303|-99.151
+natur|Wo liegt der Große Arber?|Bayerischer Wald|49.112|13.136
+natur|Wo liegt der Dreisessel?|Bayerischer Wald|48.779|13.810
+natur|Wo liegt der Königssee?|Berchtesgaden, Bayern|47.555|12.977
+natur|Wo liegt der Tegernsee?|Bayern|47.720|11.740
+natur|Wo liegt die Insel Usedom?|Ostsee, Deutschland/Polen|54.000|14.000
+natur|Wo liegt der Starnberger See?|Bayern|47.910|11.310
+natur|Wo liegt die Müritz?|Mecklenburg-Vorpommern|53.420|12.680
+natur|Wo liegt die Loreley?|Rheinland-Pfalz|50.139|7.729
+natur|Wo liegen die Kreidefelsen von Dover?|England|51.137|1.370
+natur|Wo liegt der Preikestolen?|Norwegen|58.986|6.190
+natur|Wo liegt der Geirangerfjord?|Norwegen|62.102|7.094
+natur|Wo liegen die Plitvicer Seen?|Kroatien|44.865|15.582
+natur|Wo liegt Ibiza?|Spanien|38.980|1.430
+natur|Wo liegt Santorin?|Griechenland|36.400|25.440
+natur|Wo liegt Korfu?|Griechenland|39.620|19.800
+natur|Wo liegt Malta?|Mittelmeer|35.900|14.450
+natur|Wo liegt Gran Canaria?|Kanarische Inseln, Spanien|27.960|-15.600
+natur|Wo liegen die Azoren?|Atlantik, Portugal|37.780|-25.500
+natur|Wo liegt der Comer See?|Italien|46.000|9.270
+natur|Wo liegt der Genfersee?|Schweiz/Frankreich|46.450|6.530
+natur|Wo liegt das Monument Valley?|Arizona/Utah, USA|36.980|-110.100
+natur|Wo liegt der Lake Tahoe?|Kalifornien/Nevada, USA|39.090|-120.040
+natur|Wo liegen die Florida Keys?|Florida, USA|24.700|-81.300
+natur|Wo liegt Kuba?|Karibik|21.800|-79.500
+natur|Wo liegt Jamaika?|Karibik|18.110|-77.300
+natur|Wo liegt die Salzwüste Salar de Uyuni?|Bolivien|-20.130|-67.490
+natur|Wo liegt die Atacama-Wüste?|Chile|-23.900|-69.100
+natur|Wo liegt der Zuckerhut?|Rio de Janeiro, Brasilien|-22.949|-43.157
+natur|Wo liegt die Serengeti?|Tansania|-2.330|34.830
+natur|Wo liegt der Krüger-Nationalpark?|Südafrika|-23.990|31.550
+natur|Wo liegen die Seychellen?|Indischer Ozean|-4.680|55.490
+natur|Wo liegt die Halong-Bucht?|Vietnam|20.910|107.180
+natur|Wo liegt Borneo?|Indonesien/Malaysia/Brunei|0.960|114.550
+natur|Wo liegt Sri Lanka?|Indischer Ozean|7.870|80.770
+natur|Wo liegt das Great Barrier Reef?|Australien|-16.700|146.000
+natur|Wo liegt Neukaledonien?|Südpazifik|-21.300|165.500
+gesch|Wo wurde Papst Benedikt XVI. geboren?|Marktl am Inn, Bayern|48.253|12.842
+gesch|Wo wurde Arnold Schwarzenegger geboren?|Thal bei Graz, Österreich|47.075|15.364
+gesch|Wo wurde Elvis Presley geboren?|Tupelo, Mississippi, USA|34.258|-88.703
+gesch|Wo steht Graceland, das Haus von Elvis Presley?|Memphis, USA|35.048|-90.026
+gesch|Wo gründeten sich die Beatles?|Liverpool, England|53.408|-2.991
+gesch|Wo fand das große Konzert Live Aid 1985 in Europa statt?|Wembley, London, England|51.556|-0.280
+gesch|Wo findet das Wacken Open Air statt?|Wacken, Schleswig-Holstein|54.020|9.376
+gesch|Wo wurde Martin Luther King 1968 erschossen?|Memphis, USA|35.135|-90.058
+gesch|Wo wurde John Lennon 1980 erschossen?|New York, USA|40.776|-73.976
+gesch|Wo starb Lady Diana 1997 nach einem Autounfall?|Paris, Frankreich|48.864|2.301
+gesch|Wo fuhr 1835 die erste deutsche Eisenbahn los?|Nürnberg|49.450|11.063
+gesch|Wo wurde das Reinheitsgebot 1516 erlassen?|Ingolstadt|48.763|11.425
+gesch|Wo erfand Gutenberg den Buchdruck?|Mainz|49.999|8.274
+gesch|Wo meldete Carl Benz sein erstes Auto an?|Mannheim|49.488|8.466
+gesch|Wo wurde 1886 Coca-Cola erfunden?|Atlanta, USA|33.755|-84.390
+gesch|Wo haben Adidas und Puma ihren Sitz?|Herzogenaurach, Bayern|49.568|10.882
+gesch|Wo wurde IKEA gegründet?|Älmhult, Schweden|56.551|14.137
+gesch|Wo steht der Hauptsitz von Lego?|Billund, Dänemark|55.731|9.115
+gesch|Wo steht der Hauptsitz von Red Bull?|Fuschl am See, Österreich|47.797|13.302
+gesch|Wo sitzt Google?|Mountain View, Kalifornien, USA|37.422|-122.084
+gesch|Wo landete Charles Lindbergh 1927 nach seinem Atlantikflug?|Paris, Frankreich|48.969|2.441
+gesch|Wo kenterte 2012 die Costa Concordia?|Insel Giglio, Italien|42.365|10.921
+gesch|Wo wurde Osama bin Laden 2011 gefunden?|Abbottabad, Pakistan|34.169|73.243
+gesch|Wo wurde die Bundesliga 1962 beschlossen?|Dortmund|51.514|7.465
+gesch|Wo fanden 2024 die Olympischen Sommerspiele statt?|Paris, Frankreich|48.857|2.352
+gesch|Wo fanden 2012 die Olympischen Sommerspiele statt?|London, England|51.539|-0.016
+gesch|Wo fanden 2000 die Olympischen Sommerspiele statt?|Sydney, Australien|-33.847|151.063
+gesch|Wo fanden 1980 die Olympischen Sommerspiele statt?|Moskau, Russland|55.716|37.554
+gesch|Wo liegt das Skigebiet mit der Streif-Abfahrt?|Kitzbühel, Österreich|47.446|12.392
+gesch|Wo fährt die Formel 1 durch enge Straßen am Hafen?|Monaco|43.735|7.421
+gesch|Wo liegt der Nürburgring?|Eifel, Rheinland-Pfalz|50.335|6.948
+gesch|Wo liegt der Hockenheimring?|Hockenheim, Baden-Württemberg|49.328|8.566
+gesch|Wo wird das Masters im Golf gespielt?|Augusta, Georgia, USA|33.503|-82.023
+gesch|Wo findet jedes Jahr der Ironman auf Hawaii statt?|Kona, Hawaii, USA|19.640|-155.997
+gesch|Wo rennen die Menschen beim Fest San Fermín vor den Stieren?|Pamplona, Spanien|42.818|-1.644
 `;

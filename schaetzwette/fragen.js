@@ -122,4 +122,140 @@ Wie viele Byte hat ein klassisches Kilobyte?|1024
 Wie viele Farben kann ein Bildschirm mit 24 Bit darstellen?|~16.8|Mio.
 Wie viele Primzahlen gibt es unter 100?|25
 Was ergibt 1 + 2 + 3 und so weiter bis 100?|5050
-Was ergibt 37 × 43?|1591`.split('\n').map(l=>{const[name,v,u]=l.split('|');return{id:'mix:'+name,k:'mix',name,v:+v.replace('~',''),ca:v[0]==='~',u:u||''}});
+Was ergibt 37 × 43?|1591
+Wie viele Zähne hat ein erwachsener Mensch ohne Weisheitszähne?|28
+Wie viele Wirbel hat die Wirbelsäule eines Menschen bei der Geburt etwa?|33
+Wie viele Knochen hat eine menschliche Hand?|27
+Wie viele Knochen hat ein menschlicher Fuß?|26
+Wie oft atmet ein Erwachsener in Ruhe pro Minute ungefähr?|~15|mal
+Wie schwer ist das Gehirn eines Erwachsenen ungefähr?|~1400|g
+Wie lang ist der Dünndarm eines Erwachsenen ungefähr?|~5|m
+Wie viel wächst ein Kopfhaar im Monat ungefähr?|~1|cm
+Wie viele Liter Luft passen in die Lunge eines Erwachsenen ungefähr?|~6|Liter
+Wie viel Prozent eines Erwachsenen bestehen ungefähr aus Wasser?|~60|%
+Wie viele Tage lebt ein rotes Blutkörperchen ungefähr?|~120|Tage
+Wie viele Geschmacksknospen hat ein Erwachsener ungefähr?|~5000
+Wie viele Beine hat eine Assel?|14
+Wie viele Beine hat ein Hummer mit den Scheren?|10
+Wie viele Stunden schläft ein Koala am Tag ungefähr?|~20|Stunden
+Wie schwer ist das Herz eines Blauwals ungefähr?|~180|kg
+Wie schwer ist ein Straußenei ungefähr?|~1500|g
+Wie alt wurde die älteste bekannte Katze der Welt?|38|Jahre
+Wie viele Flügelschläge pro Sekunde macht eine Honigbiene ungefähr?|~230
+Wie tief kann ein Kaiserpinguin tauchen?|~560|m
+Wie viel Liter Wasser trinkt ein durstiges Dromedar in 15 Minuten höchstens etwa?|~110|Liter
+Wie hoch wird eine Giraffe ungefähr?|~5.5|m
+Wie lang wird die Zunge einer Giraffe ungefähr?|~45|cm
+Wie viele Kilogramm Bambus frisst ein Großer Panda am Tag höchstens etwa?|~38|kg
+Wie viele Sekunden braucht das Licht von der Sonne zur Erde ungefähr?|~500|s
+Wie viele Tage dauert ein Umlauf des Mondes um die Erde ungefähr?|27.3|Tage
+Wie viele Monde hat der Mars?|2
+Wie schwer war die Mondgesteinsprobe aller Apollo-Missionen zusammen ungefähr?|~382|kg
+Wie viele Minuten braucht die ISS für eine Erdumrundung ungefähr?|~92|Minuten
+Wie hoch fliegt die ISS ungefähr über der Erde?|~400|km
+Wie viele Tage dauerte die Mission Apollo 11 von Start bis Landung?|8|Tage
+Wie heiß ist der Kern der Sonne ungefähr?|~15|Mio. °C
+Bei wie viel Grad schmilzt Blei?|~327|°C
+Bei wie viel Grad schmilzt Aluminium?|~660|°C
+Bei wie viel Grad wird Stickstoff flüssig, in Grad unter null?|~196|° unter null
+Wie viele natürliche Zahlen von 1 bis 100 sind durch 7 teilbar?|14
+Wie viele Diagonalen hat ein Sechseck?|9
+Was ergibt 2 hoch 15?|32768
+Was ergibt 99 × 99?|9801
+Was ergibt 7 hoch 4?|2401
+Wie viele Sekunden hat eine Stunde?|3600
+Wie viele Minuten hat ein Fußballspiel mit Verlängerung ohne Nachspielzeit?|120|Minuten
+Wie viele Tage liegen zwischen Neujahr und Heiligabend in einem normalen Jahr?|357|Tage
+Wie viele Möglichkeiten gibt es, 6 aus 49 Lottozahlen zu tippen?|~14|Mio.
+Wie viele Karten hat ein Tarotspiel?|78
+Wie viele Karten hat ein französisches Blatt mit zwei Jokern?|54
+Wie viele Punkte bringt der Buchstabe Y im deutschen Scrabble?|10
+Wie viele Punkte bringt das Bullseye beim Darts?|50
+Wie viele Kugeln liegen beim Poolbillard mit der weißen auf dem Tisch?|16
+Wie viele rote Kugeln liegen beim Snooker am Anfang auf dem Tisch?|15
+Wie viele Steine hat jeder Spieler beim Backgammon?|15
+Wie viele mögliche erste Züge hat Weiß beim Schach?|20
+Wie viele Dellen hat ein normaler Golfball ungefähr?|~336
+Wie viel wiegt ein Golfball höchstens?|~46|g
+Wie viel wiegt ein Fußball der Männer mindestens?|410|g
+Wie viel wiegt eine Bowlingkugel höchstens?|~7.3|kg
+Wie lang ist eine Bowlingbahn von der Foullinie bis zum ersten Pin?|~18.3|m
+Wie weit ist der Elfmeterpunkt in Yards von der Torlinie entfernt?|12|Yards
+Wie lang ist das Becken bei Olympischen Schwimmwettkämpfen?|50|m
+Wie hoch ist das Volleyballnetz der Männer?|2.43|m
+Wie hoch ist das Tennisnetz in der Mitte?|91|cm
+Wie schwer ist die Kugel beim Kugelstoßen der Männer?|7.26|kg
+Wie weit liegt der Weitsprung-Weltrekord der Männer?|8.95|m
+Wie hoch liegt der Hochsprung-Weltrekord der Männer?|2.45|m
+Wie viele Tore schoss Miroslav Klose für die deutsche Nationalmannschaft?|71
+Wie viele Tore schoss Lionel Messi im Kalenderjahr 2012?|91
+Wie viele Spiele gibt es bei einer Fußball-WM mit 48 Mannschaften?|104
+Wie viele Etappen hat die Tour de France normalerweise?|21
+Wie viele olympische Goldmedaillen gewann Michael Phelps?|23
+Wie viele Rennen gewann Michael Schumacher in der Formel 1?|91
+Wie viele Stufen hat der Eiffelturm bis zur Spitze?|1665
+Wie viele Menschen passen in die Allianz Arena bei Bundesliga-Spielen ungefähr?|~75000
+Wie viele Menschen passen in das Stadion von Borussia Dortmund bei Bundesliga-Spielen ungefähr?|~81400
+Wie viele Räume hat das Weiße Haus?|132
+Wie viele Räume hat Schloss Versailles ungefähr?|~2300
+Wie viele Jahre baute man am Kölner Dom, vom ersten Stein bis zur Fertigstellung?|632|Jahre
+Wie viele Brücken hat Venedig ungefähr?|~435
+Wie viele Brücken hat Hamburg ungefähr?|~2500
+Wie weit neigt sich die Spitze des Turms von Pisa heute ungefähr über?|~3.9|m
+Wie lang ist die Golden Gate Bridge insgesamt?|~2737|m
+Wie lang ist die Öresundbrücke ungefähr?|~7.8|km
+Wie viele Meter unter dem Meer liegt das Wrack der Titanic ungefähr?|~3800|m
+Wie viele Rettungsboote hatte die Titanic?|20
+Wie viele Container passen auf eines der größten Containerschiffe (in Standardcontainern)?|~24000
+Wie lang ist die Transsibirische Eisenbahn?|~9288|km
+Wie viele Nachbarländer hat Österreich?|8
+Wie viele Nachbarländer hat Brasilien?|10
+Wie viele Kantone hat die Schweiz?|26
+Wie viele Landkreise gibt es in Bayern?|71
+Wie viele kreisfreie Städte gibt es in Bayern?|25
+Wie lang ist die Grenze zwischen Deutschland und Österreich ungefähr?|~815|km
+Wie viele Inseln gehören zu Finnland ungefähr?|~179000
+Wie viele Inseln gehören zu den Malediven ungefähr?|~1200
+Wie viele bewohnte Inseln hat Griechenland ungefähr?|~227
+Wie hoch ist der höchste Wasserfall der Welt, der Salto Ángel?|~979|m
+Wie tief ist das Tote Meer an der tiefsten Stelle ungefähr?|~300|m
+Wie heiß war es 1913 im Death Valley beim offiziellen Hitzerekord?|56.7|°C
+Wie viele Sprachen gibt es weltweit ungefähr?|~7000
+Wie viele Amtssprachen hat die EU?|24
+Wie viele Amtssprachen haben die Vereinten Nationen?|6
+Wie viele Schriftzeichen muss man kennen, um eine chinesische Zeitung zu lesen, ungefähr?|~3000
+Wie viele Buchstaben hat das hawaiianische Alphabet mit dem Okina?|13
+Wie viele Bücher hat das Neue Testament?|27
+Wie viele Artikel hat das deutsche Grundgesetz in der Nummerierung (letzter Artikel)?|146
+Wie viele Jahre war Helmut Kohl Bundeskanzler?|16|Jahre
+Wie viele Präsidenten der USA wurden im Amt ermordet?|4
+Wie alt war John F. Kennedy, als er starb?|46|Jahre
+Wie alt wurde Albert Einstein?|76|Jahre
+Wie alt wurde Johann Wolfgang von Goethe?|82|Jahre
+Wie viele Jahre saß Nelson Mandela im Gefängnis?|27|Jahre
+Wie viele Oscars gewann „Titanic“?|11
+Wie viele Minuten dauert der Film „Titanic“ von 1997 ungefähr?|~194|Minuten
+Wie viele Folgen hat „Breaking Bad“?|62
+Wie viele Folgen hat „Friends“?|236
+Wie viele Folgen hat „Game of Thrones“?|73
+Wie viele Pokémon gab es in der ersten Generation?|151
+Wie viele Sterne gibt es in „Super Mario 64“?|120
+Wie viele Kilokalorien hat ein Kilogramm Körperfett ungefähr?|~7000|kcal
+Wie viele Milligramm Koffein hat eine 250-ml-Dose Red Bull?|80|mg
+Wie viele Stück Würfelzucker (3 g) stecken in einem Liter Cola ungefähr?|~35
+Wie viel Gramm Kaffeepulver nimmt man für einen doppelten Espresso ungefähr?|~18|g
+Bei wie viel Grad brüht man Espresso ungefähr?|~93|°C
+Wie viele Liter Bier trinken die Deutschen im Schnitt pro Kopf und Jahr ungefähr (Stand 2024)?|~88|Liter
+Wie viele Maß Bier werden auf dem Münchner Oktoberfest ungefähr getrunken?|~7|Mio.
+Wie viele Liter fasst eine Badewanne ungefähr?|~150|Liter
+Wie viele Liter Wasser verbraucht ein Mensch in Deutschland am Tag ungefähr?|~125|Liter
+Wie viel wiegt ein Liter Quecksilber ungefähr?|~13.5|kg
+Wie viel wiegt ein Goldbarren, wie ihn Zentralbanken lagern, ungefähr?|~12.4|kg
+Wie viele Pixel hat ein 4K-Fernseher ungefähr?|~8.3|Mio.
+Wie viele Zeichen durfte ein Tweet am Anfang haben?|140
+Wie viele Zeichen passen in eine klassische SMS?|160
+Wie viel Megabyte passten auf eine 3,5-Zoll-Diskette?|1.44|MB
+Wie viele Minuten Musik passen auf eine normale Audio-CD?|~74|Minuten
+Wie viel kostete das erste iPhone 2007 in Deutschland mit Vertrag?|399|€
+Wie hoch ist der höchste Baum der Welt, ein Mammutbaum in Kalifornien?|~116|m
+Wie alt ist der älteste bekannte Baum der Welt ungefähr, eine Kiefer in Kalifornien?|~4850|Jahre`.split('\n').map(l=>{const[name,v,u]=l.split('|');return{id:'mix:'+name,k:'mix',name,v:+v.replace('~',''),ca:v[0]==='~',u:u||''}});

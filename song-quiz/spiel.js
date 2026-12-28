@@ -191,7 +191,7 @@ function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
   net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(TV);else if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);if(!TV&&S.phase==='reveal'&&S.cur?.t){const w=store.get('seen')||{};w[flat(bare(String(S.cur.t))+S.cur.a)]=Date.now();store.set('seen',w)}seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(TV);else if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
     }});
 }

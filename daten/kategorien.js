@@ -38,7 +38,47 @@ Sorry – Justin Bieber|2015
 Shape of You – Ed Sheeran|2017
 God’s Plan – Drake|2018
 Blinding Lights – The Weeknd|2019
-Flowers – Miley Cyrus|2023`},
+Flowers – Miley Cyrus|2023
+Blue Suede Shoes – Elvis Presley|1956
+Stand by Me – Ben E. King|1961
+Yesterday – Beatles|1965
+Good Vibrations – Beach Boys|1966
+Space Oddity – David Bowie|1969
+Your Song – Elton John|1970
+Smoke on the Water – Deep Purple|1972
+Waterloo – ABBA|1974
+Hotel California – Eagles|1977
+I Will Survive – Gloria Gaynor|1978
+Another Brick in the Wall – Pink Floyd|1979
+Der Kommissar – Falco|1981
+Billie Jean – Michael Jackson|1982
+Major Tom – Peter Schilling|1983
+Livin’ on a Prayer – Bon Jovi|1986
+Westerland – Die Ärzte|1988
+Wind of Change – Scorpions|1990
+Rhythm Is a Dancer – Snap!|1992
+Zombie – The Cranberries|1994
+Wonderwall – Oasis|1995
+Barbie Girl – Aqua|1997
+Mambo No. 5 – Lou Bega|1999
+Can’t Get You Out of My Head – Kylie Minogue|2001
+Crazy in Love – Beyoncé|2003
+Dragostea Din Tei – O-Zone|2003
+Durch den Monsun – Tokio Hotel|2005
+Hips Don’t Lie – Shakira|2006
+Poker Face – Lady Gaga|2008
+Satellite – Lena|2010
+Tage wie diese – Die Toten Hosen|2012
+Atemlos durch die Nacht – Helene Fischer|2013
+Auf uns – Andreas Bourani|2014
+Hello – Adele|2015
+Closer – The Chainsmokers|2016
+Despacito – Luis Fonsi|2017
+Dance Monkey – Tones and I|2019
+drivers license – Olivia Rodrigo|2021
+As It Was – Harry Styles|2022
+Beautiful Things – Benson Boone|2024
+Ordinary – Alex Warren|2025`},
 {id:'bau',t:'Bauwerke',q:'Wie hoch ist das Bauwerk?',lo:'niedriger',hi:'höher',u:'m',ca:1,d:`Burj Khalifa|828
 Merdeka 118, Kuala Lumpur|679
 Tokyo Skytree|634
@@ -70,7 +110,34 @@ Arc de Triomphe|50
 Kolosseum|48
 Christusstatue Rio (mit Sockel)|38
 Brandenburger Tor|26
-Stonehenge|7`},
+Stonehenge|7
+Shanghai Tower|632
+Abraj Al Bait, Mekka|601
+Ostankino-Turm, Moskau|540
+Willis Tower, Chicago (Dach)|442
+Lakhta Center, Sankt Petersburg|462
+Q1, Gold Coast (Australien)|323
+Burj Al Arab, Dubai|321
+Donauturm, Wien|252
+Messeturm, Frankfurt|257
+Stuttgarter Fernsehturm|217
+Gateway Arch, St. Louis|192
+Sagrada Família (Turm Jesu Christi)|172
+Washington Monument|169
+Kölnturm|149
+Straßburger Münster|142
+Stephansdom, Wien|136
+Hamburger Michel|132
+Petersdom, Rom|133
+Elbphilharmonie|110
+Tokyo Tower|333
+Akashi-Kaikyō-Brücke, Japan|298
+Viadukt von Millau|343
+Notre-Dame (Spitze)|96.5
+Tower Bridge|65.5
+Parthenon, Athen|14
+Leuchtturm Westerhever|40
+Regensburger Dom|105`},
 {id:'ew',t:'Länder: Einwohner',q:'Wie viele Menschen leben dort?',lo:'weniger',hi:'mehr',u:'Mio.',ca:1,d:`Indien|1450
 China|1410
 USA|340
@@ -98,7 +165,41 @@ Griechenland|10.4
 Norwegen|5.6
 Kroatien|3.9
 Luxemburg|0.7
-Island|0.4`},
+Island|0.4
+Äthiopien|132
+Bangladesch|174
+Philippinen|116
+Türkei|87
+Iran|92
+Thailand|72
+Vereinigtes Königreich|69
+Südkorea|52
+Kolumbien|53
+Kenia|56
+Marokko|38
+Ukraine (Schätzung)|38.5
+Peru|34.5
+Chile|20
+Rumänien|19
+Belgien|11.8
+Tschechien|10.9
+Schweden|10.6
+Portugal|10.7
+Ungarn|9.6
+Israel|10.1
+Schweiz|9
+Bulgarien|6.4
+Dänemark|6
+Finnland|5.6
+Singapur|6.1
+Irland|5.4
+Neuseeland|5.3
+Slowenien|2.1
+Estland|1.37
+Zypern|1.36
+Malta|0.57
+Monaco|0.04
+Saudi-Arabien|35`},
 {id:'flaeche',t:'Länder: Fläche',q:'Wie groß ist das Land?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Russland|17100000
 Kanada|9980000
 USA|9830000
@@ -125,7 +226,42 @@ Portugal|92000
 Österreich|84000
 Schweiz|41000
 Luxemburg|2600
-Malta|316`},
+Malta|316
+Kasachstan|2720000
+Demokratische Republik Kongo|2340000
+Saudi-Arabien|2150000
+Indonesien|1910000
+Libyen|1760000
+Iran|1650000
+Mongolei|1560000
+Peru|1290000
+Äthiopien|1100000
+Kolumbien|1140000
+Nigeria|924000
+Türkei|784000
+Chile|756000
+Ukraine|604000
+Kenia|580000
+Frankreich (ohne Übersee)|544000
+Thailand|513000
+Finnland|338000
+Vietnam|331000
+Neuseeland|268000
+Rumänien|238000
+Ungarn|93000
+Tschechien|79000
+Irland|70000
+Kroatien|57000
+Dänemark (ohne Grönland)|43000
+Niederlande|42000
+Belgien|30700
+Slowenien|20300
+Israel|22000
+Katar|11600
+Jamaika|11000
+Liechtenstein|160
+San Marino|61
+Monaco|2`},
 {id:'filme',t:'Filme',q:'Wann kam der Film heraus?',lo:'früher',hi:'später',y:1,d:`King Kong und die weiße Frau|1933
 Vom Winde verweht|1939
 Casablanca|1942
@@ -161,7 +297,44 @@ Interstellar|2014
 Joker|2019
 Dune (Villeneuve)|2021
 Top Gun: Maverick|2022
-Barbie|2023`},
+Barbie|2023
+Metropolis|1927
+Der Zauberer von Oz|1939
+Manche mögen’s heiß|1959
+Frühstück bei Tiffany|1961
+James Bond jagt Dr. No|1962
+Spiel mir das Lied vom Tod|1968
+Das Leben des Brian|1979
+Shining|1980
+Das Boot|1981
+Scarface|1983
+Ghostbusters|1984
+Top Gun|1986
+Pretty Woman|1990
+Das Schweigen der Lämmer|1991
+Reservoir Dogs|1992
+Pulp Fiction|1994
+Braveheart|1995
+Independence Day|1996
+Men in Black|1997
+Der Soldat James Ryan|1998
+Fight Club|1999
+Der Schuh des Manitu|2001
+Catch Me If You Can|2002
+Fluch der Karibik|2003
+Keinohrhasen|2007
+Hangover|2009
+Avengers|2012
+The Wolf of Wall Street|2013
+John Wick|2014
+Deadpool|2016
+Es (Neuverfilmung)|2017
+Bohemian Rhapsody|2018
+Parasite|2019
+Tenet|2020
+Avatar: The Way of Water|2022
+Oppenheimer|2023
+Dune: Part Two|2024`},
 {id:'games',t:'Videospiele',q:'Wann erschien das Spiel?',lo:'früher',hi:'später',y:1,d:`Pong|1972
 Space Invaders|1978
 Pac-Man|1980
@@ -190,7 +363,38 @@ Fortnite|2017
 Red Dead Redemption 2|2018
 Valorant|2020
 Elden Ring|2022
-Baldur’s Gate 3|2023`},
+Baldur’s Gate 3|2023
+Tetris|1984
+Donkey Kong|1981
+Street Fighter II|1991
+Mortal Kombat|1992
+Command & Conquer|1995
+Tomb Raider|1996
+Gran Turismo|1997
+Zelda: Ocarina of Time|1998
+Counter-Strike (Mod)|1999
+Halo|2001
+Mafia|2002
+Need for Speed: Underground|2003
+Half-Life 2|2004
+God of War|2005
+Assassin’s Creed|2007
+Fallout 3|2008
+Angry Birds|2009
+Red Dead Redemption|2010
+Minecraft (Vollversion)|2011
+Candy Crush Saga|2012
+The Last of Us|2013
+Hearthstone|2014
+The Witcher 3|2015
+Pokémon Go|2016
+Zelda: Breath of the Wild|2017
+Among Us|2018
+Apex Legends|2019
+Cyberpunk 2077|2020
+It Takes Two|2021
+Hogwarts Legacy|2023
+Helldivers 2|2024`},
 {id:'berge',t:'Berge',q:'Wie hoch ist der Berg?',lo:'niedriger',hi:'höher',u:'m',ca:1,d:`Mount Everest|8849
 K2|8611
 Nanga Parbat|8125
@@ -217,7 +421,32 @@ Brocken|1141
 Tafelberg|1086
 Wasserkuppe|950
 Uluru|863
-Zuckerhut|396`},
+Zuckerhut|396
+Kangchendzönga|8586
+Lhotse|8516
+Annapurna|8091
+Mount Logan|5959
+Ararat|5137
+Mount Vinson|4892
+Dufourspitze|4634
+Eiger|3967
+Fuji|3776
+Triglav|2864
+Mount St. Helens|2549
+Hochkalter|2607
+Mount Kosciuszko|2228
+Galdhøpiggen|2469
+Rachel|1453
+Dreisessel|1333
+Ochsenkopf|1024
+Kékes (höchster Berg Ungarns)|1014
+Feldberg (Taunus)|879
+Kahler Asten|842
+Großer Inselsberg|917
+Drachenfels|321
+Kreuzberg (Rhön)|928
+Teufelsberg, Berlin|120
+Ätna|3400`},
 {id:'firmen',t:'Firmen',q:'Wann wurde die Firma gegründet?',lo:'früher',hi:'später',y:1,d:`Siemens|1847
 Levi’s|1853
 Nestlé|1866
@@ -251,7 +480,38 @@ YouTube|2005
 Spotify|2006
 Zalando|2008
 Uber|2009
-OpenAI|2015`},
+OpenAI|2015
+Bayer|1863
+BASF|1865
+Henkel|1876
+Philips|1891
+Coca-Cola Company|1892
+Harley-Davidson|1903
+Rolex|1905
+IBM|1911
+Hugo Boss|1924
+Toyota|1937
+McDonald’s (Restaurant)|1940
+Ferrero|1946
+Lidl (erster Discounter)|1973
+Nike (als Blue Ribbon Sports)|1964
+Walmart|1962
+Intel|1968
+H&M|1947
+Zara (erster Laden)|1975
+Media Markt|1979
+Adobe|1982
+Dell|1984
+Red Bull|1984
+Nvidia|1993
+eBay|1995
+PayPal|1998
+Rossmann|1972
+Xiaomi|2010
+Airbnb|2008
+Instagram|2010
+Snapchat|2011
+BioNTech|2008`},
 {id:'gesch',t:'Geschichte',q:'Wann war das?',lo:'früher',hi:'später',y:1,d:`Untergang von Pompeji|79
 Ende des Weströmischen Reichs|476
 Kaiserkrönung Karls des Großen|800
@@ -279,7 +539,41 @@ Mauerfall|1989
 Deutsche Einheit|1990
 Start von Wikipedia|2001
 Euro-Bargeld|2002
-Erstes iPhone|2007`},
+Erstes iPhone|2007
+Hadrianswall begonnen|122
+Fall Konstantinopels|1453
+Vasco da Gama erreicht Indien|1498
+Beginn des Dreißigjährigen Kriegs|1618
+Zweite Belagerung Wiens durch die Osmanen|1683
+Erdbeben von Lissabon|1755
+Unabhängigkeitserklärung der USA|1776
+Schlacht bei Waterloo|1815
+Erste deutsche Eisenbahn Nürnberg–Fürth|1835
+Eröffnung des Suezkanals|1869
+Gründung des Deutschen Reichs|1871
+Eröffnung des Eiffelturms|1889
+Beginn des Ersten Weltkriegs|1914
+Ende des Ersten Weltkriegs|1918
+Schwarzer Freitag an der Börse|1929
+Beginn des Zweiten Weltkriegs|1939
+Atombombe auf Hiroshima|1945
+Währungsreform mit D-Mark|1948
+Volksaufstand in der DDR|1953
+Wunder von Bern|1954
+Bau der Berliner Mauer|1961
+Mord an John F. Kennedy|1963
+Olympia in München|1972
+Eröffnung des Eurotunnels|1994
+Klonschaf Dolly geboren|1996
+Tod von Lady Diana|1997
+Anschläge auf das World Trade Center|2001
+Tsunami im Indischen Ozean|2004
+Deutsches Sommermärchen (WM)|2006
+Fukushima|2011
+Letzter deutscher WM-Titel der Männer|2014
+Ausrufung der Corona-Pandemie|2020
+Tod des Kaisers Augustus|14
+Erstes 24-Stunden-Rennen von Le Mans|1923`},
 {id:'tiere',t:'Tiere: Tragzeit',q:'Wie lange dauert die Schwangerschaft?',lo:'kürzer',hi:'länger',u:'Tage',ca:1,d:`Goldhamster|16
 Maus|20
 Ratte|22
@@ -299,7 +593,29 @@ Esel|370
 Dromedar|400
 Giraffe|455
 Breitmaulnashorn|490
-Afrikanischer Elefant|660`},
+Afrikanischer Elefant|660
+Hausmeerschweinchen|68
+Wolf|63.5
+Katze|65
+Igel|35
+Eichhörnchen|38
+Frettchen|42
+Biber|105
+Tiger|104
+Ziege|150
+Reh (mit Keimruhe)|290
+Rothirsch|234
+Orang-Utan|250
+Gorilla|257
+Nilpferd|240
+Walross (mit Keimruhe)|450
+Zebra|375
+Alpaka|345
+Blauwal|330
+Orca|510
+Wildschwein|116
+Großer Tümmler|365
+Opossum|12.5`},
 {id:'kcal',t:'Kalorien',q:'Wie viele kcal haben 100 g?',lo:'weniger',hi:'mehr',u:'kcal',ca:1,d:`Gurke|15
 Tomate|18
 Erdbeeren|32
@@ -320,7 +636,36 @@ Vollmilchschokolade|535
 Erdnussbutter|595
 Walnüsse|654
 Butter|741
-Olivenöl|884`},
+Olivenöl|884
+Zucchini|19
+Wassermelone|30
+Brokkoli|34
+Karotten|41
+Orangensaft|45
+Orange|47
+Vollmilch|64
+Bier (Pils)|43
+Weintrauben|69
+Naturjoghurt (3,5 %)|61
+Avocado|160
+Pommes frites|290
+Pizza Margherita|240
+Nudeln, gekocht|150
+Mozzarella|280
+Croissant|406
+Salami|380
+Haferflocken|370
+Parmesan|400
+Chips|540
+Mandeln|580
+Nutella|539
+Mayonnaise|700
+Döner (Durchschnitt)|215
+Leberkäse|295
+Linsen, gekocht|116
+Thunfisch in Wasser|110
+Magerquark|67
+Schlagsahne (30 %)|288`},
 {id:'hiphop',t:'Hip-Hop',q:'Wann erschien der Track?',lo:'früher',hi:'später',y:1,d:`Rapper’s Delight – Sugarhill Gang|1979
 The Message – Grandmaster Flash|1982
 Walk This Way – Run-DMC|1986
@@ -350,7 +695,39 @@ Traum – Cro|2014
 Hotline Bling – Drake|2015
 HUMBLE. – Kendrick Lamar|2017
 SICKO MODE – Travis Scott|2018
-Not Like Us – Kendrick Lamar|2024`},
+Not Like Us – Kendrick Lamar|2024
+The Breaks – Kurtis Blow|1980
+Fight for Your Right – Beastie Boys|1986
+Push It – Salt-N-Pepa|1987
+Fight the Power – Public Enemy|1989
+Ice Ice Baby – Vanilla Ice|1990
+Jump Around – House of Pain|1992
+N.Y. State of Mind – Nas|1994
+Shook Ones, Pt. II – Mobb Deep|1995
+Jein – Fettes Brot|1996
+A-N-N-A – Freundeskreis|1997
+My Name Is – Eminem|1999
+Get Ur Freak On – Missy Elliott|2001
+Without Me – Eminem|2002
+99 Problems – Jay-Z|2004
+Mein Block – Sido|2004
+Candy Shop – 50 Cent|2005
+Sonnenbank Flavour – Bushido|2006
+Low – Flo Rida|2007
+Lollipop – Lil Wayne|2008
+Love the Way You Lie – Eminem|2010
+Easy – Cro|2011
+Chabos wissen wer der Babo ist – Haftbefehl|2012
+Rap God – Eminem|2013
+Ohne mein Team – Bonez MC|2016
+goosebumps – Travis Scott|2016
+Was du Liebe nennst – Bausa|2017
+500 PS – Bonez MC|2018
+Roller – Apache 207|2019
+The Box – Roddy Ricch|2019
+WAP – Cardi B|2020
+INDUSTRY BABY – Lil Nas X|2021
+Komet – Udo Lindenberg & Apache 207|2023`},
 {id:'serien',t:'Serien',q:'Wann startete die Serie?',lo:'früher',hi:'später',y:1,d:`Raumschiff Enterprise|1966
 Tatort|1970
 Knight Rider|1982
@@ -378,7 +755,43 @@ Haus des Geldes|2017
 Chernobyl|2019
 Squid Game|2021
 Wednesday|2022
-The Last of Us|2023`},
+The Last of Us|2023
+Bonanza|1959
+Columbo|1971
+Dallas|1978
+Das A-Team|1983
+Lindenstraße|1985
+Alf|1986
+Baywatch|1989
+Der Prinz von Bel-Air|1990
+Gute Zeiten, schlechte Zeiten|1992
+Emergency Room|1994
+Alarm für Cobra 11|1996
+Buffy|1997
+King of Queens|1998
+Family Guy|1999
+Malcolm mittendrin|2000
+24|2001
+The Wire|2002
+Navy CIS|2003
+Desperate Housewives|2004
+How I Met Your Mother|2005
+Grey’s Anatomy|2005
+Mad Men|2007
+Sherlock|2010
+American Horror Story|2011
+Brooklyn Nine-Nine|2013
+Fargo|2014
+Narcos|2015
+Westworld|2016
+Babylon Berlin|2017
+4 Blocks|2017
+Yellowstone|2018
+The Mandalorian|2019
+Das Damengambit|2020
+Arcane|2021
+House of the Dragon|2022
+Fallout|2024`},
 {id:'anim',t:'Animationsfilme',q:'Wann kam der Film heraus?',lo:'früher',hi:'später',y:1,d:`Schneewittchen und die sieben Zwerge|1937
 Pinocchio|1940
 Dumbo|1941
@@ -409,7 +822,41 @@ Rapunzel – Neu verföhnt|2010
 Alles steht Kopf|2015
 Zoomania|2016
 Coco|2017
-Encanto|2021`},
+Encanto|2021
+Fantasia|1940
+Alice im Wunderland|1951
+Bernard und Bianca|1977
+Cap und Capper|1981
+Mein Nachbar Totoro|1988
+Nightmare Before Christmas|1993
+Toy Story|1995
+Der Glöckner von Notre Dame|1996
+Hercules|1997
+Das große Krabbeln|1998
+Tarzan|1999
+Chicken Run|2000
+Die Monster AG|2001
+Lilo & Stitch|2002
+Findet Nemo|2003
+Bärenbrüder|2003
+Die Simpsons – Der Film|2007
+Kung Fu Panda|2008
+Küss den Frosch|2009
+Drachenzähmen leicht gemacht|2010
+Rango|2011
+Merida|2012
+Die Eiskönigin|2013
+Baymax|2014
+Minions|2015
+Vaiana|2016
+The Boss Baby|2017
+Spider-Man: A New Universe|2018
+Toy Story 4|2019
+Soul|2020
+Rot|2022
+Elemental|2023
+Alles steht Kopf 2|2024
+Die Hexe und der Zauberer|1963`},
 {id:'buch',t:'Bücher',q:'Wann erschien das Buch?',lo:'früher',hi:'später',y:1,d:`Don Quijote (Teil 1)|1605
 Robinson Crusoe|1719
 Die Leiden des jungen Werthers|1774
@@ -438,7 +885,34 @@ Harry Potter und der Stein der Weisen|1997
 Sakrileg|2003
 Bis(s) zum Morgengrauen|2005
 Die Tribute von Panem (Band 1)|2008
-Tschick|2010`},
+Tschick|2010
+Romeo und Julia (Erstdruck)|1597
+Gullivers Reisen|1726
+Die Räuber|1781
+Stolz und Vorurteil|1813
+Die drei Musketiere|1844
+Das Kapital (Band 1)|1867
+Onkel Toms Hütte|1852
+Schuld und Sühne|1866
+Die Abenteuer des Tom Sawyer|1876
+Heidi|1880
+Die Schatzinsel|1883
+Der Zauberberg|1924
+Der Steppenwolf|1927
+Emil und die Detektive|1929
+Schöne neue Welt|1932
+Mord im Orientexpress|1934
+Farm der Tiere|1945
+Der alte Mann und das Meer|1952
+Die Blechtrommel|1959
+Die kleine Raupe Nimmersatt|1969
+Per Anhalter durch die Galaxis|1979
+Shining|1977
+Der Vorleser|1995
+Eine Geschichte von Eis und Feuer (Band 1)|1996
+Der Schwarm|2004
+Fifty Shades of Grey|2011
+Gregs Tagebuch (Band 1, USA)|2007`},
 {id:'technik',t:'Technik',q:'Wann kam es heraus?',lo:'früher',hi:'später',y:1,d:`Atari 2600|1977
 Sony Walkman|1979
 IBM PC|1981
@@ -464,7 +938,31 @@ Apple Watch|2015
 AirPods|2016
 Nintendo Switch|2017
 PlayStation 5|2020
-ChatGPT|2022`},
+ChatGPT|2022
+Taschenrechner Texas Instruments TI-30|1976
+Zauberwürfel (weltweit)|1980
+Audio-CD-Player|1982
+Nintendo NES (Europa)|1986
+Super Nintendo (Japan)|1990
+Linux (erste Version)|1991
+MP3-Dateiendung .mp3|1995
+Tamagotchi|1996
+Google-Suche|1998
+USB-Stick|2000
+Apple iPod|2001
+Xbox (Europa)|2002
+Facebook|2004
+YouTube|2005
+Xbox 360|2005
+Erstes Android-Handy|2008
+Bitcoin|2009
+Instagram|2010
+Siri|2011
+Amazon Echo|2014
+TikTok (außerhalb Chinas)|2017
+Xbox One|2013
+Nintendo Switch 2|2025
+Threads|2023`},
 {id:'person',t:'Berühmte Personen',q:'Wann wurde die Person geboren?',lo:'früher',hi:'später',y:1,d:`Leonardo da Vinci|1452
 Michelangelo|1475
 Martin Luther|1483
@@ -497,7 +995,44 @@ Lady Diana|1961
 Eminem|1972
 Beyoncé|1981
 Lionel Messi|1987
-Taylor Swift|1989`},
+Taylor Swift|1989
+Dschingis Khan (ungefähr)|1162
+Johannes Gutenberg (ungefähr)|1400
+Christoph Kolumbus|1451
+Nikolaus Kopernikus|1473
+Galileo Galilei|1564
+Isaac Newton|1643
+Maria Theresia|1717
+George Washington|1732
+Friedrich Schiller|1759
+Abraham Lincoln|1809
+Otto von Bismarck|1815
+Ludwig II. von Bayern|1845
+Kaiserin Elisabeth (Sisi)|1837
+Nikola Tesla|1856
+Winston Churchill|1874
+Konrad Adenauer|1876
+Astrid Lindgren|1907
+Mutter Teresa|1910
+Nelson Mandela|1918
+Elizabeth II.|1926
+Martin Luther King|1929
+Neil Armstrong|1930
+Franz Beckenbauer|1945
+Angela Merkel|1954
+Bill Gates|1955
+Barack Obama|1961
+Michael Jordan|1963
+Michael Schumacher|1969
+Elon Musk|1971
+Dwayne Johnson|1972
+Heidi Klum|1973
+Leonardo DiCaprio|1974
+Helene Fischer|1984
+Cristiano Ronaldo|1985
+Ed Sheeran|1991
+Kylian Mbappé|1998
+Greta Thunberg|2003`},
 {id:'vereine',t:'Fußballvereine',q:'Wann wurde der Verein gegründet?',lo:'früher',hi:'später',y:1,d:`Manchester United|1878
 Manchester City|1880
 Tottenham Hotspur|1882
@@ -521,7 +1056,37 @@ VfL Wolfsburg|1945
 1. FC Köln|1948
 1. FC Union Berlin|1966
 Paris Saint-Germain|1970
-RB Leipzig|2009`},
+RB Leipzig|2009
+Aston Villa|1874
+FC Everton|1878
+FC Liverpool|1892
+FC Genua 1893|1893
+FC Basel|1893
+Werder Bremen|1899
+Eintracht Frankfurt|1899
+AC Mailand|1899
+SC Rapid Wien|1899
+Lazio Rom|1900
+Borussia Mönchengladbach|1900
+Ajax Amsterdam|1900
+VfL Osnabrück|1899
+Bayer 04 Leverkusen|1904
+1. FSV Mainz 05|1905
+SC Freiburg|1904
+Benfica Lissabon|1904
+Fenerbahçe|1907
+Galatasaray|1905
+TSV 1860 München (Verein)|1860
+VfL Bochum (älteste Wurzel)|1848
+FC Augsburg|1907
+Feyenoord Rotterdam|1908
+PSV Eindhoven|1913
+FC Valencia|1919
+SK Sturm Graz|1909
+Celtic Glasgow|1887
+Dynamo Dresden|1953
+Inter Miami|2018
+FC Salzburg (als Austria)|1933`},
 {id:'autos',t:'Automarken',q:'Wann wurde die Marke gegründet?',lo:'früher',hi:'später',y:1,d:`Opel|1862
 Škoda|1895
 Fiat|1899
@@ -547,7 +1112,28 @@ Lamborghini|1963
 Dacia|1966
 Hyundai|1967
 Smart|1994
-Tesla|2003`},
+Tesla|2003
+Renault|1898
+Rolls-Royce|1904
+Lancia|1906
+Bugatti|1909
+Alfa Romeo|1910
+Citroën|1919
+Chrysler|1925
+Nissan|1933
+Toyota|1937
+Subaru|1953
+McLaren (Rennteam)|1963
+Pagani|1992
+Koenigsegg|1994
+Lexus|1989
+Mini (erstes Modell)|1959
+Rimac|2009
+Infiniti|1989
+Cupra (eigene Marke)|2018
+Maybach|1909
+Saab (erstes Auto)|1949
+Peugeot (als Autofirma)|1896`},
 {id:'fluss',t:'Flüsse',q:'Wie lang ist der Fluss?',lo:'kürzer',hi:'länger',u:'km',ca:1,d:`Nil|6650
 Jangtse|6300
 Gelber Fluss|5460
@@ -571,7 +1157,32 @@ Weser|451
 Spree|400
 Neckar|362
 Themse|346
-Isar|295`},
+Isar|295
+Amazonas|6400
+Mekong|4350
+Lena|4290
+Murray|2508
+Indus|3180
+Euphrat|2800
+Rio Grande|3030
+Sambesi|2570
+Ural|2428
+Rhone|812
+Tajo|1007
+Weichsel|1047
+Inn|517
+Ems|371
+Lech|256
+Havel|334
+Ruhr|219
+Saale|413
+Fulda|220
+Maas|874
+Tiber|405
+Moldau|430
+Salzach|225
+Drau|749
+Altmühl|227`},
 {id:'insel',t:'Inseln',q:'Wie groß ist die Insel?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Grönland|2166000
 Neuguinea|786000
 Madagaskar|587000
@@ -597,7 +1208,37 @@ Usedom|445
 Fehmarn|185
 Sylt|99
 Santorin|76
-Helgoland|1`},
+Helgoland|1
+Borneo|743000
+Baffininsel|507000
+Victoria-Insel (Kanada)|217000
+Sulawesi|174000
+Java|129000
+Neuseeland Südinsel|150000
+Luzon|110000
+Neufundland|109000
+Hispaniola|76200
+Tasmanien|64500
+Sri Lanka|65600
+Taiwan|36000
+Hawaii (Big Island)|10430
+Bali|5780
+Puerto Rico|8900
+Seeland (Dänemark)|7030
+Gran Canaria|1560
+Lanzarote|846
+Madeira|741
+Korfu|585
+Mauritius|1865
+Bornholm|588
+Menorca|696
+Elba|224
+Malta (Hauptinsel)|246
+Föhr|83
+Amrum|20
+Norderney|26
+Capri|10
+Manhattan|59`},
 {id:'land',t:'Bundesländer: Fläche',q:'Wie groß ist das Bundesland?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Bayern|70550
 Niedersachsen|47700
 Baden-Württemberg|35750
@@ -641,7 +1282,34 @@ Rio de Janeiro|10010
 Singapur|9920
 Buenos Aires|11910
 Sydney|16090
-Auckland|17750`},
+Auckland|17750
+Hamburg|255
+Köln|478
+Frankfurt am Main|423
+Passau|440
+Warschau|517
+Zürich|670
+Amsterdam|577
+Budapest|688
+Stockholm|811
+Brüssel|651
+Venedig|791
+Barcelona|1500
+Dublin|1320
+Helsinki|1110
+Palma de Mallorca|1660
+Teneriffa|3620
+Neu-Delhi|5780
+Havanna|8360
+Seoul|8130
+Mumbai|6290
+Chicago|7090
+Miami|7990
+Hongkong|8750
+Lima|11100
+Perth|13580
+Honolulu|11760
+Mexiko-Stadt|9730`},
 {id:'planet',t:'Himmelskörper',q:'Wie groß ist der Durchmesser?',lo:'kleiner',hi:'größer',u:'km',ca:1,d:`Sonne|1392700
 Jupiter|139800
 Saturn|116500
@@ -658,7 +1326,19 @@ Erdmond|3470
 Europa (Jupitermond)|3120
 Triton (Neptunmond)|2710
 Pluto|2380
-Ceres (Zwergplanet)|940`},
+Ceres (Zwergplanet)|940
+Rhea (Saturnmond)|1530
+Kallisto (Jupitermond)|4820
+Titania (Uranusmond)|1580
+Eris (Zwergplanet)|2330
+Phobos (Marsmond)|22
+Deimos (Marsmond)|12
+Charon (Plutomond)|1210
+Sirius A|2380000
+Enceladus (Saturnmond)|504
+Vesta (Asteroid)|525
+Iapetus (Saturnmond)|1470
+Mimas (Saturnmond)|396`},
 {id:'element',t:'Chemische Elemente',q:'Welche Ordnungszahl hat das Element?',lo:'niedriger',hi:'höher',d:`Wasserstoff|1
 Helium|2
 Lithium|3
@@ -689,7 +1369,38 @@ Quecksilber|80
 Blei|82
 Radium|88
 Uran|92
-Plutonium|94`},
+Plutonium|94
+Beryllium|4
+Bor|5
+Fluor|9
+Phosphor|15
+Argon|18
+Chrom|24
+Mangan|25
+Kobalt|27
+Gallium|31
+Arsen|33
+Selen|34
+Brom|35
+Krypton|36
+Strontium|38
+Zirkonium|40
+Palladium|46
+Cadmium|48
+Antimon|51
+Xenon|54
+Cäsium|55
+Barium|56
+Neodym|60
+Iridium|77
+Osmium|76
+Polonium|84
+Radon|86
+Thorium|90
+Americium|95
+Einsteinium|99
+Nobelium|102
+Neptunium|93`},
 {id:'gewicht',t:'Tiere: Gewicht',q:'Wie viel wiegt das ausgewachsene Tier?',lo:'leichter',hi:'schwerer',u:'kg',ca:1,d:`Blauwal|150000
 Buckelwal|30000
 Afrikanischer Elefant|6000
@@ -706,7 +1417,38 @@ Rotfuchs|6
 Hauskatze|4
 Igel|1
 Eichhörnchen|0.3
-Haussperling|0.03`},
+Haussperling|0.03
+Finnwal|60000
+Orca (Männchen)|5500
+Nilpferd (Männchen)|1500
+Walross (Männchen)|1200
+Dromedar|500
+Elch|480
+Bison (Männchen)|850
+Zebra (Steppe)|300
+Tiger (Sibirischer, Männchen)|215
+Gorilla (Männchen)|160
+Panda|100
+Wildschwein|80
+Schimpanse|45
+Gepard|50
+Deutscher Schäferhund|35
+Biber|22
+Dachs|12
+Koala|9
+Erdmännchen|0.75
+Steinadler|4.5
+Uhu|2.5
+Hausratte|0.2
+Maulwurf|0.09
+Kolibri (Bienenelfe)|0.002
+Königspinguin|14
+Stockente|1.1
+Alpaka|65
+Rotkehlchen|0.017
+Komodowaran|70
+Leistenkrokodil (Männchen)|500
+Großer Weißer Hai|1100`},
 {id:'tempo',t:'Geschwindigkeit',q:'Wie schnell ist das?',lo:'langsamer',hi:'schneller',u:'km/h',ca:1,d:`Fußgänger|5
 E-Scooter (Deutschland)|20
 Mofa|25
@@ -723,7 +1465,31 @@ Schall in der Luft|1235
 Concorde|2180
 SR-71 Blackbird|3500
 Raumstation ISS|27600
-Erde um die Sonne|107000`},
+Erde um die Sonne|107000
+Faultier|0.25
+Schwimm-Weltrekord 50 m Freistil|8.6
+Marathon-Weltrekord (Schnitt)|21
+Innerorts erlaubt|50
+Feldhase|75
+Landstraße erlaubt|100
+Löwe|80
+Autobahn-Richtgeschwindigkeit|130
+Brieftaube (Spitze)|120
+Formel-1-Auto (Rekord im Rennen)|372
+Bugatti Chiron Super Sport (2019)|490
+Skirennfahrer am Lauberhorn (Rekord)|162
+Speedski-Weltrekord|255
+Fallschirmspringer im freien Fall|200
+Mond um die Erde|3680
+Erddrehung am Äquator|1670
+Apollo 10 beim Rückflug|39897
+Hausfliege|8
+E-Bike-Klasse S-Pedelec|45
+Hurrikan der höchsten Stufe, ab|252
+Weinbergschnecke|0.003
+Pedelec (Hilfe bis)|25
+Shinkansen (Japan)|320
+Orca|55`},
 {id:'breite',t:'Städte: Nord oder Süd',q:'Auf welchem Breitengrad liegt die Stadt?',lo:'südlicher',hi:'nördlicher',u:'° Breite',d:`Prag|50.1
 Kopenhagen|55.7
 München|48.1
@@ -751,4 +1517,43 @@ Rio de Janeiro|-22.9
 Singapur|1.4
 Buenos Aires|-34.6
 Sydney|-33.9
-Auckland|-36.9`}];
+Auckland|-36.9
+Hamburg|53.6
+Passau|48.6
+Zürich|47.4
+Palma de Mallorca|39.6
+Stockholm|59.3
+Helsinki|60.2
+Dublin|53.3
+Nizza|43.7
+Neapel|40.9
+Budapest|47.5
+Barcelona|41.4
+Tromsø|69.6
+Edinburgh|55.95
+Longyearbyen (Spitzbergen)|78.2
+Kiew|50.45
+Tel Aviv|32.1
+Marrakesch|31.6
+Mumbai|19.1
+Hongkong|22.3
+Hanoi|21.0
+Lagos|6.5
+Bogotá|4.7
+Quito|-0.2
+Jakarta|-6.2
+Lima|-12.0
+La Paz|-16.5
+Johannesburg|-26.2
+Perth|-32.0
+Melbourne|-37.8
+Ushuaia|-54.8
+Honolulu|21.3
+Mexiko-Stadt|19.4
+Miami|25.8
+Chicago|41.9
+Montreal|45.5
+Anchorage|61.2
+Vancouver|49.3
+San Francisco|37.8
+Seoul|37.6`}];
