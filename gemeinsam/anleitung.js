@@ -1,4 +1,4 @@
-// Spielregeln aller Spiele an einer Stelle: für die Startseite, die Einstellungen, den Warteraum und das „?“ im Spiel.
+// Spielregeln aller Spiele an einer Stelle: für die Einstellungen, den Warteraum und das „?“ im Spiel.
 // Schlüssel ist der Ordner des Spiels. Eine Zeile mit # am Anfang ist eine Zwischenüberschrift. Neues Spiel: hier einen Eintrag ergänzen.
 const REGELTEXTE={
  'higher-lower':['#Zahlenstrahl','Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein.','Wer falsch liegt, verliert eins von 3 Leben, und die Karte bleibt offen. Der nächste Spieler darf sie oder eine andere Karte einordnen.','Wer kein Leben mehr hat, scheidet aus.','Schluss ist, wenn nur noch einer Leben hat oder alle Karten liegen.','#Modus Klassisch','Zwei Begriffe stehen nebeneinander, nur beim linken siehst du die Zahl.','Alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. An einem Gerät ist reihum einer dran.','Falsch oder zu spät kostet ein Leben. Wer als Letzter übrig bleibt, gewinnt.'],
