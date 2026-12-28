@@ -110,12 +110,13 @@ function handle(id,a,z,nr){
  push();
 }
 function hostMsg(m){
+ if(IST_LOBBY&&m.t==='state')return streit(m.s);
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
  if(m.t==='hi'&&m.id){let p=P(m.id);
   if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
    if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name,IST_LOBBY?m.f:null);push();return}
-  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
+  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
@@ -132,12 +133,45 @@ function leaveCheck(){
  if(ch)push();
 }
 
+/* ---------- Admin-Wechsel (nur Lobby) ---------- */
+// amt zählt hoch, sobald jemand anderes Admin wird. Es gilt immer der Stand mit dem höheren amt, bei Gleichstand die kleinere Kennung.
+// Ein laufendes Spiel lebt nur beim alten Admin, deshalb geht es nach einem Wechsel in der Lobby weiter.
+let tot=0,wach=Date.now(),puls=0,probe=0;          // tot: Der Admin hat seine Seite geschlossen, wach: ab da läuft dieser Tab ohne Pause
+const zaehlt=(neu,alt)=>(+neu.amt||0)!==(+alt.amt||0)?(+neu.amt||0)>(+alt.amt||0):neu.adm<=alt.adm;
+const erben=()=>S.pl.filter(p=>p.on&&!p.bot&&p.id!==S.adm);
+function uebernimm(s,info){
+ const jetzt=Date.now();role='host';setup=offen=null;tot=0;msg='';
+ H={code,phase:'lobby',cfg:s.cfg||{},pl:s.pl.map(p=>({id:p.id,raw:p.name,name:p.name,pts:0,plus:0,in:false,on:!!p.on,weg:false,n:0,at:jetzt,f:p.f,...(p.bot?{bot:true}:{})})),rd:+s.rd||0,z:(+s.z||0)+1,g:null,end:0,amt:(+s.amt||0)+1,info,infoAb:jetzt};
+ G.erbe?.(s);claim();push();
+}
+// Jemand anderes ist Admin geworden: als normaler Mitspieler weitermachen
+function abgeben(s){role='guest';H=setup=offen=null;sure=tot=0;S=s;seen=dead=Date.now();store.set('save',{role,code,me,at:seen});hello();draw()}
+function streit(s){if(!Array.isArray(s?.pl)||s.adm===me)return;if(zaehlt(s,{amt:H.amt,adm:me}))abgeben(s);else net?.send({t:'state',s:pub()})}
+// Der Admin gibt freiwillig ab, mit geh verlässt er dabei die Lobby
+function uebergib(id,geh){
+ const p=P(id);if(!p||!p.on||p.bot||id===me)return false;const s=pub();
+ if(geh)s.pl=s.pl.filter(x=>x.id!==me);net?.send({t:'amt',id,s,info:geh?`${P(me).name} ist gegangen. ${p.name} ist jetzt Admin.`:`${p.name} ist jetzt Admin.`});
+ return true;
+}
+// Meldet sich der Admin nicht mehr, übernimmt der Nächste in der Liste. Vorher wird nachgefragt, damit ein Aussetzer nicht reicht.
+function wache(){
+ const j=Date.now();if(j-puls>4000||document.hidden||!linked)wach=j;puls=j;
+ if(role!=='guest'||!S||!ich()||j-wach<6000)return;
+ const grenze=tot?tot+15000:seen+(ruhe()?120000:90000),k=erben().findIndex(p=>p.id===me);
+ if(j<grenze-12000)return;
+ if(j-probe>3000){probe=j;hello(true)}
+ if(k>=0&&j>=grenze+k*6000){const alt=S.pl.find(p=>p.id===S.adm),i=ich().name;uebernimm({...S,pl:S.pl.map(p=>p.id===S.adm?{...p,on:false}:p)},`${alt?.name||'Der Admin'} ist nicht mehr da. ${i} ist jetzt Admin.`)}
+}
+
 /* ---------- Mitspielen ---------- */
 function link(){
  net?.close();net=null;linked=false;lostAt=Date.now();
  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
   msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(role==='host')return hostMsg(m);
+   if(m.t==='tot'){if(m.id===S?.adm)tot=Date.now();return}
+   if(m.t==='amt'&&IST_LOBBY&&Array.isArray(m.s?.pl)){if(S&&m.s.adm!==S.adm)return;if(m.id===me)uebernimm(m.s,clip(m.info,120));return}
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
+    if(IST_LOBBY){if(m.s.adm===me||(S&&m.s.adm!==S.adm&&!zaehlt(m.s,S)))return;tot=0}
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=FIG.gut(p.f)});
     if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
     S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';
@@ -173,7 +207,7 @@ function einsteigen(){const s=store.get('save');me=Q.me;store.set('name',Q.name)
 function boot(){if(LOKAL)return lokalStart();if(Q)return einsteigen();const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 // Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
 function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
-function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
+function quit(silent){merke();const erbe=IST_LOBBY&&!silent&&role==='host'&&erben()[0];if(erbe&&uebergib(erbe.id,true))store.set('save',{role:'guest',code,me,at:Date.now()});else if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
 
 /* ---------- Darstellung ---------- */
 const chipZeit=()=>S.left?`<span class="chip" id="time">${rest()} s</span>`:'';
@@ -218,14 +252,14 @@ function klick(ev){
  else if(i==='b-lobby')toLobby();
  else if(i==='b-weiter'){if(H?.phase==='play'){if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
  else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
- else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
+ else if(i==='b-quit'){if(role==='host'&&!IST_LOBBY&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
 }
 function absenden(ev){ev.preventDefault();const f=ev.target.id;
  if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello();G.benannt?.();draw()}
  else if(f==='f-join'){if(nameOk())betritt($('code').value)}
  else G.absenden?.(f)}
-function takt(){n++;
+function takt(){n++;if(IST_LOBBY)wache();
  if(H){leaveCheck();if(H.phase==='play')G.bot?.();
   if(H.phase==='play'&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
   else if(Date.now()-gesendet>=TAKT()-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
@@ -253,7 +287,7 @@ function starte(spiel){
  if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
  setInterval(takt,1000);setInterval(uhr,200);
  addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
- addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück
+ addEventListener('pagehide',()=>{if(role==='host'&&IST_LOBBY)net?.send({t:'tot',id:me});if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück
  if(!Q)addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
  boot();
 }
