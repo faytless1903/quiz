@@ -27,9 +27,9 @@ const karten=n=>n===1?'1 Karte':n+' Karten',anz=id=>R.summe(S.g.sp[id].k),kraft=
 
 starte({
  key:'siedler',titel:'Siedler',min:3,max:4,
- opts:[{k:'see',t:'Seefahrer',a:[[0,'aus'],[1,'an']],d:0},{k:'sr',t:'Städte & Ritter',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[60,'60 s'],[90,'90 s'],[180,'3 min']],d:0}],
+ opts:[{k:'see',t:'Seefahrer',a:[[0,'aus'],[1,'Zu neuen Ufern'],[2,'Durch die Wüste'],[3,'Vier Inseln'],[4,'Zufallsinseln']],d:0},{k:'sr',t:'Städte & Ritter',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[60,'60 s'],[90,'90 s'],[180,'3 min']],d:0}],
  /* ---------- Ablauf beim Admin ---------- */
- neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id),{see:H.cfg.see,sr:H.cfg.sr});rein();this.takt()},
+ neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id),{see:[0,'shores','desert','islands','random'][H.cfg.see],sr:H.cfg.sr});rein();this.takt()},
  takt(){const g=H.g,t=H.cfg.t;phase(g.ph,!t||g.ph==='ende'?0:g.ph==='zug'?t:Math.min(t,60))},
  danach(nr){const g=H.g;for(const p of H.pl)p.pts=g.sp[p.id]?R.punkte(g,p.id,g.ph==='ende'):0;if(g.nr!==nr)this.takt()},
  act(p,a){const g=H.g,nr=g.nr;if(R.tun(g,p.id,a))this.danach(nr)},

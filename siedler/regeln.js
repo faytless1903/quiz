@@ -2,6 +2,7 @@
 // Der Spielstand g ist einfaches JSON, damit er ein Neuladen übersteht. tun(g,id,aktion) prüft jede Aktion und
 // gibt zurück, ob sie erlaubt war. g.nr zählt bei jedem Phasenwechsel hoch.
 const REGELN_SIEDLER=(()=>{
+const KARTEN=typeof KARTEN_SIEDLER==='undefined'?require('./karten.js'):KARTEN_SIEDLER;
 const RS=['h','l','w','g','e'],HW=['p','t','m'],K8=[...RS,...HW];   // Rohstoffe und Handelswaren (Papier, Tuch, Münzen)
 const NAME={h:'Holz',l:'Lehm',w:'Wolle',g:'Getreide',e:'Erz',p:'Papier',t:'Tuch',m:'Münzen'},WARE={h:'p',w:'t',e:'m'};
 const KOSTEN={strasse:{h:1,l:1},schiff:{h:1,w:1},siedlung:{h:1,l:1,w:1,g:1},stadt:{g:2,e:3},karte:{w:1,g:1,e:1},mauer:{l:2},ritter:{w:1,e:1},aktiv:{g:1},auf:{w:1,e:1}};
@@ -17,58 +18,33 @@ const leer=()=>({h:0,l:0,w:0,g:0,e:0,p:0,t:0,m:0}),summe=k=>K8.reduce((s,r)=>s+(
 const menge=x=>{const k=leer();for(const r of K8){const n=x&&x[r];if(n===undefined)continue;if(!Number.isInteger(n)||n<0||n>95)return null;k[r]=n}return k};
 
 /* ---------- Karten ---------- */
-// Zeilen: Einzug in halben Feldern und Felder: m = Hauptinsel, i = gemischtes Gebiet der kleinen Inseln, s = Meer, X = Start des Seeräubers.
-// Häfen: Zeile, Feld, Kante (0 rechts, dann im Uhrzeigersinn). Seefahrer: Szenario „Zu neuen Ufern“ für 3 und 4 Spieler.
-const PLAN={
- basis:{z:[[2,'mmm'],[1,'mmmm'],[0,'mmmmm'],[1,'mmmm'],[2,'mmm']]},
- see3:{z:[[3,'iiii'],[2,'sssii'],[1,'smmsii'],[0,'smmmsiX'],[1,'mmmmsi'],[2,'mmmsi'],[3,'mmsi']],h:[[2,1,3],[2,2,0],[4,0,4],[4,3,5],[4,0,2],[6,0,3],[6,1,0],[6,1,2]],
-  m:'wwwwggghhhllee',mz:[4,6,2,5,10,8,10,9,8,11,3,11,6,5],i:'llooweegssss',iz:[12,5,4,9,3,4,8,10]},
- see4:{z:[[3,'iiiii'],[2,'ssssii'],[1,'smmmsii'],[0,'smmmmsiX'],[1,'mmmmmsi'],[2,'mmmmsi'],[3,'mmmsi']],h:[[2,3,4],[2,1,3],[3,4,5],[4,0,4],[4,0,2],[4,4,1],[6,0,3],[6,1,2],[6,2,0]],
-  m:'hhhhwwwwggggllleeex',mz:[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],i:'eewoollhgssss',iz:[8,11,4,5,2,9,10,3,6]}};
+// Die Karten selbst mischt karten.js. Eine Karte heißt „basis“ oder nach Gitter und Umriss, etwa „3#..s###…“.
 const S=100,W=Math.sqrt(3),cache={};
-function baue(p){
- const FELD=[],ECKE=[],KANTE=[],eI={},kI={},nr=[];
- p.z.forEach(([ein,t],r)=>{nr.push([]);[...t].forEach((art,c)=>{
-  const f={x:S*W*(ein/2+c),y:S*1.5*r,e:[],k:[],art},n=FELD.length;nr[r].push(n);
+function baue(gitter,umriss){
+ const FELD=[],ECKE=[],KANTE=[],eI={},kI={};
+ KARTEN.felder(gitter,umriss).forEach(({q,r})=>{
+  const f={x:S*W*(q+r/2),y:S*1.5*r,e:[],k:[]},n=FELD.length;
   for(let i=0;i<6;i++){const w=(60*i-30)*Math.PI/180,x=f.x+S*Math.cos(w),y=f.y+S*Math.sin(w),s=Math.round(x)+'/'+Math.round(y);if(!(s in eI)){eI[s]=ECKE.length;ECKE.push({x,y,f:[],k:[],n:[]})}f.e.push(eI[s]);ECKE[eI[s]].f.push(n)}
   for(let i=0;i<6;i++){const a=f.e[i],b=f.e[(i+1)%6],s=Math.min(a,b)+'/'+Math.max(a,b);if(!(s in kI)){kI[s]=KANTE.length;KANTE.push({a,b,f:[]});ECKE[a].k.push(kI[s]);ECKE[b].k.push(kI[s]);ECKE[a].n.push(b);ECKE[b].n.push(a)}f.k.push(kI[s]);KANTE[kI[s]].f.push(n)}
-  FELD.push(f)})});
+  FELD.push(f)});
  // Auf die Mitte schieben
  const xs=ECKE.map(e=>e.x),ys=ECKE.map(e=>e.y),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2;for(const o of[...FELD,...ECKE]){o.x-=mx;o.y-=my}
- let HAFEN;
- if(p.h)HAFEN=p.h.map(([r,c,k])=>FELD[nr[r][c]].k[k]);
- else{const kueste=KANTE.map((k,i)=>({i,w:Math.atan2(ECKE[k.a].y+ECKE[k.b].y,ECKE[k.a].x+ECKE[k.b].x),n:k.f.length})).filter(k=>k.n===1).sort((a,b)=>a.w-b.w).map(k=>k.i);HAFEN=[0,3,7,10,13,17,20,23,27].map(i=>kueste[i])}
+ const kueste=gitter==='basis'?KANTE.map((k,i)=>({i,w:Math.atan2(ECKE[k.a].y+ECKE[k.b].y,ECKE[k.a].x+ECKE[k.b].x),n:k.f.length})).filter(k=>k.n===1).sort((a,b)=>a.w-b.w).map(k=>k.i):[],HAFEN=kueste.length?[0,3,7,10,13,17,20,23,27].map(i=>kueste[i]):[];
  return{FELD,ECKE,KANTE,HAFEN,w:Math.max(...xs)-mx,h:Math.max(...ys)-my}}
-const karte=n=>cache[n]||(cache[n]=baue(PLAN[n]));
+const karte=n=>cache[n]||(cache[n]=n==='basis'?baue('basis'):baue(n[0],n.slice(1)));
 let B=karte('basis'),FELD=B.FELD,ECKE=B.ECKE,KANTE=B.KANTE,HAFEN=B.HAFEN;
 // Stellt die Karte der laufenden Partie ein. Muss vor allen anderen Funktionen einmal mit dem Spielstand laufen.
-const nutze=g=>{const k=karte(g.karte||'basis');if(k!==B){B=k;({FELD,ECKE,KANTE,HAFEN}=k)}
+const nutze=g=>{const k=karte(g.karte||'basis');if(k!==B){B=k;({FELD,ECKE,KANTE,HAFEN}=k)}if(g.hk)B.HAFEN=HAFEN=g.hk;
  if(g.sp&&g.stat===undefined){g.inr??=0;g.stat={w:Array(13).fill(0),sp:Object.fromEntries(g.reihe.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))}}   // Partie, die noch vor den Statistiken begonnen hat
  return B};
-const nachbarn=i=>[...new Set(FELD[i].k.flatMap(k=>KANTE[k].f))].filter(x=>x!==i);
-const rot=n=>n===6||n===8;
 
 /* ---------- Aufbau ---------- */
-const CHIPS=[5,2,6,3,8,10,9,12,11,4,8,10,9,4,5,6,3,11];           // Reihenfolge A bis R
-const LAND=[...'hhhhwwwwggggllleeex'];
 function neu(ids,opt={}){
- const see=!!opt.see,sr=!!opt.sr,name=see?(ids.length>3?'see4':'see3'):'basis',p=PLAN[name];nutze({karte:name});
- let land=[],zahl=Array(FELD.length).fill(0);
- if(!see){ // Zahlen spiralförmig von einer zufälligen Ecke aus, so liegen rote Zahlen nie nebeneinander
-  const ring=n=>{if(!n)return[[0,0]];const o=[];let q=0,r=-n;for(const[a,b]of[[-1,1],[0,1],[1,0],[1,-1],[0,-1],[-1,0]])for(let i=0;i<n;i++){o.push([q,r]);q+=a;r+=b}return o};
-  const nr=([q,r])=>FELD.findIndex(f=>Math.abs(f.x-S*W*(q+r/2))<1&&Math.abs(f.y-S*1.5*r)<1),A=ring(2).map(nr),I=ring(1).map(nr),s=wuerfel(6);
-  land=misch(LAND);let c=0;for(const f of[...A.map((_,i)=>A[(i+s*2)%12]),...I.map((_,i)=>I[(i+s)%6]),nr([0,0])])if(land[f]!=='x')zahl[f]=CHIPS[c++];
- }else do{ // Hauptinsel und kleine Inseln getrennt mischen, bis keine roten Zahlen nebeneinanderliegen
-  const m=misch([...p.m]),i=misch([...p.i]),mz=misch(p.mz),iz=misch(p.iz);
-  land=FELD.map(f=>f.art==='m'?m.pop():f.art==='i'?i.pop():'s');zahl=land.map((t,n)=>t==='s'||t==='x'?0:FELD[n].art==='m'?mz.pop():iz.pop());
- }while(zahl.some((z,i)=>rot(z)&&nachbarn(i).some(n=>rot(zahl[n]))));
- // Inseln: 0 = Hauptinsel, ab 1 die kleinen, -1 = Meer
- const insel=land.map((t,i)=>t==='s'?-1:FELD[i].art==='m'?0:null);let n=0;
- insel.forEach((v,i)=>{if(v!==null)return;n++;const q=[i];insel[i]=n;while(q.length)for(const x of nachbarn(q.pop()))if(insel[x]===null){insel[x]=n;q.push(x)}});
+ const see=!!opt.see,sr=!!opt.sr,art=see?(KARTEN.PLAN[opt.see]?opt.see:'shores'):'basis',M=KARTEN.neu(art,ids.length,sr,wuerfel,misch,(g,u)=>karte(g==='basis'?g:g+u),opt.ms),{land,zahl,insel}=M;nutze({karte:M.karte,hk:M.hk});
  const rs=land.includes('x')?land.indexOf('x'):zahl.indexOf(12),vorrat={};for(const r of RS)vorrat[r]=19;for(const r of HW)vorrat[r]=sr?12:0;
- const g={karte:name,see,sr,ziel:(see?14:10)+(sr?(see?2:3):0),inr:0,
-  stat:{w:Array(13).fill(0),sp:Object.fromEntries(ids.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))},ph:'gruenden',nr:1,reihe:misch(ids),dran:0,runde:0,land,zahl,insel,haf:misch([...RS,...Array(HAFEN.length-5).fill('?')]),
-  raeuber:sr?-1:rs,rstart:rs,pirat:see?FELD.findIndex(f=>f.art==='X'):-1,
+ const g={karte:M.karte,hk:M.hk,art,wert:M.wert,see,sr,ziel:M.ziel+(sr?(see?2:3):0),inr:0,
+  stat:{w:Array(13).fill(0),sp:Object.fromEntries(ids.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))},ph:'gruenden',nr:1,reihe:misch(ids),dran:0,runde:0,land,zahl,insel,haf:M.haf,
+  raeuber:sr?-1:rs,rstart:rs,pirat:M.pirat,
   eck:Array(ECKE.length).fill(null),kan:Array(KANTE.length).fill(null),sch:Array(KANTE.length).fill(null),bank:vorrat,
   stapel:sr?[]:misch([...Array(14).fill('ritter'),...Array(5).fill('sieg'),'strassen','strassen','erfindung','erfindung','monopol','monopol']),
   sp:{},wurf:null,wnr:0,ertr:null,letzte:null,frei:0,nach:'zug',gespielt:false,strasse:null,armee:null,soll:{},folge:[],opf:[],an:null,anr:0,log:[],sieger:null,
@@ -92,6 +68,7 @@ const uebergib=(g,von,an,k)=>{for(const r of K8)if(k[r]){g.sp[von].k[r]-=k[r];g.
 function lauf(g){for(;;){if(Object.keys(g.soll).length)return phase(g,'warten');const s=g.folge.shift();if(!s)return phase(g,g.nach);if(SCHRITT[s](g))return}}
 
 /* ---------- Bauplätze ---------- */
+const heimat=g=>g.art==='islands'||g.art==='random';   // Hier gründet man auf beliebigen Inseln, fremd sind nur die ohne eigene Startsiedlung
 const landKante=(g,o)=>KANTE[o].f.some(f=>g.land[f]!=='s'),seeKante=(g,o)=>g.see&&(KANTE[o].f.length===1||KANTE[o].f.some(f=>g.land[f]==='s'));
 const landEcke=(g,e)=>ECKE[e].f.some(f=>g.land[f]!=='s');
 const fremd=(g,id,e)=>!!(g.eck[e]&&g.eck[e].id!==id||g.rit?.[e]&&g.rit[e].id!==id);   // fremdes Gebäude oder fremder Ritter versperrt den Weg
@@ -116,7 +93,7 @@ const ritterFrei=(g,id,n)=>g.rit.filter(r=>r?.id===id&&r.n===n).length<2;
 const kannZug=(g,r)=>r.an&&r.seit!==g.runde;                         // aktiviert, aber nicht erst in diesem Zug
 function plaetze(g,id,was){
  const s=g.sp[id];
- if(was==='siedlung')return s.sied>0?alleE().filter(i=>freiEcke(g,i)&&(g.ph==='gruenden'?!g.see||ECKE[i].f.some(f=>g.insel[f]===0):amNetz(g,id,i))):[];
+ if(was==='siedlung')return s.sied>0?alleE().filter(i=>freiEcke(g,i)&&(g.ph==='gruenden'?!g.see||heimat(g)||ECKE[i].f.some(f=>g.insel[f]===0):amNetz(g,id,i))):[];
  if(was==='stadt'||was==='medizin')return s.stadt?alleE().filter(i=>g.eck[i]?.id===id&&g.eck[i].s===1):[];
  if(was==='strasse')return !s.str?[]:g.ph==='gruenden'?(g.letzte===null?[]:ECKE[g.letzte].k.filter(k=>freiKante(g,k)&&landKante(g,k))):alleK().filter(i=>strasseOk(g,id,i));
  if(was==='schiff')return !s.schiff?[]:g.ph==='gruenden'?(g.letzte===null?[]:ECKE[g.letzte].k.filter(k=>freiKante(g,k)&&seeKante(g,k)&&!anPirat(g,k))):alleK().filter(i=>schiffOk(g,id,i));
@@ -308,7 +285,7 @@ function machen(g,id,a){
  const baue=t=>{if(t==='strasse'){g.kan[o]=id;s.str--;log(g,id,'baut eine Straße.')}else{g.sch[o]=id;s.schiff--;g.neuS.push(o);log(g,id,'baut ein Schiff.')}};
  if(g.ph==='gruenden'){
   const zweite=g.runde>=g.reihe.length;
-  if(t==='siedlung'&&g.letzte===null){if(!plaetze(g,id,'siedlung').includes(o))return false;const st=g.sr&&zweite;g.eck[o]={id,s:st?2:1};st?s.stadt--:s.sied--;g.letzte=o;log(g,id,st?'gründet eine Stadt.':'gründet eine Siedlung.');
+  if(t==='siedlung'&&g.letzte===null){if(!plaetze(g,id,'siedlung').includes(o))return false;const st=g.sr&&zweite;g.eck[o]={id,s:st?2:1};st?s.stadt--:s.sied--;g.letzte=o;if(g.see){const i=Math.max(...ECKE[o].f.map(f=>g.insel[f]));if(i>0&&!s.inseln.includes(i))s.inseln.push(i)}log(g,id,st?'gründet eine Stadt.':'gründet eine Siedlung.');
    if(zweite){const k=leer();for(const f of ECKE[o].f)if(RS.includes(g.land[f]))k[g.land[f]]++;gib(g,id,k);log(g,id,'bekommt',k)}g.nr++;return true}
   if((t==='strasse'||t==='schiff')&&g.letzte!==null){if(!plaetze(g,id,t).includes(o))return false;if(t==='strasse'){g.kan[o]=id;s.str--}else{g.sch[o]=id;s.schiff--}g.letzte=null;const n=g.reihe.length;g.runde++;
    if(g.runde===2*n){g.dran=0;g.runde=0;phase(g,'wurf')}else{g.dran=g.runde<n?g.runde:2*n-1-g.runde;g.nr++}return true}

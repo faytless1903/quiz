@@ -52,7 +52,8 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 - `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/wuerfel.js`: Würfel, Meldungen und fliegende Karten. `siedler/spiel.js`: Oberfläche.
 - Handel: Eine Seite eines Angebots darf leer sein (`g.an.egal`), dann sind nur Gegenangebote möglich. Wer die verlangten Karten nicht hat, lehnt nach 1,5 bis 4 Sekunden automatisch ab (`absagen`).
 - `g.stat` zählt für die Statistik am Ende mit und verlässt den Admin während der Partie nicht.
-- Erweiterungen: `see` (Seefahrer, Szenario „Zu neuen Ufern“ für 3 und 4 Spieler) und `sr` (Städte & Ritter), einzeln oder zusammen wählbar. Die Karten stehen in `PLAN` in `regeln.js`.
+- Karten: `siedler/karten.js` ist aus dem „Catan Map Generator“ übernommen (Umrisse, Zahlen, Mischregeln, Bewertung bis 100) und mischt bis mindestens 75, möglichst 85 Punkte. `g.hk` sind die Hafenkanten der Partie.
+- Erweiterungen: `see` (Seefahrer mit den Szenarien Zu neuen Ufern, Durch die Wüste, Vier Inseln, Zufallsinseln) und `sr` (Städte & Ritter), einzeln oder zusammen wählbar.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
 
 ## Woidkönig
