@@ -26,6 +26,10 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 `fragenwand/fragen.js`: Kategorien mit Hinweisen in fünf Schwierigkeiten und je einer Finalfrage. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
 
+## Millionenleiter
+
+- `millionenleiter/fragen.js`: 300 Fragen in fünf Schwierigkeiten, je Zeile Frage, richtige Antwort und drei falsche. Pro Partie kommen drei aus jeder Stufe.
+
 ## Siedler
 
 - `siedler/regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `siedler/bilder.js`: Zeichnungen für Brett und Karten. `siedler/bot.js`: Computergegner. `siedler/spiel.js`: Oberfläche.
