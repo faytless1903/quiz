@@ -19,6 +19,10 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 `scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/paare.js` die Wortpaare (eine Zeile pro Paar). Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
 
+## Higher or Lower: Modus Klassisch
+
+Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Lokal ist reihum einer dran. Der Modus nutzt alle Kategorien aus `daten/kategorien.js` und dazu `daten/aufrufe.js`: monatliche Aufrufe von Artikeln der deutschen Wikipedia (Wikimedia Pageviews API, Durchschnitt Dezember 2025 bis November 2026).
+
 ## Fotoraten
 
 `fotoraten/fotos.js` enthält pro Zeile ein Foto von Wikimedia Commons: Kategorie, gültige Antworten (mit Strichpunkt), Pfad, Maße, Startpunkt des Zooms in Prozent, Anfangsvergrößerung, Fotograf und Lizenz. Die Fotos liegen nicht im Projekt, die Browser laden sie direkt von Wikimedia.
@@ -53,6 +57,6 @@ Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beide
 
 ## Regeln, Vorschaubild und Symbol
 
-Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Startseite, Einstellungen, Warteraum und das „?“ im Spiel holen sie von dort. Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
+Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Startseite, Einstellungen, Warteraum, Lobby und das „?“ im Spiel holen sie von dort. Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
 
 `gemeinsam/bild/` enthält das Vorschaubild für WhatsApp und Discord und das App-Symbol. Zieht die Seite auf eine eigene Domain um, müssen die Adressen bei `og:url` und `og:image` in `index.html` angepasst werden.
