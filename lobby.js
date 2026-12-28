@@ -24,10 +24,7 @@ function zeigeSpiel(){
 }
 const anzahl=g=>g.zahl||`${g.min||1}–${g.max||10}`,LEUTE='<svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></svg>';
 const kachel=(g,an,tag)=>`<${tag} class="spiel-k" ${tag==='button'?`data-spiel="${g.ordner}" aria-pressed="${an}"`:''}>${g.bild}<span class="kz">${e(g.titel)}<b aria-label="${anzahl(g)} Spieler">${LEUTE}${anzahl(g)}</b></span></${tag}>`;
-let info='';                                  // Startseite: Spiel, das rechts erklärt wird
-const infoSeite=g=>`<section class="rein erkl"><div class="ibild">${g.bild.replace('<svg','<svg preserveAspectRatio="xMidYMid slice"')}</div><h2>${e(g.titel)}</h2><div class="fakt"><span>${anzahl(g).replace('–',' bis ')} Spieler</span>${g.bots?'<span>mit Bots</span>':''}${g.lokal?'<span>auch an einem Gerät</span>':''}</div>
-  <div class="iregeln">${Anleitung.liste(g.ordner.slice(0,-1))}</div>
-  <div class="or"><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}<button id="b-mit" class="main go">Lobby mit diesem Spiel</button>${g.lokal?`<button data-lokal="${g.ordner}">An diesem Gerät spielen</button>`:''}<button id="b-infozu" class="link">Zurück</button></div></section>`;
+let info='';                                  // Startseite: angeklicktes Spiel, seine Kurzbeschreibung steht unter den Kacheln
 // Editor für Name und Figur: drei Reiter mit je acht Möglichkeiten, dazu die Farbe, wo es eine gibt
 const STIFT='<svg class="stift" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg>'; // Zeichen für „bearbeiten“
 const REITER=[['fig','Figur'],['ge','Gesicht'],['ko','Kopf']];
@@ -62,11 +59,12 @@ starte({
  home(){if(lokalAn)return `<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
-  return `<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div></section>
-  ${info?infoSeite(spiel(info)):`<section class="rein"><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.eigene())}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
+  return `<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div>
+  <p class="kurz" role="status">${info?`<b>${e(spiel(info).titel)}</b> ${e(spiel(info).kurz||spiel(info).text)}`:'Klick ein Spiel an, dann steht hier, worum es geht.'}</p></section>
+  <section class="rein"><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.eigene())}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
   <button id="b-new" class="main go">Lobby erstellen</button>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
-  <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<button id="b-lokal">Lokales Spiel</button><p class="note">Alle spielen zusammen an diesem Gerät, ohne Lobby.</p></div></section>`}</div>`},
+  <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<button id="b-lokal">Lokales Spiel</button><p class="note">Alle spielen zusammen an diesem Gerät, ohne Lobby.</p></div></section></div>`},
  lobby(){
   const h=role==='host',g=spiel(S.wahl)||GAMES[0],echt=S.pl.filter(p=>p.on&&!p.bot).length,bots=S.pl.length-S.pl.filter(p=>!p.bot).length,da=echt+(g.bots?bots:0),l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=echt>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
@@ -86,8 +84,7 @@ starte({
   else if(b.id==='b-los'&&H){const id=H.wahl||GAMES[0].ordner;H.wahl=id;H.spiel={id,lauf:rid(8)};push()}
   else if(b.id==='b-da'){weg='';draw()}
   else if(b.id==='b-figur')editor()
-  else if(d.info||b.id==='b-infozu'){const v=clip($('name')?.value,16);if(v)store.set('name',v);msg='';info=d.info===info?'':d.info||'';draw();if(info&&innerWidth<=800)scrollTo({top:0,behavior:'smooth'})}
-  else if(b.id==='b-mit'){if(nameOk()){const w=info;info='';newRoom(name(),loadCfg());H.wahl=w;push()}}
+  else if(d.info){info=d.info===info?'':d.info;draw()}
   else if(d.lokal)location.href=d.lokal+'?lokal';
   else if(b.id==='b-lokal'||b.id==='b-heim'){lokalAn=b.id==='b-lokal';try{history.replaceState(null,'',location.pathname+(lokalAn?'?lokal':''))}catch{}draw();scrollTo(0,0)}
  }
