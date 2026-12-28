@@ -191,7 +191,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <script src="../gemeinsam/ton.js?v=1"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
-<script src="../daten/aufrufe.js?v=1"></script>
+<script src="../daten/aufrufe.js?v=2"></script>
 <script>
 // Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
 const SUPABASE_WS='wss://qyqiijnfuakxqhtilivk.supabase.co/realtime/v1/websocket';
@@ -206,7 +206,7 @@ clip=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n),
 store={get(k,s){try{return JSON.parse((s||localStorage).getItem('hol-'+k))}catch{return null}},set(k,v,s){try{(s||localStorage).setItem('hol-'+k,JSON.stringify(v))}catch{}}},
 rid=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%a.length]).join(''),
 mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},
-val=(g,v)=>g.y?String(v):(g.ca?'ca. ':'')+Number(v).toLocaleString('de-DE',{maximumFractionDigits:8})+(g.u?' '+g.u:''),
+val=(g,v)=>g.y?String(v):(g.ca?'ca. ':'')+Number(v).toLocaleString('de-DE',g.m?{minimumFractionDigits:v<1?2:1,maximumFractionDigits:v<1?2:1}:{maximumFractionDigits:8})+(g.u?' '+g.u:''),
 cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let H=null,S=null,role=null,sel=null,net=null,linked=false,seen=0,dead=0,msg='',shown='',code='';
 let me=store.get('id',sessionStorage);const neu=!me;if(neu){me=rid(12);store.set('id',me,sessionStorage)}
@@ -266,14 +266,14 @@ function startGame(){
   const nr=Math.max(0,...Object.values(was))+1;for(const x of it)was[x.n]=nr;store.set('seen',{...old,[c.id]:was});
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
-  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,it,z:0,last:null,turn:mix(H.pl)[0].id};
+  H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,it,z:0,last:null,turn:mix(H.pl)[0].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 /* Klassisch: Alle tippen gleichzeitig, ob der rechte Begriff höher oder niedriger liegt, danach rückt er nach links.
    Lokal ist reihum einer dran (g.turn). g.l enthält alle Begriffe in Spielreihenfolge und bleibt beim Admin. */
 function startKlassik(c,all,was,old){
   H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
-  H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,sub:c.s,src:c.src,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
+  H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,sub:c.s,src:c.src,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
   gesehen();H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 // Nur wirklich gezeigte Begriffe gelten als gespielt
@@ -419,7 +419,7 @@ const hosting=()=>role!=='guest';
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function create(){
   const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`,
-  wikis=`<h2 class="${c.art?'':'mehr'}">Wikipedia-Aufrufe</h2><p class="note">Über 500 Begriffe: Welcher Artikel wird öfter gelesen?</p><div class="tiles">${WIKI.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
+  wikis=`<h2 class="${c.art?'':'mehr'}">Weltweite Zahlen</h2><p class="note">Was wird öfter gegoogelt, was öfter auf Wikipedia gelesen?</p><div class="tiles">${WIKI.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
   rest=`<div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div>`;
   return `<div class="wrap"><div class="bar">${zurueck(ort?'Zur Auswahl':undefined)}<h1 class="q">${ort?'Lokales Spiel':'Higher or Lower'}</h1></div><div class="create"><section>
   ${c.art?`${wikis}<h2 class="mehr">Weitere Kategorien</h2>${rest}`:`<h2>Kategorie</h2><p class="note">Wähle eine Kategorie oder lass den Zufall entscheiden.</p>${rest}${wikis}`}</section>
@@ -435,7 +435,7 @@ let gewaehlt='',meinTipp=0,gezaehlt='';
 function klassik(){
   const g=S.g,auf=g.ph==='aufl',lok=role==='local',ich=S.pl.find(p=>p.id===(lok?g.turn:me)),ok=g.res?.[ich?.id],key=S.gi+'-'+g.z+'-'+S.rd,
     fertig=g.ab.includes(ich?.id)||(!lok&&gewaehlt===key),darf=!auf&&ich?.in&&ich.lives>0&&!ich.weg&&!fertig,neu=auf&&gezaehlt!==key,meins=g.wahl?.[ich?.id]||(gewaehlt===key?meinTipp:0);
-  const z=v=>{const t=val({...g,ca:0,u:''},v),L=t.length>9?'lang':'';return {t,L}},n=x=>x.length>26?'xl':x.length>15?'l':'';
+  const z=v=>{const t=val({...g,ca:0,u:g.m?g.u:''},v),L=t.length>10?'lang':'';return {t,L}},n=x=>x.length>26?'xl':x.length>15?'l':'';
   const zahl=(v,id)=>{const q=z(v);return `<p class="zahl ${q.L}" ${id?`id="${id}" data-v="${v}"`:''}>${e(q.t)}</p><p class="sub">${e(g.sub||g.u||'')}</p>`};
   const knopf=(w,t)=>`<button class="kn ${w>0?'hi':'lo'} ${meins===w?'gew':''}" id="tipp${w}" data-tipp="${w}" ${darf?'':'disabled'}>${w>0?'▲':'▼'} ${cap(e(t))}</button>`;
   const text=auf?(ok==null?'':ok?'Richtig!':g.wahl[ich.id]?'Leider falsch':'Zeit abgelaufen'):fertig?'Warte auf die anderen …':!ich?.in?'Du bist ab dem nächsten Spiel dabei':ich.lives<1?'Du bist ausgeschieden':lok&&S.pl.length>1?e(ich.name)+' ist dran':'';
@@ -450,8 +450,8 @@ function klassik(){
 // Die gesuchte Zahl zählt beim Aufdecken hoch
 function zaehle(){
   const x=$('zaehl');if(!x)return;const key=app.querySelector('.kl').dataset.key;if(gezaehlt===key)return;gezaehlt=key;
-  const v=+x.dataset.v,g=S.g;if(g.y||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),st=Number.isInteger(v)?0:1;
-  const f=t=>{const y=$('zaehl');if(!y||app.querySelector('.kl')?.dataset.key!==key)return;const k=Math.min(1,(t-t0)/900),h=v*(1-(1-k)**3);y.textContent=val({...g,ca:0,u:''},k<1?+h.toFixed(st):v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+  const v=+x.dataset.v,g=S.g;if(g.y||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),st=g.m?2:Number.isInteger(v)?0:1;
+  const f=t=>{const y=$('zaehl');if(!y||app.querySelector('.kl')?.dataset.key!==key)return;const k=Math.min(1,(t-t0)/900),h=v*(1-(1-k)**3);y.textContent=val({...g,ca:0,u:g.m?g.u:''},k<1?+h.toFixed(st):v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
 }
 function game(){
   if(S.g.art)return klassik();
@@ -508,7 +508,7 @@ app.addEventListener('click',ev=>{
       newRoom(nm(0),mode,cfg);for(let i=1;i<cnt;i++)addPlayer(rid(12),nm(i));startMatch()}
     else{H.cfg=cfg;startMatch()}scrollTo(0,0)}
   else if(d.tile){const c=setup.cfg;c.cats=d.tile==='*'?[]:[d.tile];draw()}
-  else if(d.set){const c=setup.cfg;c[d.set]=+d.v;if(d.set==='art'&&c.art&&!c.cats.length)c.cats=['wiki'];draw()}
+  else if(d.set){const c=setup.cfg;c[d.set]=+d.v;if(d.set==='art'&&c.art&&!c.cats.length)c.cats=['google'];draw()}
   else if(d.tipp){const w=+d.tipp,z=S.g.z;b.blur();if(H)tipp(role==='local'?H.g.turn:me,w,z);else{gewaehlt=S.gi+'-'+z+'-'+S.rd;net?.send({t:'act',id:me,w,z});meinTipp=w;draw()}if(H){gewaehlt=S.gi+'-'+z+'-'+S.rd;meinTipp=w;draw()}}
   // Lokal führt der Knopf aus der Partie zu den Einstellungen und von dort zur Startseite
   else if(i==='b-exit'){sel=null;zurKlick(b,{host:!!H,frage:S?.phase==='play'&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?()=>S&&S.phase!=='end'?lokal():location.href='../?lokal':null})}

@@ -21,7 +21,7 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 ## Higher or Lower: Modus Klassisch
 
-Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Lokal ist reihum einer dran. Der Modus nutzt alle Kategorien aus `daten/kategorien.js` und dazu `daten/aufrufe.js`: monatliche Aufrufe von Artikeln der deutschen Wikipedia (Wikimedia Pageviews API, Durchschnitt Dezember 2025 bis November 2026).
+Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Lokal ist reihum einer dran. Der Modus nutzt alle Kategorien aus `daten/kategorien.js` und dazu `daten/aufrufe.js` mit weltweiten Zahlen in Millionen: Google-Suchen im Monat (Cleanor Labs, [Cleanor Search Index](https://cleanor.app/trends), CC BY 4.0) und Aufrufe der englischen Wikipedia im Jahr (Wikimedia Pageviews API).
 
 ## Fotoraten
 
