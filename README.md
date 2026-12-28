@@ -72,3 +72,7 @@ Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortie
 ## Zeitbalken und Siegerehrung
 
 Beides steht in `gemeinsam/huelle.js`. `kopf()` in `kern.js` setzt den Zeitbalken von selbst unter die Kopfzeile, die Gesamtdauer kommt aus `phase(name, sekunden)`. In den letzten 5 Sekunden wird er rot. Phasen, die nur kurz etwas zeigen, stehen in `KURZ` und bekommen keinen Balken. Den Endstand zeichnet `siegerehrung()` für alle Spiele.
+
+## Admin geht
+
+Verlässt der Admin die Lobby oder schließt er die Seite länger als 15 Sekunden, ist die Lobby für alle geschlossen (`zu()` in `kern.js`). Nur wenn seine Verbindung ausfällt, übernimmt der Nächste. Von Hand abgeben geht mit der Krone.

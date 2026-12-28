@@ -148,19 +148,21 @@ function uebernimm(s,info){
 // Jemand anderes ist Admin geworden: als normaler Mitspieler weitermachen
 function abgeben(s){role='guest';H=setup=offen=null;sure=tot=0;S=s;seen=dead=Date.now();store.set('save',{role,code,me,at:seen});hello();draw()}
 function streit(s){if(!Array.isArray(s?.pl)||s.adm===me)return;if(zaehlt(s,{amt:H.amt,adm:me}))abgeben(s);else net?.send({t:'state',s:pub()})}
-// Der Admin gibt freiwillig ab, mit geh verlässt er dabei die Lobby
-function uebergib(id,geh){
+// Der Admin gibt freiwillig ab und bleibt als Mitspieler in der Lobby
+function uebergib(id){
  const p=P(id);if(!p||!p.on||p.bot||id===me)return false;const s=pub();
- if(geh)s.pl=s.pl.filter(x=>x.id!==me);net?.send({t:'amt',id,s,info:geh?`${P(me).name} ist gegangen. ${p.name} ist jetzt Admin.`:`${p.name} ist jetzt Admin.`});
+ net?.send({t:'amt',id,s,info:`${p.name} ist jetzt Admin.`});
  return true;
 }
-// Meldet sich der Admin nicht mehr, übernimmt der Nächste in der Liste. Vorher wird nachgefragt, damit ein Aussetzer nicht reicht.
+// Fällt die Verbindung des Admins aus, übernimmt der Nächste in der Liste. Vorher wird nachgefragt, damit ein Aussetzer nicht reicht.
+function zu(){quit(true);if(!TV)store.set('save',null);msg='Der Admin hat die Lobby verlassen, sie ist geschlossen. Erstell eine neue oder tritt einer anderen bei.';draw()}
 function wache(){
  const j=Date.now();if(j-puls>4000||document.hidden||!linked)wach=j;puls=j;
- if(role!=='guest'||!S||!ich()||j-wach<6000)return;
+ if(role!=='guest'||!S||!(ich()||TV&&tot)||j-wach<6000)return;
  const grenze=tot?tot+15000:seen+(ruhe()?120000:90000),k=erben().findIndex(p=>p.id===me);
  if(j<grenze-12000)return;
  if(j-probe>3000){probe=j;hello(true)}
+ if(tot&&j>=grenze)return zu();                    // Seite geschlossen und nicht zurückgekommen: wie verlassen
  if(k>=0&&j>=grenze+k*6000){const alt=S.pl.find(p=>p.id===S.adm),i=ich().name;uebernimm({...S,pl:S.pl.map(p=>p.id===S.adm?{...p,on:false}:p)},`${alt?.name||'Der Admin'} ist nicht mehr da. ${i} ist jetzt Admin.`)}
 }
 
@@ -179,7 +181,7 @@ function link(){
     const i=ich();if(TV);else if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
     draw()}
    else if(m.t==='voll'&&m.id===me&&!ich()){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
-   else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
+   else if(m.t==='end')zu()}});
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
@@ -212,7 +214,8 @@ function einsteigen(){const s=store.get('save');me=Q.me;if(!TV)store.set('name',
 function boot(){if(LOKAL)return lokalStart();if(Q)return einsteigen();const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 // Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
 function merke(){if(TV)return;const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
-function quit(silent){merke();const erbe=IST_LOBBY&&!silent&&role==='host'&&erben()[0];if(erbe&&uebergib(erbe.id,true))store.set('save',{role:'guest',code,me,at:Date.now()});else if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
+// Verlässt der Admin die Lobby, ist sie für alle geschlossen und niemand kann in sie zurück
+function quit(silent){merke();if(IST_LOBBY&&!silent&&role==='host')store.set('save',null);if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
 
 /* ---------- Darstellung ---------- */
 const chipZeit=()=>S.left?`<span class="chip" id="time">${rest()} s</span>`:'';
@@ -262,7 +265,7 @@ function klick(ev){
  else if(i==='b-lobby')toLobby();
  else if(i==='b-weiter'){if(H?.phase==='play'){if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
  else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play'&&S.pl.filter(p=>p.on&&!p.bot).length>1,raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
- else if(i==='b-quit'){if(role==='host'&&!IST_LOBBY&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
+ else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
 }
 function absenden(ev){ev.preventDefault();const f=ev.target.id;
