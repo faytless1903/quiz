@@ -116,7 +116,7 @@ function hostMsg(m){
  if(m.t==='hi'&&m.id){let p=P(m.id);
   if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
    if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name,IST_LOBBY?m.f:null);push();return}
-  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
+  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(IST_LOBBY&&G.hi(p,m))ren=true;if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
@@ -182,7 +182,7 @@ function link(){
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
-const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene()}:{})})}; // neu: aktuellen Stand anfordern
+const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene(),...G.hallo()}:{})})}; // neu: aktuellen Stand anfordern
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
