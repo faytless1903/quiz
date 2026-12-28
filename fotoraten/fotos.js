@@ -3,14 +3,10 @@
 const FOTOS=`
 ding|Ampel;Verkehrsampel|9/91/Modern_British_LED_Traffic_Light.jpg|2112|2816|52|27|12|Unisouth|CC BY 3.0
 ding|Büroklammer;Büroklammern|9/94/Wanzijia.jpg|2440|2115|40|60|14|Hawyih|gemeinfrei
-ding|Dartscheibe;Dart;Darts;Dartpfeile;Dartpfeil;Zielscheibe|f/fb/Darts_in_a_dartboard.jpg|3008|2000|35|60|14|PeterPan23|gemeinfrei
 ding|Espressokocher;Mokkakanne;Bialetti;Kaffeekocher|4/4f/Moka_Express_Bialetti.png|1126|1294|42|75|8|Bialetti Industrie|CC BY-SA 4.0
-ding|Fahrrad;Rad|4/41/Left_side_of_Flying_Pigeon.jpg|3556|2371|72|60|14|齐健|CC BY 2.0
 ding|Flügel;Klavier;Piano;Konzertflügel|0/01/Steinway_Vienna_002.JPG|2561|3044|50|20|14|Gryffindor|CC BY-SA 3.0
 ding|Gitarre|4/45/GuitareClassique5.png|1920|1440|42|72|12|Martin Möller|CC BY-SA 2.0 DE
 ding|Glühbirne;Glühlampe;Lampe;Birne;Glühbirnen|7/7b/Light-bulbs.jpg|1601|1538|86|45|12|Hidalgo944|CC BY-SA 4.0
-ding|Golfball|e/e6/Golfball.jpg|1600|1200|74|45|12|Lotus Head|CC BY-SA 3.0
-ding|Heißluftballon;Ballon;Heißluftballons|8/8a/2006_Ojiya_balloon_festival_011.jpg|1896|2852|55|40|12|Kropsoq|CC BY-SA 3.0
 ding|Hydrant;Feuerhydrant|5/5a/Downtown_Charlottesville_fire_hydrant.jpg|1704|2272|47|40|12|Ben Schumin|CC BY-SA 2.5
 ding|Kerze;Kerzenständer;Kerzenhalter|a/aa/LA2_Skultuna_kontorsljusstake.jpg|1652|2088|48|70|12|LA2|CC BY-SA 3.0
 ding|Kettensäge;Motorsäge|2/25/Chainsaw.JPG|2848|3738|48|62|12|kallerna|CC BY-SA 3.0
@@ -20,7 +16,6 @@ ding|Mikrofon;Mikrophon;Mikro|0/0c/Shure_mikrofon_55S.jpg|2116|2580|45|35|12|Hol
 ding|Mundharmonika|e/ec/16-hole_chrom_10-hole_diatonic.jpg|1334|1006|45|50|10|George Leung|CC BY-SA 3.0
 ding|Objektiv;Kameraobjektiv;Kameralinse;Linse;Kamera|9/9b/Photographic_lenses_front_view.jpg|3815|2539|50|45|14|Bill Ebbesen|CC BY 3.0
 ding|Reißverschluss;Reißverschlüsse;Zipper|a/a5/Coil_plastic_and_metal_zippers.jpg|3264|2448|55|50|14|Woodbine9|CC BY-SA 4.0
-ding|Schachfiguren;Schach;Schachfigur|4/4e/Chess_pieces_close_up.jpg|6720|4480|50|60|14|Aaaatu|CC BY-SA 4.0
 ding|Schere|9/97/Standard_household_scissors.jpg|1800|1800|72|48|12|Doggerelblogger|CC BY-SA 4.0
 ding|Schreibmaschine|b/b7/MEK_II-371.jpg|3617|3450|45|30|14|GodeNehler|CC BY-SA 4.0
 ding|Schwamm;Spülschwamm;Putzschwamm|7/75/Éponge_type_3_(1).jpg|3388|2343|50|40|14|Lionel Allorge|CC BY-SA 3.0
@@ -29,10 +24,6 @@ ding|Stacheldraht;Stacheldrahtzaun|e/e8/Rusted_barbed_wire.jpg|4000|2667|50|55|1
 ding|Streichholz;Zündholz|6/60/Friction_d'une_allumette.jpg|4432|3324|62|50|14|Yann SEGALEN|CC BY-SA 4.0
 ding|Taschenuhr;Uhr|f/fe/Pocket_Watch_(Savonette).jpg|5862|3908|40|55|14|ElooKoN|CC BY-SA 4.0
 ding|Telefon;Wählscheibe;Wählscheibentelefon;Altes Telefon|7/7b/Rotarydial.JPG|2048|2381|47|30|12|R Sull / Dhscommtech|CC BY-SA 3.0
-ding|Tennisball|4/41/Closeup_of_a_tennis_ball_(2).jpg|3008|2000|42|50|14|Miscellaneous contributor|CC0
-ding|Traktor;Trecker;Bulldog;Schlepper|8/85/Ford_8N.jpg|2484|1964|75|45|14|Mulad|CC BY 2.0
-ding|VW Käfer;Käfer;Auto|9/96/VW_Käfer_Baujahr_1966.jpg|4317|2878|45|50|14|Vwexport1300|CC BY-SA 3.0
-ding|Vespa;Roller;Motorroller|b/b8/PerthVespa.jpg|2272|1704|85|65|14|Kylet|CC BY 2.5
 ding|Vorhängeschloss;Schloss;Schlüssel|6/60/Solex_99_30_padlock_with_keys_(DSCF2659).jpg|2575|2344|66|42|14|Trougnouf|CC BY 4.0
 ding|Zahnbürste|c/c3/Toothbrush_20050716_004.jpg|2272|1704|35|60|14|Jonas Bergsten|gemeinfrei
 essen|Apfel;Äpfel|3/30/Apples_in_basket_2018_G1.jpg|4600|4000|50|42|14|George Chernilevsky|gemeinfrei
@@ -141,4 +132,53 @@ welt|Tower Bridge|5/59/Tower_Bridge_at_Dawn.jpg|5554|3703|45|35|14|Fuzzypiggy|CC
 welt|Tulpe;Tulpen|9/9e/צבעונים.JPG|2816|1932|42|50|14|Dina L|CC0
 welt|Windmühle;Mühle|f/fd/DK_Fanoe_Windmill01.JPG|1536|2304|55|55|12|Cnyborg|CC BY-SA 3.0
 welt|Zapfen;Kiefernzapfen;Tannenzapfen;Tannenzapfen|1/1d/Pinus_coulteri_MHNT_Cone.jpg|4095|5209|50|50|12|Didier Descouens|CC BY-SA 4.0
+fahr|Bagger|8/82/Excavator_Postiguet_Beach_2.jpg|5300|3345|85|30|8|kallerna|CC BY-SA 4.0
+fahr|Concorde|e/eb/British_Airways_Concorde_G-BOAC_03.jpg|1024|679|60|68|8|Eduard Marmet|CC BY-SA 3.0
+fahr|Containerschiff;Frachtschiff;Frachter;Schiff|1/1c/MAERSK_MC_KINNEY_MÖLLER_&_MARSEILLE_MAERSK_(48694054418).jpg|3735|1893|50|58|8|kees torn|CC BY-SA 2.0
+fahr|Dampflok;Dampflokomotive;Lokomotive;Lok;Zug;Eisenbahn|5/5a/Number_4468_Mallard_in_York.jpg|4000|3000|50|66|8|PTG Dudva|CC BY-SA 3.0
+fahr|Doppeldeckerbus;Doppeldecker;Bus;Londoner Bus|a/a0/Abellio_LT157_(LTZ1157)_Holborn_Viaduct_20.01.2024.jpg|2048|1360|26|68|9|Martin Ruthe|CC BY-SA 2.0
+fahr|E-Scooter;Elektroroller;Roller;Scooter;Tretroller|a/a7/Xiaomi_M365_blanche.jpg|3024|2575|76|86|8|Axel.206|CC0
+fahr|Ente;Citroën 2CV;Citroen;2CV;Citroen Ente;Auto|8/8a/Citroen_2CV_1X7A7979.jpg|4532|3206|70|54|10|Alexander Migl|CC BY-SA 4.0
+fahr|Fahrrad;Rad|4/41/Left_side_of_Flying_Pigeon.jpg|3556|2371|72|60|14|齐健|CC BY 2.0
+fahr|Feuerwehrauto;Feuerwehr;Feuerwehrwagen;Löschfahrzeug|d/d0/Dublin_Fire_Brigade_Pump_Ladder_D32.jpg|4592|3056|60|64|9|William Murphy|CC BY-SA 2.0
+fahr|Flugzeug;Airbus A380;A380;Airbus;Passagierflugzeug|0/09/A6-EDY_A380_Emirates_31_jan_2013_jfk_(8442269364)_(cropped).jpg|1632|1088|36|60|9|Maarten Visser|CC BY-SA 2.0
+fahr|Gondel;Venezianische Gondel|c/c8/Gondola_Ride.jpg|2684|2013|86|72|8|Njsmith3|CC BY-SA 4.0
+fahr|Heißluftballon;Ballon;Heißluftballons|8/8a/2006_Ojiya_balloon_festival_011.jpg|1896|2852|55|40|12|Kropsoq|CC BY-SA 3.0
+fahr|Hubschrauber;Helikopter;Heli|7/70/VH-SUF_Taking_Off.jpg|4262|2841|46|30|8|Fly45yt|CC BY 4.0
+fahr|ICE;Zug;Schnellzug;Intercity Express|a/a8/ICE_3_Oberhaider-Wald-Tunnel.jpg|3456|2304|18|56|9|Sebastian Terfloth|CC BY-SA 3.0
+fahr|Krankenwagen;Rettungswagen;Ambulanz;RTW;Notarzt|c/cd/Stockholm,_ambulans,_2014,_21.jpg|3888|2592|58|64|9|AleWi|CC BY-SA 4.0
+fahr|Kreuzfahrtschiff;Schiff;Kreuzfahrt|6/66/Icon_of_the_Seas_Puerto_Rico_2025_(cropped).jpg|4947|2785|86|45|9|Corey Seeman|CC BY-SA 4.0
+fahr|Planierraupe;Bulldozer;Raupe;Schubraupe|6/6d/CatD9T.jpg|3008|2000|57|66|9|Shaun Greiner|CC BY-SA 2.0
+fahr|Schulbus;Bus|9/90/IC_CE_school_bus_(shortened_chassis).jpg|4000|3000|24|54|9|Atomic Taco|CC BY-SA 2.0
+fahr|Segelflugzeug;Segelflieger|e/e1/PH-1274_Rolladen-Schneider_LS-4b.JPG|1108|831|62|52|9|AlfvanBeem|CC0
+fahr|Seilbahn;Gondel;Bergbahn;Luftseilbahn;Kabinenbahn|4/46/Corona_Cable_Cars,_Table_Mountain.jpg|3456|5184|46|62|10|Fin.Seaman|CC0
+fahr|Space Shuttle;Spaceshuttle;Raumfähre;Shuttle;Rakete|d/d6/STS120LaunchHiRes-edit1.jpg|1888|2956|70|24|10|NASA, jjron|gemeinfrei
+fahr|Straßenbahn;Tram;Trambahn|6/60/Muzeum_MHD,_tramvaje_T3_8084_a_6149,_zepředu.jpg|3264|2448|66|60|9|ŠJů|CC BY-SA 3.0
+fahr|Traktor;Trecker;Bulldog;Schlepper|8/85/Ford_8N.jpg|2484|1964|75|45|14|Mulad|CC BY 2.0
+fahr|Tuk-Tuk;Tuktuk;Rikscha;Autorikscha|7/7e/Bajaj_RE_4S_CNG_-_Three-wheeler_-_New_Delhi_2014-05-06_0889_(cropped).JPG|4813|3200|30|68|8|Biswarup Ganguly|CC BY 3.0
+fahr|U-Boot;Unterseeboot;Uboot|b/bb/US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg|3000|2400|38|32|8|General Dynamics Electric Boat|gemeinfrei
+fahr|VW Käfer;Käfer;Auto|9/96/VW_Käfer_Baujahr_1966.jpg|4317|2878|45|50|14|Vwexport1300|CC BY-SA 3.0
+fahr|Vespa;Roller;Motorroller|b/b8/PerthVespa.jpg|2272|1704|85|65|14|Kylet|CC BY 2.5
+fahr|Zeppelin;Luftschiff|7/75/ZR3_USS_Los_Angeles_an_Kriegsschiff.jpg|5700|4066|42|38|9|U.S. Navy|gemeinfrei
+sport|Billardkugeln;Billard;Billardkugel|b/b1/Billiard_ball_comparison.jpg|1226|409|50|50|5|SMcCandlish|CC BY-SA 4.0
+sport|Dartscheibe;Dart;Darts;Dartpfeile;Dartpfeil;Zielscheibe|f/fb/Darts_in_a_dartboard.jpg|3008|2000|35|60|14|PeterPan23|gemeinfrei
+sport|Federball;Badminton;Federbälle;Badmintonball|d/d0/Shuttlecocks_Yonex_Aerosensa_20.jpg|600|800|50|50|8|Arne Nordmann|CC BY-SA 3.0
+sport|Football;American Football|6/64/Football_signed_by_Gerald_R._Ford.jpg|4000|3200|36|37|10|Ford Presidential Library|gemeinfrei
+sport|Frisbee;Frisbeescheibe;Wurfscheibe|f/fa/Frisbee_090719.jpg|1024|768|50|40|9|Petey21|gemeinfrei
+sport|Fußball;Ball|0/06/Adidas_Trionda_ball.jpg|4032|2268|48|38|9|OhanaUnited|CC BY-SA 4.0
+sport|Golfball|e/e6/Golfball.jpg|1600|1200|74|45|12|Lotus Head|CC BY-SA 3.0
+sport|Inlineskates;Inliner;Inlineskate;Rollerblades;Rollschuhe|f/f4/Roces_Impala_2023_Lightspeed_Fairy_Floss_inline_skates_w_70mm_84A_wheels-IMG_6848-bg-FRD.png|2959|2908|74|38|9|Fred Hsu|CC BY-SA 4.0
+sport|Karabiner;Karabinerhaken|e/e5/Assorted_Biners.jpg|2679|2788|65|72|8|Zakabog|CC BY-SA 3.0
+sport|Kettlebell;Kugelhantel;Hantel;Gewicht|1/14/Competition_kettlebell_16_kilo.jpg|3648|5472|46|62|8|Knuckles|CC BY-SA 3.0
+sport|Kletterschuh;Kletterschuhe;Schuh|6/6c/Five_Ten_Anasazi_Verde.jpg|1800|1265|60|20|9|Todrick|gemeinfrei
+sport|Puck;Eishockeypuck|1/1f/Ice_hockey_puck_-_2.jpg|2400|1800|60|56|10|Matt Boulton|CC BY-SA 2.0
+sport|Schachfiguren;Schach;Schachfigur|4/4e/Chess_pieces_close_up.jpg|6720|4480|50|60|14|Aaaatu|CC BY-SA 4.0
+sport|Schachuhr;Uhr|d/d3/Schachuhr_mechanisch.jpg|915|603|37|48|10|Michael Hofmann|CC BY-SA 3.0
+sport|Surfbrett;Surfbretter;Surfboard;Surfboards|5/5d/WaikikiSurfboards.JPG|2048|1536|58|56|9|MercolaOverMerck|CC BY-SA 3.0
+sport|Tennisball|4/41/Closeup_of_a_tennis_ball_(2).jpg|3008|2000|42|50|14|Miscellaneous contributor|CC0
+sport|Tischkicker;Kicker;Tischfußball;Kickertisch|c/c8/Baby_foot_artlibre_jnl.jpg|600|800|50|50|8|jnl|Lizenz Freie Kunst
+sport|Tischtennisschläger;Tischtennis;Tischtenniskelle;Tischtennisschlaeger|d/d4/2_Nittaku_Hammond_Pro_Beta.png|2048|1536|60|50|9|Misafir|CC BY-SA 4.0
+sport|Trampolin|c/cc/Hometrampoline.jpg|2272|1704|35|83|9|Ludraman|gemeinfrei
+sport|Trillerpfeife;Pfeife;Schiedsrichterpfeife|5/57/Pea_Whistle.jpg|1024|768|60|38|9|Zephyris|CC BY-SA 3.0
+sport|Volleyball;Beachvolleyball|b/b7/Mikasa_VLS300_official_beach_volleyball.jpg|3445|2357|68|62|9|Petar Milošević|CC BY-SA 4.0
 `;

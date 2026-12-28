@@ -22,6 +22,8 @@ starte({
  cats:[{id:'tiere',t:'Tiere',icon:'<circle cx="24" cy="31" r="9"/><circle cx="11" cy="22" r="4"/><circle cx="19" cy="13" r="4"/><circle cx="29" cy="13" r="4"/><circle cx="37" cy="22" r="4"/>'},
   {id:'essen',t:'Essen',icon:'<path d="M24 15c-6-5-15-1-15 9 0 9 7 17 12 17 2 0 2-1 3-1s1 1 3 1c5 0 12-8 12-17 0-10-9-14-15-9zM24 15c0-5 2-8 6-9"/>'},
   {id:'ding',t:'Gegenstände',icon:'<path d="M17 34c0-5-6-8-6-16a13 13 0 0 1 26 0c0 8-6 11-6 16zM18 40h12"/>'},
+  {id:'fahr',t:'Fahrzeuge',icon:'<path d="M5 31v-7l7-3 5-8h14l6 8 6 2v8z"/><circle cx="14" cy="33" r="4"/><circle cx="34" cy="33" r="4"/>'},
+  {id:'sport',t:'Sport',icon:'<circle cx="24" cy="24" r="17"/><path d="M24 7v34M7 24h34M12 12c7 7 7 17 0 24M36 12c-7 7-7 17 0 24"/>'},
   {id:'welt',t:'Natur und Bauwerke',icon:'<path d="M5 40l13-24 8 14 5-8 12 18zM33 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/>'}],
  opts:[{k:'n',t:'Fotos',a:[[6,'6'],[10,'10'],[15,'15']],d:10},{k:'t',t:'Dauer des Zooms',a:[[20,'20 s'],[35,'35 s'],[50,'50 s']],d:35},{k:'a',t:'Zeit zum Antworten',a:[[8,'8 s'],[12,'12 s'],[20,'20 s']],d:12}],
  lokal:g=>g.ph==='antwort'?[g.wer]:null,lokalBuzz(id){if(H.g?.ph==='zoom')lokalFuer(id,{buzz:1})},
