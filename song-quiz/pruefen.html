@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Songprüfung</title><body style="font:16px sans-serif"><p id="st">läuft</p><pre id="o"></pre><script src="songs.js?v=4"></script><script>
+const https=u=>/^https:\/\//.test(u||'')?u:'',rid=n=>Math.random().toString(36).slice(2,2+n);
+(async()=>{const c=await(await fetch('spiel.js?p='+Date.now())).text();const a=c.indexOf('/* ---------- Antworten prüfen'),b=c.indexOf('/* ---------- Verbindung');
+const s=document.createElement('script');s.textContent=c.slice(a,b)+';window.F={find,deezer}';document.body.append(s);
+const jp=u=>new Promise((ok,no)=>{const n='tq'+rid(8),x=document.createElement('script'),t=setTimeout(()=>{x.remove();no()},9000);window[n]=d=>{clearTimeout(t);x.remove();ok(d)};x.src=u+'?output=jsonp&callback='+n;x.onerror=()=>no();document.head.append(x)});
+const L=CATS.flatMap(k=>k.d.split('\n').map(l=>[k.id,l]));let i=0,ok=0;const fehl=[],jahr=[];
+const lauf=async()=>{while(i<L.length){const[k,l]=L[i++];let r,e=0;for(let v=0;v<4;v++){try{r=await F.find(l.slice(5));e=0;break}catch{e=1;await new Promise(r=>setTimeout(r,3000))}}
+ if(e)fehl.push(k+' NETZ '+l);else if(!r)fehl.push(k+' FEHLT '+l);else{ok++;try{const id=r.link.match(/track\/(\d+)/)[1],d=await jp('https://api.deezer.com/track/'+id),y=+(d.release_date||'').slice(0,4),m=+l.slice(0,4);if(y&&Math.floor(y/10)<Math.floor(m/10))jahr.push(k+' '+l+' => '+y+' '+d.title);else if(m>=2005&&Math.floor(y/10)>Math.floor(m/10))jahr.push(k+' '+l+' => später '+y)}catch{}}
+ st.textContent=`${i} von ${L.length}, ok ${ok}`;await new Promise(r=>setTimeout(r,420))}};
+await Promise.all([lauf(),lauf()]);st.textContent='FERTIG '+ok+' von '+L.length;o.textContent='FEHLT\n'+fehl.join('\n')+'\n\nJAHR\n'+jahr.join('\n')})();
+</script>

@@ -16,7 +16,7 @@ let H=null,S=null,role=null,net=null,linked=false,seen=0,dead=0,msg='',code='',s
 let ton=false,stumm=false,spielt='';          // ton: per Klick freigegeben, stumm: Browser hat das Abspielen verweigert, spielt: laufender Song
 let me='';
 let own=(store.get('own')||[]).filter(c=>c&&c.id&&c.d);
-const allCats=()=>[...CATS,...own];
+const allCats=()=>[...CATS,...JAHRE,...own];
 
 /* ---------- Antworten prüfen ---------- */
 // Vereinheitlicht Schreibweisen: Akzente, Umlaute (ä = ae = a), Satzzeichen, „the“ und „and/und/&“ spielen keine Rolle
@@ -93,15 +93,23 @@ function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p
 function addPlayer(id,name){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,on:true,at:Date.now(),f:figur(id,H.pl),ti:0,ar:0})}
 // Gewählte Playlists, leer = Zufall aus allen. „cat“ stammt aus alten Speicherständen mit nur einer Playlist.
 const known=o=>allCats().map(c=>c.id).filter(id=>(Array.isArray(o.cats)?o.cats:[o.cat]).includes(id));
+// Songs zur Auswahl, eine Liste je Genre. Genre und Jahrzehnt schränken sich gegenseitig ein, eigene Playlists kommen dazu.
+// Weihnachtslieder laufen nur, wenn sie ausdrücklich gewählt sind.
+function auswahl(ids){
+  const g=CATS.filter(c=>ids.includes(c.id)),j=JAHRE.filter(c=>ids.includes(c.id)),o=own.filter(c=>ids.includes(c.id)),alle=CATS.filter(c=>c.id!=='xmas').flatMap(c=>c.d.split('\n'));
+  const im=(l,x)=>+l.slice(0,4)>=x.von&&+l.slice(0,4)<=x.bis,ohne=l=>l.map(z=>z.slice(5)),eig=c=>c.d.split('\n');
+  const r=g.length?g.map(c=>ohne(eig(c).filter(l=>!j.length||j.some(x=>im(l,x))))):j.length?j.map(x=>ohne(alle.filter(l=>im(l,x)))):o.length?[]:[[...ohne(alle),...own.flatMap(eig)]];
+  return[...r,...o.map(eig)].filter(l=>l.length)}
+const listenname=ids=>{const t=l=>l.filter(c=>ids.includes(c.id)).map(c=>c.t).join(' + ');return[t(CATS),t(JAHRE),t(own)].filter(Boolean).join(', ')};
 function loadCfg(){const o=store.get('cfg')||{};return{cats:known(o),songs:[5,10,15,20].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
 function newRoom(cfg){role='host';code=Q.code;H={code,lauf:Q.lauf,phase:'lobby',cfg,pl:[],nr:0,rd:0,cur:null,q:[],log:[],li:0,hist:[],end:0};addPlayer(me,Q.name);link();push()}
 function note(x){H.log.push({i:++H.li,...x});H.log=H.log.slice(-40)}
 function startMatch(){
   // Noch nie gespielte Songs zuerst, danach die, deren letztes Spiel am längsten her ist
-  const cho=allCats().filter(c=>H.cfg.cats.includes(c.id)),was=store.get('seen')||{},once=new Set,key=l=>flat(bare(l.split('|')[0])+l.split('|')[1]),
+  const was=store.get('seen')||{},once=new Set,key=l=>flat(bare(l.split('|')[0])+l.split('|')[1]),
     fresh=l=>mix(l).sort((a,b)=>(was[key(a)]||0)-(was[key(b)]||0));
   // Mehrere Playlists kommen gleich oft dran, egal wie lang sie sind: pro Durchgang ein Song aus jeder, in zufälliger Reihenfolge
-  const rows=(cho.length?cho.map(c=>c.d.split('\n')):[allCats().flatMap(c=>c.d.split('\n'))]).map(fresh);H.q=[];
+  const rows=auswahl(H.cfg.cats).map(fresh);H.q=[];
   while(rows.some(r=>r.length))for(const r of mix(rows)){let l;while((l=r.shift())&&once.has(key(l)));if(l){once.add(key(l));H.q.push(l)}}
   H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.left=false});H.nr=0;H.rd++;H.hist=[];H.log=[];H.err='';nextSong();
 }
@@ -146,7 +154,7 @@ function say(id,text,rest){
 }
 function pub(){
   const c=H.cur,open=H.phase==='reveal';
-  return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t).join(' + '),nr:H.nr,rd:H.rd,err:H.err||'',
+  return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:listenname(H.cfg.cats),nr:H.nr,rd:H.rd,err:H.err||'',
     pl:H.pl.map(({id,name,pts,on,f,ti,ar,left})=>({id,name,pts,on,f,ti,ar,left:!!left})),log:H.log,url:c?.url||'',
     cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],left:H.end?Math.max(0,H.end-Date.now()):0};
 }
@@ -255,10 +263,14 @@ const running=()=>S&&['load','play','reveal'].includes(S.phase);
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 // Vor jedem Spiel wählt der Admin eine oder mehrere Playlists
 function create(){
-  const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${id?c.cats.includes(id):!c.cats.length}">${e(t)}</button>`;
-  return `<div class="wrap"><div class="bar">${zurueck()}<h1>Playlists wählen</h1></div>${H.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(H.err)}</p>`:''}<div class="create"><section>
-  <p class="note">Du kannst mehrere auswählen, sie werden gleichmäßig gemischt.</p><div class="tiles">${tile('','Zufall aus allen')}${CATS.map(x=>tile(x.id,x.t)).join('')}${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
-  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px">Spiel starten</button></aside></div></div>`;
+  const c=setup.cfg,tile=(id,t)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${c.cats.includes(id)}">${e(t)}</button>`,
+    alle=(k,l,t)=>`<button class="tile" id="t-alle-${k}" data-alle="${k}" aria-pressed="${!l.some(x=>c.cats.includes(x.id))}">${t}</button>`,n=new Set(auswahl(c.cats).flat()).size;
+  return `<div class="wrap"><div class="bar">${zurueck()}<h1>Musik wählen</h1></div>${H.err?`<p class="bad" role="alert" style="margin-bottom:14px">${e(H.err)}</p>`:''}<div class="create"><section>
+  <p class="note">Du kannst mehrere auswählen und Genre mit Jahrzehnt kombinieren, zum Beispiel Deutschrap aus den 2010ern.</p>
+  <h2>Genre</h2><div class="tiles">${alle('g',CATS,'Alle Genres')}${CATS.map(x=>tile(x.id,x.t)).join('')}</div>
+  <h2>Jahrzehnt</h2><div class="tiles">${alle('j',JAHRE,'Alle Jahre')}${JAHRE.map(x=>tile(x.id,x.t)).join('')}</div>
+  <h2>Eigene Playlists</h2><div class="tiles">${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
+  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px" ${n?'':'disabled'}>Spiel starten</button><p class="${n<c.songs?'bad':'note'}" role="status">${!n?'Zu dieser Kombination gibt es keine Songs.':n<c.songs?`Hier passen nur ${n} ${n===1?'Song':'Songs'}, das Spiel wird kürzer.`:`${n} Songs passen zu deiner Auswahl.`}</p></aside></div></div>`;
 }
 const REGELN='<p>Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Titel und Interpret bringen je bis zu 100 Punkte. Je länger der Song läuft, desto weniger werden es, am Ende noch 20. Wer zuerst beides hat, bekommt 50 Punkte extra. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p>';
 const lobby=()=>warteraum('Song-Quiz',REGELN,`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
@@ -298,7 +310,8 @@ function draw(){
 app.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const i=b.id,d=b.dataset;
   if(i==='b-make'){H.cfg=setup.cfg;setup=null;H.err='';store.set('cfg',H.cfg);startMatch();scrollTo(0,0)}
-  else if(d.tile!=null){const c=setup.cfg,t=d.tile;c.cats=!t?[]:c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
+  else if(d.alle){const l=(d.alle==='g'?CATS:JAHRE).map(x=>x.id);setup.cfg.cats=setup.cfg.cats.filter(x=>!l.includes(x));draw()}
+  else if(d.tile){const c=setup.cfg,t=d.tile;c.cats=c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-exit')zurKlick(b,{host:!!H,frage:running()&&S.pl.filter(p=>p.on).length>1,raus:()=>net?.send({t:'raus',id:me})});
   else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
