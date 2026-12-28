@@ -48,7 +48,6 @@ const CATS=[
 2000 King of Rap|Kool Savas|Savas
 2002 Der beste Tag meines Lebens|Kool Savas|Savas
 2011 Aura|Kool Savas|Savas
-1997 Du liebst mich nicht|Sabrina Setlur|Setlur
 2006 Augen auf|Sido
 2006 Straßenjunge|Sido||Strassenjunge
 2009 Hey du!|Sido
@@ -161,8 +160,6 @@ const CATS=[
 1984 Alkohol|Herbert Grönemeyer|Grönemeyer
 2002 Der Weg|Herbert Grönemeyer|Grönemeyer
 1983 Sonderzug nach Pankow|Udo Lindenberg|Lindenberg
-1986 Hinterm Horizont|Udo Lindenberg|Lindenberg
-2008 Ich mach mein Ding|Udo Lindenberg|Lindenberg
 2011 Cello|Udo Lindenberg|Lindenberg;Clueso
 1985 Dein ist mein ganzes Herz|Heinz Rudolf Kunze|Kunze
 2015 Wie schön du bist|Sarah Connor
@@ -233,7 +230,6 @@ const CATS=[
 2022 Bei Nacht|AYLIVA
 2023 Rote Flaggen|Berq
 2024 Tau mich auf|Zartmann
-2023 Unikat|Nina Chuba
 2024 Wunder|AYLIVA|Apache 207;Apache
 2021 Drei Uhr Nachts|Mark Forster|LEA;Forster
 2021 Wer wenn nicht wir|Wincent Weiss`},
@@ -571,7 +567,7 @@ const CATS=[
 2016 One Dance|Drake|Wizkid;Kyla
 2020 WAP|Cardi B|Megan Thee Stallion
 2017 Bodak Yellow|Cardi B
-2020 The Box|Roddy Ricch
+2019 The Box|Roddy Ricch
 2020 ROCKSTAR|DaBaby|Roddy Ricch
 2020 Laugh Now Cry Later|Drake|Lil Durk
 2022 Super Freaky Girl|Nicki Minaj
