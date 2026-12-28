@@ -131,6 +131,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 .duell h2{font-size:clamp(38px,5.2vw,84px)}.duell h2.l{font-size:clamp(32px,3.9vw,62px)}.duell h2.xl{font-size:clamp(26px,2.9vw,46px)}
 .zahl{font:800 clamp(38px,4.8vw,78px)/1.1 Outfit,sans-serif;letter-spacing:-.03em;color:#ffd76a;margin-top:18px;font-variant-numeric:tabular-nums}.zahl.lang{font-size:clamp(30px,3.6vw,58px)}
 .sub{color:var(--soft);font-size:19px;min-height:28px;margin-top:4px}
+.such{color:var(--soft);font-size:17px;margin-top:6px}
 .kns{display:grid;gap:12px;width:min(270px,100%);margin:20px auto 8px}.kn{min-height:62px;font-size:24px;font-weight:800;border-radius:16px;color:#08254a}.kn.hi{background:var(--hi);color:#3b0d06}.kn.lo{background:var(--lo)}.kn.gew{outline:4px solid #fff;opacity:1}
 .vs{position:absolute;left:50%;top:50%;translate:-50% -50%;width:92px;height:92px;border-radius:50%;background:#fff;color:var(--dark);font:800 32px/92px Outfit,sans-serif;z-index:1}.vs.ja{background:var(--ok)}.vs.nein{background:var(--hi)}.vs.ja,.vs.nein{animation:plopp .45s .5s backwards cubic-bezier(.2,1.6,.5,1);font-size:46px}
 @keyframes plopp{from{scale:.3}}
@@ -186,7 +187,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <script src="../gemeinsam/ton.js?v=2"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
-<script src="../daten/google.js?v=1"></script>
+<script src="../daten/google.js?v=2"></script>
 <script>
 // Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
 const SUPABASE_WS='wss://qyqiijnfuakxqhtilivk.supabase.co/realtime/v1/websocket';
@@ -431,6 +432,7 @@ const stand=p=>!p.on||p.weg?-1:p.lives>0?p.lives*100+p.pts:p.out||0;
 const hearts=n=>Array.from({length:S?.cfg.lives||3},(_,i)=>heart(i<n)).join('');
 let gewaehlt='',meinTipp=0,gezaehlt='';
 // Klassisch: zwei Hälften, links die bekannte Zahl, rechts die gesuchte
+const such=n=>Object.hasOwn(GESUCHT,n)?`<p class="such">gesucht als „${e(GESUCHT[n])}“</p>`:'';
 function klassik(){
   const g=S.g,auf=g.ph==='aufl',lok=role==='local',ich=S.pl.find(p=>p.id===(lok?g.turn:me)),ok=g.res?.[ich?.id],key=S.gi+'-'+g.z+'-'+S.rd,
     fertig=g.ab.includes(ich?.id)||(!lok&&gewaehlt===key),darf=!auf&&ich?.in&&ich.lives>0&&!ich.weg&&!fertig,neu=auf&&gezaehlt!==key,meins=g.wahl?.[ich?.id]||(gewaehlt===key?meinTipp:0);
@@ -440,9 +442,9 @@ function klassik(){
   const text=auf?(ok==null?'':ok?'Richtig!':g.wahl[ich.id]?'Leider falsch':'Zeit abgelaufen'):fertig?'Warte auf die anderen …':!ich?.in?'Du bist ab dem nächsten Spiel dabei':ich.lives<1?'Du bist ausgeschieden':lok&&S.pl.length>1?e(ich.name)+' ist dran':'';
   return `<div class="kl ${auf?'auf':''}" data-key="${key}"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span><span class="chip">Runde ${g.z}</span>${!auf&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}${S.cfg.timer?ZEITBALKEN:''}</div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
-  <div class="duell"><section class="links"><h2 class="${n(g.a.n)}">${e(g.a.n)}</h2>${zahl(g.a.v)}</section>
+  <div class="duell"><section class="links"><h2 class="${n(g.a.n)}">${e(g.a.n)}</h2>${such(g.a.n)}${zahl(g.a.v)}</section>
   <span class="vs ${auf&&ok!=null?ok?'ja':'nein':''}" aria-hidden="true">${auf&&ok!=null?ok?'✓':'✗':'VS'}</span>
-  <section class="rechts"><h2 class="${n(g.b.n)}">${e(g.b.n)}</h2>${auf?zahl(g.b.v,'zaehl'):`<div class="kns">${knopf(1,g.hi)}${knopf(-1,g.lo)}</div><p class="sub">als ${e(g.a.n)}</p>`}<p class="wort ${auf&&ok!=null?ok?'gut':'schlecht':''}" role="status">${text}</p></section></div>
+  <section class="rechts"><h2 class="${n(g.b.n)}">${e(g.b.n)}</h2>${such(g.b.n)}${auf?zahl(g.b.v,'zaehl'):`<div class="kns">${knopf(1,g.hi)}${knopf(-1,g.lo)}</div><p class="sub">als ${e(g.a.n)}</p>`}<p class="wort ${auf&&ok!=null?ok?'gut':'schlecht':''}" role="status">${text}</p></section></div>
   <div class="ppl">${S.pl.map(p=>{const r=g.res?.[p.id],w=g.wahl?.[p.id];return `<div class="pp ${lok&&p.id===g.turn?'on':''} ${auf&&r!=null?r?'rj':'rn':''} ${p.in&&(p.lives>0||r!=null)&&p.on&&!p.weg?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em>${auf&&r!=null?(w?w>0?'▲ ':'▼ ':'')+(r?'✓':'✗'):!auf&&!lok&&g.ab.includes(p.id)?'hat getippt':p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':p.weg?'pausiert':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`}).join('')}</div>
   ${g.src?`<p class="quelle">Quelle: ${e(g.src)}</p>`:''}</div>`;
 }
