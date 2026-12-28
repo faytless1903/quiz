@@ -147,7 +147,7 @@ starte({
 
  /* ---------- Rechte Seite ---------- */
  // Zähler für Handel und Abwerfen. felder: [Schlüssel, Überschrift, Obergrenze(r), Zusatz(r)]
- zaehler(l,felder){return `<div class="zl ${l.length>5?'eng':''}" style="--f:${felder.length}"><span></span>${felder.map(f=>`<b>${f[1]}</b>`).join('')}${l.map(r=>`${chip(r)}${felder.map(([k,t,max,zusatz])=>{const v=ui[k]?.[r]||0;return `<span class="st"><button data-m="${k}" data-r="${r}" data-d="-1" ${v?'':'disabled'} aria-label="Weniger ${R.NAME[r]}">−</button><strong>${v}${zusatz?`<small>${zusatz(r)}</small>`:''}</strong><button data-m="${k}" data-r="${r}" data-d="1" ${v<max(r)?'':'disabled'} aria-label="Mehr ${R.NAME[r]}">+</button></span>`}).join('')}`).join('')}</div>`},
+ zaehler(l,felder){return `<div class="zaehl ${l.length>5?'eng':''}" style="--f:${felder.length}"><span></span>${felder.map(f=>`<b>${f[1]}</b>`).join('')}${l.map(r=>`${chip(r)}${felder.map(([k,t,max,zusatz])=>{const v=ui[k]?.[r]||0;return `<span class="st"><button data-m="${k}" data-r="${r}" data-d="-1" ${v?'':'disabled'} aria-label="Weniger ${R.NAME[r]}">−</button><strong>${v}${zusatz?`<small>${zusatz(r)}</small>`:''}</strong><button data-m="${k}" data-r="${r}" data-d="1" ${v<max(r)?'':'disabled'} aria-label="Mehr ${R.NAME[r]}">+</button></span>`}).join('')}`).join('')}</div>`},
  mengen(){const f=k=>({...R.leer(),...ui[k]});return[f('gib'),f('will')]},
  handel(g,i,gegen){
   const[a,b]=this.mengen(),ok=R.tauschOk(a,b)&&R.hat(i.k,a)&&!offen,fehlt=!gegen&&ok&&!R.andere(g,me).some(x=>anz(x)>=R.summe(b));
