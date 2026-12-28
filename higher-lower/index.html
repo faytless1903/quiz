@@ -178,9 +178,10 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=14"></script>
+<script src="../gemeinsam/huelle.js?v=15"></script>
 <script src="../spiele.js?v=20"></script>
 <script src="../gemeinsam/anleitung.js?v=3"></script>
+<script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=2"></script>
 <script src="../daten/kategorien.js"></script>
@@ -197,7 +198,7 @@ const ic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]||ICON.own}</s
 const $=i=>document.getElementById(i),app=$('app'),
 e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
 clip=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n),
-store={get(k,s){try{return JSON.parse((s||localStorage).getItem('hol-'+k))}catch{return null}},set(k,v,s){try{(s||localStorage).setItem('hol-'+k,JSON.stringify(v))}catch{}}},
+store={get(k,s){try{return JSON.parse((s||localStorage).getItem('hol-'+k))}catch{return null}},set(k,v,s){if(!TV)try{(s||localStorage).setItem('hol-'+k,JSON.stringify(v))}catch{}}},
 rid=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%a.length]).join(''),
 mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},
 val=(g,v)=>g.y?String(v):(g.ca?'ca. ':'')+Number(v).toLocaleString('de-DE',g.m?{minimumFractionDigits:v<1?2:1,maximumFractionDigits:v<1?2:1}:{maximumFractionDigits:8})+(g.u?' '+g.u:''),
@@ -331,6 +332,7 @@ function push(){
   store.set('save2',{role,code,me,H,at:Date.now()});draw();
 }
 function hostMsg(m){
+  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();net?.send({t:'state',s:pub()})}return}   // Fernseher will den Stand
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
   if(m.t==='hi'&&m.id){
@@ -366,13 +368,13 @@ function link(){
   lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
       if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=FIG.gut(p.f)});
-        if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
+        if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
+        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(TV);else if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}}});
 }
 // Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
 const TAKT=20000,FERN=70000;let gesendet=0;
-const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu})};
+const hello=neu=>{gesendet=Date.now();if(TV)return net?.send({t:'tv'});net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu})};
 function resume(){const s=store.get('save2');me=s.me;store.set('id',me,sessionStorage);role=s.role;H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());H.end=Date.now()+(H.g?.ph==='aufl'?2500:H.cfg.timer*1000);link();push()}
 // Raum, Kennung und Name kommen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
 function boot(){
@@ -399,7 +401,7 @@ setInterval(()=>{
     else if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
     else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
   }else if(role==='guest'){
-    const inside=S?.pl.some(p=>p.id===me);if(Date.now()-gesendet>=(inside?TAKT:Date.now()-joinAt>30000?10000:2000)-500)hello();
+    const inside=S?.pl.some(p=>p.id===me);if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT+8000:Date.now()-gesendet>=(inside?TAKT:Date.now()-joinAt>30000?10000:2000)-500)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
     const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
@@ -408,7 +410,7 @@ setInterval(()=>{
   const t=$('time');if(t&&S?.left)t.textContent=Math.max(0,Math.ceil((dead-Date.now())/1000))+' s';
 },1000);
 addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='guest'&&Date.now()-seen>3000)hello(true)});
-addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
+addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me,zu:1})});
 
 /* ---------- Darstellung ---------- */
 const heart=o=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-6 8 4-2 10 5c6-7 16 3 0 13z" fill="${o?'#ff7a66':'#3f62ad'}"/></svg>`;
@@ -482,16 +484,22 @@ function final(){
 // Richtig eingeordnet: Je weiter rechts die Karte liegt, desto höher klingt es
 let tonC=null;
 function ton(){
-  const g=S?.phase==='play'||S?.phase==='end'?S.g:null,L=g?.last,c=g?S.rd+'|'+S.gi+'|'+g.t+'|'+(L?.c||0):null,neu=tonC!=null&&c!=null&&c!==tonC&&L;if(g?.art){const k=S.gi+'|'+S.rd+'|'+g.z+g.ph,alt=tonC;tonC=k;const o=g.res?.[role==='local'?g.turn:me];if(alt!=null&&alt!==k&&g.ph==='aufl'&&o!=null)Klang.spiel(o?'richtig':'falsch',{nach:.5});return}tonC=c;if(!neu||L.da||L.weg)return;
+  const g=S?.phase==='play'||S?.phase==='end'?S.g:null,L=g?.last,c=g?S.rd+'|'+S.gi+'|'+g.t+'|'+(L?.c||0):null,neu=tonC!=null&&c!=null&&c!==tonC&&L;if(g?.art){const k=S.gi+'|'+S.rd+'|'+g.z+g.ph,alt=tonC;tonC=k;if(TV){if(alt!=null&&alt!==k&&g.ph==='aufl')Klang.spiel('aufl');return}const o=g.res?.[role==='local'?g.turn:me];if(alt!=null&&alt!==k&&g.ph==='aufl'&&o!=null)Klang.spiel(o?'richtig':'falsch',{nach:.5});return}tonC=c;if(!neu||L.da||L.weg)return;
   if(!L.ok)return Klang.spiel('falsch');
   const l=g.it.filter(y=>y.s).sort((a,b)=>a.v-b.v),r=(l.findIndex(y=>y.n===g.it[L.k].n)+.5)/l.length;Klang.spiel('hoch',{ht:Math.round(r*22-12),seite:r-.5});
 }
+// Für „Frage melden“: im Klassisch-Modus das zuletzt aufgelöste Paar, weil die Auflösung nur kurz steht, sonst die zuletzt richtig gelegte Karte
+let paar=null;
+window.meldeFrage=()=>{
+  const g=S?.phase==='play'||S?.phase==='between'?S.g:null;if(!g)return paar=null;const k=S.rd+'-'+S.gi;
+  if(g.art){if(g.ph==='aufl')paar={k,titel:g.q,f:`${g.q}: ${g.a.n} (${val(g,g.a.v)}) oder ${g.b.n}?`,l:`${g.b.n}: ${val(g,g.b.v)}`,ohne:1};return paar?.k===k?paar:null}
+  const L=g.last,x=L?.ok&&g.it[L.k];return x?.v!=null?{k,titel:x.n,f:`${g.q}: ${x.n}`,l:val(g,x.v),ohne:1}:null};
 function draw(){
   if(drag){drag.late=true;return}
   if(role==='host'&&H.phase==='lobby')setup??={mode:'host',cfg:{...H.cfg,cats:H.cfg.cats.slice(0,1)}};
   const f=document.activeElement,id=f?.id,ss=f?.selectionStart,px=app.querySelector('.pool')?.scrollLeft;
   app.innerHTML=setup?create():!S?`<div class="wrap"><div class="bar">${zurueck()}<h1>Higher or Lower</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
-    :S.phase==='lobby'?lobby():S.phase==='end'?final():game();
+    :S.phase==='lobby'?lobby():S.phase==='end'?final():TV?tvText(game()):game();
   const po=app.querySelector('.pool');if(px)po&&(po.scrollLeft=px);
   if(id&&$(id)&&$(id)!==document.activeElement){$(id).focus({preventScroll:true});if(ss!=null&&$(id).setSelectionRange)try{$(id).setSelectionRange(ss,ss)}catch{}}
   ton();zaehle();

@@ -33,6 +33,7 @@ starte({
   ${leiste(p=>g.geloest[p.id]?[`gelöst: +${g.geloest[p.id]}`,1]:a?['nicht gelöst']:g.da[p.id]===2?['lag daneben']:g.da[p.id]?['passt']:['rät noch'])}${host||a?fuss(a?weiterText():g.auf<5?'Nächste Spur':'Auflösen'):''}`;
  },
  nach(){const x=$('rate'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ melde(){const g=S.g;return g.ph==='aufl'&&{titel:g.art,f:g.art+': '+g.sp.join(' / '),l:g.loes}},
  klick(b,d){if(b.id==='b-pass')sende({pass:1});else if(d.gilt)sende({gilt:+d.gilt})},
  absenden(f){if(f==='f-rate'){const t=clip($('rate'+S.z).value,40);if(t)sende({t})}},
  auto(){const x=$('rate'+S.z);if(x&&clip(x.value,40))sende({t:x.value})}

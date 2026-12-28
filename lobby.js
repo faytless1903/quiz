@@ -6,7 +6,7 @@ let lokalAn=location.search==='?lokal';         // Startseite zeigt die Spiele f
 let rahmen=null;                              // geladenes Spiel
 // Schnittstelle für die Spiele, siehe gemeinsam/huelle.js
 window.LOBBY={
- get code(){return code},get me(){return me},get name(){return name()},get host(){return role==='host'},get lauf(){return rahmen?.lauf},
+ get code(){return code},get me(){return me},get name(){return name()},get host(){return role==='host'},tv:TV,get lauf(){return rahmen?.lauf},
  figur:id=>S?.pl.find(p=>p.id===id)?.f,
  // Bots für das Spiel, höchstens so viele, wie neben den Leuten noch Platz haben
  bots(max){const l=S?.pl||[],n=l.filter(p=>p.on&&!p.bot).length;return l.filter(p=>p.bot).slice(0,Math.max(0,max-n)).map(({id,name})=>({id,name}))},
@@ -17,11 +17,29 @@ window.LOBBY={
 // Lädt oder entfernt das Spiel passend zum Stand der Lobby. Wer noch keinen Namen hat, gibt ihn vorher ein.
 function zeigeSpiel(){
  if(S?.spiel||!role)wunsch='';
- const s=S?.spiel,da=role&&s&&spiel(s.id)&&weg!==s.lauf&&name()&&ich()?s:null;
+ const s=S?.spiel,da=role&&s&&spiel(s.id)&&(TV||weg!==s.lauf&&name()&&ich())?s:null;
  if(rahmen?.lauf===da?.lauf)return;
  rahmen?.el.remove();rahmen=null;$('app').hidden=!!da;if(!da)return;
  const el=document.createElement('iframe');rahmen={lauf:da.lauf,el};
- el.title=spiel(da.id).titel;el.allow='autoplay; clipboard-write';el.src=da.id;document.body.append(el);el.focus();
+ el.title=spiel(da.id).titel;el.allow='autoplay; clipboard-write';el.src=da.id;document.body.append(el);el.focus();tvMass();
+}
+// Fernseher: Das Spiel rechnet mit einem kleineren Bildschirm und wird dann vergrößert, damit man es vom Sofa aus lesen kann
+function tvMass(){
+ const el=rahmen?.el;if(!TV||!el)return;const s=Math.max(1,Math.min(innerHeight/760,innerWidth/1180));
+ el.style.cssText=s>1?`right:auto;bottom:auto;width:${innerWidth/s}px;height:${innerHeight/s}px;transform:scale(${s});transform-origin:0 0`:'';
+}
+if(TV){
+ addEventListener('resize',tvMass);
+ // Bildschirm nicht ausgehen lassen
+ const wach=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};wach();document.addEventListener('visibilitychange',wach);document.addEventListener('click',wach,{once:true});
+}
+const tvHome=()=>`${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="tvs"><h1>Fernseher</h1><p class="lead">Gib den Code eurer Lobby ein. Das Spiel läuft dann hier groß mit, gespielt wird auf den Handys.</p><form id="f-join" class="tvc"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Raumcode"><button class="main">Verbinden</button></form>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}<button id="b-tvzu">Zurück zur Startseite</button></div>`;
+function tvLobby(){
+ const g=spiel(S.wahl)||GAMES[0],sieg=id=>+S.siege?.[id]||0,pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id));
+ return `<div class="tvl"><div class="bar"><h1>Quizless</h1>${window.Klang?.knopf||''}<button id="b-quit">Fernseher trennen</button>${Vollbild.knopf}</div>
+ <section class="tvcode"><b>Mitspielen</b>${qrBild(S.code)}<strong>${e(S.code)}</strong><span>${e((location.host+location.pathname).replace(/\/$/,''))}</span></section>
+ <section class="tvpl"><div class="zeile"><h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2>${zeigen?'<span class="note">Siege</span>':''}</div><ul class="who ${pl.length>5?'zwei':''}">${pl.map(p=>`<li class="${p.on?'':'aus'}">${face(p.f)}<span>${e(p.name)}</span>${zeigen?`<b>${sieg(p.id)}</b>`:''}</li>`).join('')}</ul></section>
+ <section class="tvg">${g.bild}<p><span>Als Nächstes</span><b>${e(g.titel)}</b><span>${e(g.text)}</span></p></section></div>`;
 }
 const anzahl=g=>g.zahl||`${g.min||1}–${g.max||10}`,LEUTE='<svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></svg>';
 const kachel=(g,an,tag)=>`<${tag} class="spiel-k" ${tag==='button'?`data-spiel="${g.ordner}" aria-pressed="${an}"`:''}>${g.bild}<span class="kz">${e(g.titel)}<b aria-label="${anzahl(g)} Spieler">${LEUTE}${anzahl(g)}</b></span></${tag}>`;
@@ -78,15 +96,16 @@ starte({
  hallo:()=>({w:wunsch}),
  hi(p,m){const w=!H.spiel&&spiel(m.w)?m.w:'',x=H.wunsch??={};if((x[p.id]||'')===w)return false;if(w)x[p.id]=w;else delete x[p.id];return true},
  erbe(s){H.wahl=spiel(s.wahl)?s.wahl:undefined;H.siege={};for(const p of H.pl)if(+s.siege?.[p.id]>0)H.siege[p.id]=+s.siege[p.id];H.wunsch={};for(const p of H.pl)if(p.id!==me&&spiel(s.wunsch?.[p.id]))H.wunsch[p.id]=s.wunsch[p.id];weg=wunsch=''},
- home(){if(lokalAn)return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
+ home(){if(TV)return tvHome();if(lokalAn)return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
   return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div></section>
   <div class="rechts">${info?infoSeite(spiel(info)):''}<section class="rein" ${info?'style="visibility:hidden"':''}><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.eigene())}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
   <button id="b-new" class="main go">Lobby erstellen</button>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
-  <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<button id="b-lokal">Lokales Spiel</button></div></section></div></div>`},
+  <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<div class="zweik"><button id="b-lokal">Lokales Spiel</button><button id="b-tv">Als Fernseher öffnen</button></div></div></section></div></div>`},
  lobby(){
+  if(TV)return tvLobby();
   const h=role==='host',g=spiel(S.wahl)||GAMES[0],echt=S.pl.filter(p=>p.on&&!p.bot).length,bots=S.pl.length-S.pl.filter(p=>!p.bot).length,da=echt+(g.bots?bots:0),l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=echt>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
   return `<div class="wrap"><div class="bar"><h1>Lobby</h1>${window.Klang?.knopf||''}<button id="b-quit">Lobby verlassen</button>${Vollbild.knopf}</div><div class="raum"><section>
@@ -111,6 +130,8 @@ starte({
   else if(d.info||b.id==='b-infozu'){const alt=['name','code'].map(i=>[i,$(i)?.value||'']);info=d.info===info?'':d.info||'';draw();alt.forEach(([i,v])=>{const x=$(i);if(x&&v)x.value=v});if(info&&innerWidth<=800)scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='b-mit'){const w=info;info='';if(nameOk()){newRoom(name(),loadCfg());H.wahl=w;push()}}      // Lobby mit dem angeklickten Spiel, ohne Namen zurück zum Namensfeld
   else if(d.lokal)location.href=d.lokal+'?lokal';
+  else if(b.id==='b-tv')location.href='?tv';
+  else if(b.id==='b-tvzu')location.href=location.pathname;
   else if(b.id==='b-lokal'||b.id==='b-heim'){lokalAn=b.id==='b-lokal';try{history.replaceState(null,'',location.pathname+(lokalAn?'?lokal':''))}catch{}draw();scrollTo(0,0)}
  }
 });

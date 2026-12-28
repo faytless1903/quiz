@@ -156,6 +156,7 @@ starte({
  },
  nach(){const g=S.g;if(g.gal)return;if(g.ph==='zeig'&&galZug!==g.zug){const z=galZug=g.zug;setTimeout(galMerken,1200,z)}const x=$('s'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}
   bildPruefen();const t=$('tps');if(t&&t.zahl!==g.tipps.length+S.z){t.zahl=g.tipps.length+S.z;t.scrollTop=t.scrollHeight}},
+ melde(){const g=S.g;return g.ph==='zeig'&&{f:'Zeichenwort',l:g.wort,wort:1}},
  klick(b,d){
   if(b.id==='b-wort'){zeigWort=true;draw();return setTimeout(()=>{zeigWort=false;draw()},1500)}
   if(d.best){store.set('best',{[S.z]:+d.best},sessionStorage);return sende({best:+d.best})}

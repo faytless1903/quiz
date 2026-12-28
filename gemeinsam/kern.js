@@ -1,7 +1,7 @@
 // Gemeinsames Grundgerüst der zentralen Lobby und der Quizspiele: Räume, Einladungslink, Echtzeit, Zeit und Punkte.
 // Braucht vorher huelle.js. Q ist die Verbindung eines Spiels zur Lobby, in der Lobby selbst ist Q leer.
 // Das Spiel läuft im Browser des Admins (H). Alle anderen bekommen nur die öffentliche Sicht (S).
-// Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
+// Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, vom Spiel wird nichts gespeichert.
 const SUPABASE_WS='wss://qyqiijnfuakxqhtilivk.supabase.co/realtime/v1/websocket';
 const SUPABASE_KEY='sb_publishable_7b2rN3dIpoQl95c8Ei0UWw_MQ1vzLWU';
 
@@ -110,6 +110,7 @@ function handle(id,a,z,nr){
  push();
 }
 function hostMsg(m){
+ if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();net?.send({t:'state',s:pub()})}return}   // Fernseher will den Stand
  if(IST_LOBBY&&m.t==='state')return streit(m.s);
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
@@ -173,25 +174,29 @@ function link(){
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
     if(IST_LOBBY){if(m.s.adm===me||(S&&m.s.adm!==S.adm&&!zaehlt(m.s,S)))return;tot=0}
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=FIG.gut(p.f)});
-    if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
+    if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
     S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';
-    const i=ich();if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
+    const i=ich();if(TV);else if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
     draw()}
    else if(m.t==='voll'&&m.id===me&&!ich()){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
    else if(m.t==='end'){quit(true);msg='Der Admin hat die Lobby geschlossen.';draw()}}});
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
-const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene(),...G.hallo()}:{})})}; // neu: aktuellen Stand anfordern
+const hello=neu=>{gesendet=Date.now();if(TV)return net?.send({t:'tv'});net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene(),...G.hallo()}:{})})}; // neu: aktuellen Stand anfordern
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
+// Für „Frage melden“: Welche Frage gerade läuft und was das Spiel dazu sagt
+const meldeK=()=>S.rd+'|'+(S.g.q??S.g.n);
+window.meldeFrage=()=>{const x=S?.phase==='play'&&S.g&&G.melde?.();return x?{k:meldeK(),...x}:null};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
-function sende(a){if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
+function sende(a){if(TV)return;if(typeof a.t==='string'&&S?.g)window.Melden?.merke(meldeK(),a.t);if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
 function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(IST_LOBBY&&P(me))P(me).f=FIG.eigene();if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
 function join(c){code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
  role='guest';S=H=setup=offen=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw()}
 // Raum betreten, per Link oder Code. War man dort schon Admin oder Mitspieler, geht es an derselben Stelle weiter.
 function betritt(c){
+  if(TV)return join(c);
   c=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');const s=store.get('save');
   if(s?.me&&s.code===c&&c){
     if(s.role==='host')return s.me===me?resume():offenAnderswo(c).then(ja=>ja?join(c):resume());
@@ -201,12 +206,12 @@ function betritt(c){
 // Läuft diese Lobby gerade in einem anderen Tab dieses Browsers?
 const offenAnderswo=c=>new Promise(ok=>{if(!bc)return ok(true);const f=ev=>{if(ev.data?.hier===c)fertig(true)},fertig=x=>{clearTimeout(t);bc.removeEventListener('message',f);ok(x)},t=setTimeout(fertig,500,false);bc.addEventListener('message',f);bc.postMessage({frage:c})});
 // Ein Spiel übernimmt Raum, Kennung und Namen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
-function einsteigen(){const s=store.get('save');me=Q.me;store.set('name',Q.name);
+function einsteigen(){const s=store.get('save');me=Q.me;if(!TV)store.set('name',Q.name);
  if(!Q.host)return join(Q.code);
  s?.role==='host'&&s.me===me&&s.H?.lauf===Q.lauf?resume():newRoom(Q.name,loadCfg())}
 function boot(){if(LOKAL)return lokalStart();if(Q)return einsteigen();const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{5}$/.test(c)?betritt(c):draw()}
 // Der Raum bleibt gemerkt, damit man nach dem Verlassen zurückkann
-function merke(){const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
+function merke(){if(TV)return;const s=store.get('save');if(role==='host'&&code)store.set('save',{role,code,me,at:Date.now(),H:{...H,pl:H.pl.filter(p=>p.id===me)}});else if(role==='guest'&&S&&!(s?.role==='host'&&s.code===code))store.set('save',{role,code,me,at:Date.now()});else if(role==='local')store.set('save',null)}
 function quit(silent){merke();const erbe=IST_LOBBY&&!silent&&role==='host'&&erben()[0];if(erbe&&uebergib(erbe.id,true))store.set('save',{role:'guest',code,me,at:Date.now()});else if(!silent)net?.send(role==='host'?{t:'end'}:{t:'bye',id:me});net?.close();net=role=H=S=setup=offen=null;msg=weg='';clearHash()}
 
 /* ---------- Darstellung ---------- */
@@ -236,11 +241,12 @@ let letzte='';
 function draw(){const app=$('app');
   if((Q||LOKAL)&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};
  const v=!role?'h':!S?'w':!Q&&!LOKAL?'l':setup?'c':LOKAL&&S.phase==='play'&&lok.ueber?'u':S.phase==='lobby'?'l':S.phase==='end'?'e':'g';
- const html=v==='u'?lokalUebergabe():v==='c'?(LOKAL?(G.lokalSeite||lokalSeite)():create()):v==='h'?G.home?.()||'':v==='w'?`<div class="wrap"><div class="bar">${Q?zurueck():'<button id="b-quit">Abbrechen</button>'}<h1>${Q?e(G.titel):'Raum '+e(code)}</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
+ let html=v==='u'?lokalUebergabe():v==='c'?(LOKAL?(G.lokalSeite||lokalSeite)():create()):v==='h'?G.home?.()||'':v==='w'?`<div class="wrap"><div class="bar">${Q?zurueck():'<button id="b-quit">Abbrechen</button>'}<h1>${Q?e(G.titel):'Raum '+e(code)}</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`
  :v==='l'?(Q?warteraum(e(G.titel),regelliste(),leute()):G.lobby()):v==='e'?final():`<div class="wrap spiel">${role==='guest'?`<p id="lag" class="bad" ${Date.now()-seen>FERN()?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>`:''}${G.zeige()}</div>`;
+ if(TV)html=tvText(html);
  app.style.height=v==='h'?'100%':'';
  if(v!==letzte){letzte=v;app.innerHTML=html;scrollTo(0,0)}else{const t=document.createElement('template');t.innerHTML=html;abgleich(app,t.content)}
- if(v==='g')G.nach?.();G.immer?.();window.Klang?.schau(G.key,S,me,LOKAL);
+ if(v==='g')G.nach?.();G.immer?.();window.Klang?.schau(G.key,S,me,LOKAL||TV);
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
 function klick(ev){
@@ -261,14 +267,14 @@ function klick(ev){
 }
 function absenden(ev){ev.preventDefault();const f=ev.target.id;
  if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello();G.benannt?.();draw()}
- else if(f==='f-join'){if(nameOk())betritt($('code').value)}
+ else if(f==='f-join'){if(TV||nameOk())betritt($('code').value)}
  else G.absenden?.(f)}
 function takt(){n++;if(IST_LOBBY)wache();
  if(H){leaveCheck();if(H.phase==='play')G.bot?.();
   if(H.phase==='play'&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
   else if(Date.now()-gesendet>=TAKT()-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
  }else if(role==='guest'){
-  const drin=!!ich();if(Date.now()-gesendet>=(offen?1000:drin?TAKT():Date.now()-joinAt>30000?10000:2000)-500)hello();
+  const drin=!!ich();if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT()+8000:Date.now()-gesendet>=(offen?1000:drin?TAKT():Date.now()-joinAt>30000?10000:2000)-500)hello();
   if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
   const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN())}
  $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
@@ -279,10 +285,10 @@ function uhr(){const t=$('time');zeitZeig(dead-Date.now(),S?.phase==='play'&&S.l
 
 function starte(spiel){
  G=spiel;const pre='quiz-'+G.key+'-';
- store={get(k,s){try{return JSON.parse((s||localStorage).getItem(pre+k))}catch{return null}},set(k,v,s){try{(s||localStorage).setItem(pre+k,JSON.stringify(v))}catch{}}};
+ store={get(k,s){try{return JSON.parse((s||localStorage).getItem(pre+k))}catch{return null}},set(k,v,s){if(!TV)try{(s||localStorage).setItem(pre+k,JSON.stringify(v))}catch{}}};
  // Namen aus Higher or Lower übernehmen, damit man ihn nicht in jedem Spiel neu eintippt
  try{if(!store.get('name')){const v=JSON.parse(localStorage.getItem('hol-name'));if(v)store.set('name',v)}}catch{}
- me=store.get('id',sessionStorage);neuTab=!me;if(neuTab){me=rid(12);store.set('id',me,sessionStorage)}
+ me=TV?'tv-'+rid(9):store.get('id',sessionStorage);neuTab=!TV&&!me;if(neuTab){me=rid(12);store.set('id',me,sessionStorage)}
  if(!IST_LOBBY&&!Q&&!LOKAL)return;
  document.title=G.titel;
  document.body.insertAdjacentHTML('afterbegin','<p id="off" role="status" hidden>Keine Verbindung zum Server. Ich verbinde neu …</p><main id="app"></main>');
@@ -291,7 +297,7 @@ function starte(spiel){
  if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
  setInterval(takt,1000);setInterval(uhr,200);
  addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
- addEventListener('pagehide',()=>{if(role==='host'&&IST_LOBBY)net?.send({t:'tot',id:me});if(role==='guest')net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück
+ addEventListener('pagehide',()=>{if(role==='host'&&IST_LOBBY)net?.send({t:'tot',id:me});if(role==='guest'&&!TV)net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück
  if(!Q)addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(c.toUpperCase()===code&&role)return;if(role==='guest'){quit();if(c)setHash(c)}if(!role)boot()});
  boot();
 }

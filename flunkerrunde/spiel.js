@@ -52,6 +52,7 @@ starte({
    else{const l=g.opt.map((o,i)=>i).filter(i=>!g.opt[i].ids.includes(p.id)),w=l.find(i=>g.opt[i].wahr);botTut(p,{w:Math.random()<.36?w:mix(l.filter(i=>i!==w))[0]??w})}
    if(H.g?.ph!==ph)return}},
  schick(){const x=$('luege'+S.z),t=x&&schoen(x.value);if(!t||!glatt(t))return;store.set('luege'+(LOKAL?me:''),{k:code+S.rd+'-'+S.g.n,t},sessionStorage);sende({t})},
+ melde(){const g=S.g;return g.ph==='aufl'&&{f:g.q,l:g.opt.find(o=>o.wahr)?.t,ohne:1}},
  klick(b,d){if(d.wahl!=null){store.set('wahl',{z:code+S.z+me,w:+d.wahl},sessionStorage);sende({w:+d.wahl})}},
  absenden(f){if(f==='f-luege')this.schick()},
  auto(){this.schick()}

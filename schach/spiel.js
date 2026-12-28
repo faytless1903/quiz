@@ -396,7 +396,7 @@ function zurLobby(){
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('#b-exit');if(b&&!b.dataset.ok&&Q&&S?.phase==='play'){ev.stopPropagation();zurLobby()}},true);
 let mcb=null;document.body.insertAdjacentHTML('beforeend','<div id="modal" hidden></div><div id="toast" role="status"></div>');
-function modal(h,cb){mcb=cb;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;$('modal').hidden=false;$('modal').querySelector('button')?.focus({preventScroll:true})}
+function modal(h,cb){mcb=cb;$('modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;$('modal').hidden=false;$('modal').querySelector('button')?.focus({preventScroll:true});if(TV)setTimeout(()=>{$('modal').hidden=true},9000)}
 $('modal').onclick=ev=>{const b=ev.target.closest('button');
  if(b?.dataset.set||b?.dataset.brett){if(b.dataset.set)optik.pieces=b.dataset.set;else optik.board=b.dataset.brett;setzeOptik();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b||ev.target===$('modal')){const f=mcb;mcb=null;$('modal').hidden=true;f?.(b?.dataset.a)}};

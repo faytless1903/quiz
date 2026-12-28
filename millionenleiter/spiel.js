@@ -40,16 +40,17 @@ starte({
    return `<div class="fig ${p.id===me?'ich':''} ${ab?'ab':''} ${p.on&&!p.weg?'':'aus'}" style="left:calc(${((s+.5)/16*100).toFixed(2)}% + ${x}px);bottom:calc(${hoehe(s)}% + ${reihe*27}px)">${face(p.f)}${g.ph==='frage'&&p.ok?'<i>✓</i>':''}${p.id===me&&!LOKAL?'<b>du</b>':''}</div>`}).join('')}</div></div>`},
  zeige(){
   const g=S.g,i=ich(),host=role==='host',a=g.ph==='aufl',st=g.st[me]||0,mit=i?.in,nutzt=g.nutzt[me],spion=!a&&nutzt==='s',ich1=a?g.tips[me]||[]:meine();
-  let titel=LOKAL&&!a?`${e(i?.name||'')} spielt um ${euro(GELD[Math.min(15,st+1)])}`:mit?`Für ${euro(GELD[Math.min(15,st+1)])}`:'Gleich bist du dabei',art='';
+  let titel=LOKAL&&!a?`${e(i?.name||'')} spielt um ${euro(GELD[Math.min(15,st+1)])}`:mit?`Für ${euro(GELD[Math.min(15,st+1)])}`:TV?'Wer schafft es zur Million?':'Gleich bist du dabei',art='';
   if(a){const alt=g.alt[me]??0,ja=ich1.includes(g.r);titel=LOKAL||!mit?'Auflösung':ja?`Richtig! Du stehst auf ${euro(GELD[st])}`:!ich1.length?`Keine Antwort. ${st<alt?`Du fällst auf ${euro(GELD[st])}`:`Du bleibst auf ${euro(GELD[st])}`}`:st<alt?`Falsch. Du fällst auf ${euro(GELD[st])}`:`Falsch. Du bleibst auf ${euro(GELD[st])}`;art=LOKAL||!mit?'':ja?'gut':'schlecht'}
   const wer=k=>(a||spion)&&g.tips?S.pl.filter(p=>g.tips[p.id]?.includes(k)&&(a||p.id!==me)).map(p=>face(p.f)).join(''):'';
-  const hinweis=a?'':!mit?'Ab der nächsten Frage spielst du mit.':nutzt?HILFE[nutzt]:i.ok?'Deine Antwort ist drin. Bis alle fertig sind, kannst du noch wechseln.':'Tippe auf eine Antwort. Joker gibt es je einmal pro Spiel.';
+  const hinweis=a||TV?'':!mit?'Ab der nächsten Frage spielst du mit.':nutzt?HILFE[nutzt]:i.ok?'Deine Antwort ist drin. Bis alle fertig sind, kannst du noch wechseln.':'Tippe auf eine Antwort. Joker gibt es je einmal pro Spiel.';
   return kopf(`<span class="${art}">${titel}</span>`,`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+this.treppe(g)+
   `<h2 class="frage">${e(g.f)}</h2><div class="antw">${g.a.map((t,k)=>{const weg=!a&&g.weg[me]?.includes(k),an=ich1.includes(k);return `<button data-a="${k}" aria-pressed="${an}" class="${a?(k===g.r?'ja':an?'nein':'grau'):weg?'weg':an?'an':''}" ${a||weg||!mit?'disabled':''}><i>${'ABCD'[k]}</i><span>${weg?'':e(t)}</span><em>${wer(k)}</em></button>`}).join('')}</div>
   <div class="joker">${Object.entries(JOKER).map(([k,[t,b]])=>`<button data-j="${k}" class="${!a&&nutzt===k?'an':''}" ${a||!mit||g.jo[me]?.[k]||nutzt?'disabled':''}><svg viewBox="0 0 28 28" aria-hidden="true">${b}</svg><span>${t}</span></button>`).join('')}</div>
   <div class="fuss"><span class="sub">${a?(S.left?'Geht gleich automatisch weiter.':''):hinweis}</span>${host?`<button id="b-weiter" class="${a?'main':''}">${a?weiterText():LOKAL?'Überspringen':'Zeit beenden'}</button>`:''}</div>
   ${leiste(p=>a?(g.tips[p.id]?.includes(g.r)?['richtig',1]:[g.tips[p.id]?'falsch':'keine Antwort']):p.ok?['hat geantwortet',1]:['überlegt noch'])}`;
  },
+ melde(){const g=S.g;return g.ph==='aufl'&&{f:g.f,l:g.a[g.r],ohne:1}},
  klick(b,d){
   const g=S.g;if(g?.ph!=='frage')return;
   if(d.j)sende({j:d.j});

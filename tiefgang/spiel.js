@@ -95,6 +95,7 @@ starte({
  // Damit die Fische bei neuer Frage weiterschwimmen statt neu zu starten, beginnt die Bewegung an der laufenden Uhrzeit.
  nach(){const d=document.querySelector('.deko');if(d&&!d.da){d.da=1;document.documentElement.style.setProperty('--t',`-${(performance.now()/1000).toFixed(2)}s`)}
   const x=$('tief'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ melde(){const g=S.g;return(g.ph==='aufl'||g.ph==='plopp')&&{f:'Nenne '+g.q,l:'Antwortliste'}},
  klick(b,d){if(d.gilt)sende({gilt:d.gilt})},
  absenden(f){if(f!=='f-tief')return;const x=$('tief'+S.z),t=clip(x.value,40);if(!t)return;x.value='';sende({t})},
  auto(){const x=$('tief'+S.z);if(x&&S.g.m===1&&clip(x.value,40))sende({t:x.value})}

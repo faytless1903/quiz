@@ -7,7 +7,7 @@ const COUNT=3500,SHOW=9000,MAX=10;           // Countdown vor dem Song, Dauer de
 const $=i=>document.getElementById(i),app=$('app'),au=$('au'),
 e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
 clip=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n),
-store={get(k,s){try{return JSON.parse((s||localStorage).getItem('sq-'+k))}catch{return null}},set(k,v,s){try{(s||localStorage).setItem('sq-'+k,JSON.stringify(v))}catch{}}},
+store={get(k,s){try{return JSON.parse((s||localStorage).getItem('sq-'+k))}catch{return null}},set(k,v,s){if(!TV||k!=='save')try{(s||localStorage).setItem('sq-'+k,JSON.stringify(v))}catch{}}},
 rid=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%a.length]).join(''),
 mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},
 https=u=>/^https:\/\//.test(u||'')?u:'';
@@ -161,6 +161,7 @@ function pub(){
 }
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.on||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function hostMsg(m){
+  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();net?.send({t:'state',s:pub()})}return}   // Fernseher will den Stand
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
   if(m.t==='hi'&&m.id){
@@ -190,13 +191,13 @@ function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
   net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(TV);else if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
     }});
 }
 // Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
 const TAKT=20000,FERN=70000;let gesendet=0;
-const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:Q.name||'Gast',need:!S||!!neu})};
+const hello=neu=>{gesendet=Date.now();if(TV)return net?.send({t:'tv'});net?.send({t:'hi',id:me,name:Q.name||'Gast',need:!S||!!neu})};
 function resume(){
   const s=store.get('save');
   role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());link();
@@ -219,7 +220,7 @@ setInterval(()=>{
   if(H){if(H.end&&Date.now()>=H.end&&['load','play','reveal'].includes(H.phase))step();
     if(n%4===0)leaveCheck();if(H&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}}
   else if(role==='guest'){
-    if(Date.now()-gesendet>=(S?.pl.some(p=>p.id===me)?TAKT:Date.now()-joinAt>30000?10000:2000)-200)hello();
+    if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT+8000:Date.now()-gesendet>=(S?.pl.some(p=>p.id===me)?TAKT:Date.now()-joinAt>30000?10000:2000)-200)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
     const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
@@ -227,7 +228,7 @@ setInterval(()=>{
 },250);
 function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();knapp(S?.phase==='play'&&dead-Date.now()<=5000);if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
-addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
+addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me,zu:1})});
 
 /* ---------- Ton ---------- */
 const STILL='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
@@ -277,12 +278,12 @@ const lobby=()=>warteraum('Song-Quiz',Anleitung.liste(),`<h2>${S.pl.length===1?'
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
 const put=(id,h)=>{const x=$(id);if(x&&x._h!==h){x._h=h;x.innerHTML=h;return true}};
 function game(){
-  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar">${zurueck()}<h1 id="head"></h1><span class="chip cat" id="cat"></span>${vol()}</div>
+  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar">${zurueck()}<h1 id="head"></h1><span class="chip cat" id="cat"></span>${vol()}<span id="flg" style="order:98;display:contents"></span></div>
   <p id="lag" class="bad" hidden>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <div class="g"><section id="stage"></section><section id="ppl"></section><section id="chat"><div id="log" role="log"></div><p class="say" id="hint" role="status"></p><form id="f-say"><input id="say" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Titel und Interpret" aria-label="Titel und Interpret"><button class="main">Senden</button></form></section></div></div>`;$('say').focus({preventScroll:true})}
   const m=S.pl.find(p=>p.id===me)||{},err='<p id="tonerr" class="bad" hidden>Der Song lädt bei dir nicht.</p>',need=stumm?'<button class="main" id="b-ton">Ton einschalten</button>':'';
   put('head',S.nr?`Song ${S.nr} von ${S.cfg.songs}`:'Song-Quiz');put('cat',e(S.cat||'Zufall aus allen'));
-  put('stage',S.phase==='reveal'&&S.cur?`${S.cur.art?`<img class="cover" src="${e(S.cur.art)}" alt="">`:''}<p class="big">${e(S.cur.t)}</p><p class="by">${e(S.cur.a)}</p><p class="note">${shop(S.cur)}</p>${H?`<button id="b-next" class="main">${S.nr>=S.cfg.songs?'Zum Endstand':'Nächster Song'}</button>`:''}`
+  put('flg',window.Melden?.knopf()||'');put('stage',S.phase==='reveal'&&S.cur?`${S.cur.art?`<img class="cover" src="${e(S.cur.art)}" alt="">`:''}<p class="big">${e(S.cur.t)}</p><p class="by">${e(S.cur.a)}</p><p class="note">${shop(S.cur)}</p>${H?`<button id="b-next" class="main">${S.nr>=S.cfg.songs?'Zum Endstand':'Nächster Song'}</button>`:''}`
     :!S.url?`<div class="disc">${disc(false)}</div><p class="big">Song wird geladen</p>`
     :`<div class="disc">${disc(S.phase==='play',true)}<span id="sec">${secs()}</span></div><p class="big">${S.phase==='load'?'Gleich geht’s los':'Welcher Song ist das?'}</p>${need}${err}<p class="note">Hörprobe von Deezer</p>`);
   put('ppl',[...S.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<div class="pp ${p.on&&!p.left?'':'out'} ${p.ti&&p.ar?'all':''}">${face(p.f)}<b>${e(p.name)}</b><em aria-label="${p.pts} Punkte">${tsd(p.pts)}</em><span class="pill">${!p.on?'offline':p.left?'pausiert':`<span class="${p.ti?'y':''}" title="Titel">${p.ti?'+'+p.ti:'Titel'}</span><span class="${p.ar?'y':''}" title="Interpret">${p.ar?'+'+p.ar:'Interpret'}</span>`}</span></div>`).join(''));
@@ -298,6 +299,7 @@ function final(){
    liste:r.map((p,i)=>({bild:face(p.f),name:e(p.name),platz:pl[i],text:pt(p.pts)})),knopf:(S.err?`<p class="bad">${e(S.err)}</p>`:'')+(H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'),
    mehr:`<section class="hist"><h2>Diese Songs liefen</h2><ul class="who">${S.hist.map(x=>`<li>${x.art?`<img src="${e(x.art)}" alt="">`:''}<span>${e(x.t)} – ${e(x.a)}</span><span class="note">${shop(x)}</span></li>`).join('')}</ul></section>`});
 }
+window.meldeFrage=()=>S?.phase==='reveal'&&S.cur?{k:S.rd+'-'+S.nr,titel:'Song',f:'Song: '+S.cur.link,l:S.cur.t+' – '+S.cur.a}:null;
 let tonPh='';
 function draw(){
   // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt. Es gilt der Regler für die Musik.
@@ -322,7 +324,7 @@ app.addEventListener('click',ev=>{
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.value;store.set('vol',+ev.target.value)}});
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
-  if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
+  if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';window.Melden?.merke(S.rd+'-'+S.nr,v);if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
 });
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];

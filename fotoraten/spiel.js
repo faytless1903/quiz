@@ -59,7 +59,7 @@ starte({
   const g=S.g,i=ich(),a=g.ph==='aufl',mit=i?.in,host=role==='host',raus=g.raus[me],nm=id=>e(S.pl.find(p=>p.id===id)?.name||'?'),pl=id=>S.pl.find(p=>p.id===id);
   const da=bilder[g.u]?.ok;
   const satz=a?(g.sieger?(g.sieger===me?`Richtig! +${g.plus} Punkte für dich.`:`${nm(g.sieger)} hatte es: +${g.plus} Punkte.`):'Niemand hat es erraten.')
-   :g.ph==='laden'?'Gleich geht es los.':LOKAL&&g.ph==='zoom'?'Was ist auf dem Foto? Wer es weiß, drückt seinen Knopf.':!mit?'Du bist ab dem nächsten Foto dabei.':raus&&g.ph!=='antwort'?'Du hattest deinen Versuch. Schau zu, ob es jemand anderes weiß.':g.ph==='antwort'?(g.wer===me?'Tipp ein, was auf dem Foto ist. Du hast einen Versuch.':'Der Zoom steht still, bis die Antwort da ist.'):'Was ist auf dem Foto? Buzzer mit Klick oder Leertaste.';
+   :g.ph==='laden'?'Gleich geht es los.':LOKAL&&g.ph==='zoom'?'Was ist auf dem Foto? Wer es weiß, drückt seinen Knopf.':TV?(g.ph==='antwort'?'Der Zoom steht still, bis die Antwort da ist.':'Was ist auf dem Foto? Wer es weiß, buzzert.'):!mit?'Du bist ab dem nächsten Foto dabei.':raus&&g.ph!=='antwort'?'Du hattest deinen Versuch. Schau zu, ob es jemand anderes weiß.':g.ph==='antwort'?(g.wer===me?'Tipp ein, was auf dem Foto ist. Du hast einen Versuch.':'Der Zoom steht still, bis die Antwort da ist.'):'Was ist auf dem Foto? Buzzer mit Klick oder Leertaste.';
   let pult;
   if(a)pult=g.sieger?`${face(pl(g.sieger)?.f||0)}<div class="gross">${nm(g.sieger)}</div><div class="wert">+${g.plus}<small>Punkte</small></div>`:`<div class="gross">Keine Punkte bei diesem Foto</div>`;
   else if(g.ph==='antwort'&&g.wer===me)pult=`<div class="gross">${LOKAL?e(i.name)+' ist dran':'Du bist dran!'}</div><form id="f-tipp" class="eing"><input id="tipp${S.z}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Was ist auf dem Foto?" placeholder="Was ist es?" ${offen?'disabled':''}><button class="main" ${offen?'disabled':''}>Antworten</button></form><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
@@ -83,6 +83,7 @@ starte({
   if(lz!==S.z){lz=S.z;const x=$('tipp'+S.z)||$('b-buzz');x?.focus({preventScroll:true})}
   bewege();
  },
+ melde(){const g=S.g;return g.ph==='aufl'&&{titel:'Foto',f:'Foto: '+g.seite,l:g.loes}},
  klick(b,d){if(b.id==='b-buzz')buzz();else if(d.gilt)sende({gilt:+d.gilt})},
  absenden(f){if(f==='f-tipp')antworte()},
  auto(){antworte()}

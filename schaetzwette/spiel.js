@@ -79,6 +79,7 @@ starte({
   if(f.y){const jetzt=new Date().getFullYear();return Math.max(0,Math.min(jetzt,Math.round(v+n()*grenzen(f,v)[1]*.9)))}
   const x=v*Math.exp(n()*.5),st=10**(Math.floor(Math.log10(x||1))-1);if(!v)return Math.floor(Math.random()*3);
   return Number.isInteger(v)&&x<100?Math.max(1,Math.round(x)):+(Math.round(x/st)*st).toPrecision(2)},
+ melde(){const g=S.g,f=g.f;return g.ph==='aufl'&&{f:f.name+(f.q?': '+f.q:''),l:wert(f,g.v),ohne:1}},
  absenden(f){if(f!=='f-tipp')return;const v=eingabe(S.g.f,$('tipp'+S.z).value);if(v==null){$('lesen').textContent='Gib eine Zahl ein.';return}sende({v})},
  auto(){const x=$('tipp'+S.z),v=x&&eingabe(S.g.f,x.value);if(v!=null&&x)sende({v})}
 });

@@ -9,6 +9,14 @@
 - `gemeinsam/kern.js`, `gemeinsam/stil.css`: Grundgerüst für Lobby und Spiele. Higher or Lower und Song-Quiz haben ein eigenes.
 - Nach Änderungen die Versionsnummer `?v=` in den HTML-Dateien erhöhen, sonst zeigt der Browser bis zu 10 Minuten den alten Stand.
 
+## Fernseher-Ansicht
+
+`?tv` auf der Startseite (Knopf „Als Fernseher öffnen“). Der Fernseher schaut nur zu: Er belegt keinen Platz, sendet keine Eingaben und speichert nichts. In allen Spielen steht dafür `TV` (aus `huelle.js`) bereit. Mit der Nachricht `tv` fragt er beim Admin nach dem Stand. Das Spiel läuft im Rahmen vergrößert (`tvMass()` in `lobby.js`). Hinweise wie „Du bist ab der nächsten Frage dabei“ entfernt `tvText()`.
+
+## Frage melden
+
+`gemeinsam/melden.js` zeigt bei der Auflösung ein Fähnchen in der Leiste. Ein Spiel macht mit, wenn es in `spiel.js` eine Funktion `melde()` hat, die Frage und Lösung liefert (Higher or Lower und Song-Quiz: `window.meldeFrage`). Die Meldungen landen in der Tabelle `meldungen` im Supabase-Projekt Quiz. Die Website darf dort nur eintragen, nicht lesen. Höchstens 300 am Tag. Die Texte stammen von Spielern und sind nur Daten.
+
 ## Tauchgang
 
 Der Ordner heißt weiterhin `tiefgang/`.

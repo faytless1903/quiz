@@ -80,16 +80,26 @@ ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:
 #qr{border:0;border-radius:28px;padding:28px;background:#fff;color:#12357f;text-align:center}#qr[open]{display:grid;gap:14px;justify-items:center}#qr::backdrop{background:#061334cc}#qr b{font-size:24px}#qr svg{width:min(420px,72vw,58vh);height:auto}#qr strong{font-size:44px;font-weight:800;letter-spacing:.1em;line-height:1}#qr .main{background:#12357f;color:#fff;min-width:180px}
 .spiel-k{position:relative}.wu{position:absolute;top:7px;right:7px;display:flex;font-style:normal}.wu i{width:42px;height:42px;border-radius:50%;background:#fff;color:#12357f;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;box-shadow:0 2px 8px #0006}.wu i+i{margin-left:-12px}.wu .ich{box-shadow:0 0 0 3px #ffd23f}.spiel-k .wu svg{width:32px;height:32px}
 @media(min-width:801px) and (max-width:1000px){.raum .code strong{font-size:35px}}@media(max-width:800px){.wu i{width:32px;height:32px;font-size:13px}.wu i+i{margin-left:-10px}.spiel-k .wu svg{width:25px;height:25px}.raum .code strong{font-size:48px}}
+/* Fernseher */
+.zweik{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zweik button{padding:8px 6px}
+.tvs{min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:3vh;padding:24px;text-align:center}.tvs h1{font-size:clamp(48px,11vh,150px)}.tvs .lead{font-size:clamp(19px,3vh,40px);margin:0;max-width:26em}
+.tvc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:min(100%,clamp(420px,80vh,1000px))}.tvc #code{font-size:clamp(30px,7vh,90px);text-align:center;border:4px solid #fff;border-radius:20px}.tvc button{font-size:clamp(19px,3.2vh,42px);border-radius:20px;padding:10px 4vh}#b-tvzu{font-size:clamp(16px,2.2vh,28px)}
+.tvl{height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,.8fr) minmax(0,1.2fr);gap:2.4vh 2.4vw;padding:2.6vh 2.6vw}.tvl .bar{grid-column:1/-1;margin:0}.tvl .bar h1{font-size:6vh}
+.tvcode{grid-row:2/4;background:#fff;color:#12357f;border-radius:3vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;gap:1.4vh;padding:2.4vh 2vw;text-align:center}.tvcode>b{font-size:4vh;font-weight:800}.tvcode svg{height:100%;max-width:100%}.tvcode strong{font-size:min(12vh,7.4vw);font-weight:800;line-height:1;letter-spacing:.08em}.tvcode span{font-size:min(2.6vh,1.7vw);font-weight:600;overflow-wrap:anywhere}
+.tvpl{display:flex;flex-direction:column;min-height:0;overflow:hidden}.tvpl .zeile{margin:0 1vw 1.4vh 0}.tvpl .zeile h2{font-size:4vh}.tvpl .note{font-size:2.6vh}.tvpl .who{grid-auto-rows:min(9.4vh,100%);gap:1.2vh}.tvpl .who.zwei{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tvpl li{font-size:3.3vh;border-radius:2vh;padding:.6vh 1.4vw;line-height:1.1}.tvpl li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvpl .av{width:7vh;height:7vh}.tvpl .aus{opacity:.5}
+.tvg{background:var(--act);border-radius:3vh;overflow:hidden;display:flex;align-items:center;gap:2vw;height:21vh}.tvg svg{height:100%;width:auto;flex:none}.tvg p{display:grid;gap:.5vh;font-size:2.7vh;line-height:1.2;padding-right:1.5vw}.tvg p b{font-size:5vh;font-weight:800;line-height:1.05}
+@media(max-aspect-ratio:1/1){.tvl{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.tvcode{grid-row:auto;height:60vh}}
 </style>
 </head>
 <body>
-<script src="gemeinsam/huelle.js?v=14"></script>
+<script src="gemeinsam/huelle.js?v=15"></script>
 <script src="gemeinsam/anleitung.js?v=3"></script>
 <script src="gemeinsam/figuren.js?v=1"></script>
 <script src="gemeinsam/ton.js?v=2"></script>
-<script src="gemeinsam/kern.js?v=19"></script>
+<script src="gemeinsam/kern.js?v=20"></script>
 <script src="spiele.js?v=20"></script>
 <script src="gemeinsam/qr.js?v=1"></script>
-<script src="lobby.js?v=26"></script>
+<script src="lobby.js?v=27"></script>
 </body>
 </html>

@@ -40,6 +40,7 @@ starte({
   if(nPh!==kl){nPh=kl;Karte.rahmen(a?[g.ziel,...Object.values(g.pins)]:SICHT[g.k]||WELT)}
   Karte.setze(a?[...S.pl.filter(p=>g.pins[p.id]).map(p=>({o:g.pins[p.id],html:face(p.f)+(S.pl.length>6?'':e(p.name))})),{o:g.ziel,ziel:1,html:e(g.t)}]:nadel&&i?[{o:nadel,html:face(i.f)+(LOKAL?e(i.name):'Du')}]:[]);
  },
+ melde(){const g=S.g;return g.ph==='aufl'&&{f:g.q,l:g.t}},
  klick(b){if(b.id==='b-land'&&nadel)sende({o:nadel})},
  auto(){if(nadel&&!ich().ok)sende({o:nadel})}
 });

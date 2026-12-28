@@ -85,6 +85,7 @@ starte({
   ${i?.hint?`<p class="sub bad" role="status">${e(i.hint)}</p>`:''}${host||a?fuss(a?weiterText():g.ph==='hinweis'?'Überspringen':g.ph==='wahl'?'Abstimmung beenden':'Weiter'):''}`;
  },
  nach(){const x=$('u'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ melde(){const g=S.g;return g.ph==='aufl'&&{f:'Wortpaar',l:g.worte.join(' / '),wort:1}},
  klick(b,d){if(d.w){store.set('stimme',{[S.z+(LOKAL?me:'')]:d.w});sende({w:d.w})}},
  absenden(f){if(f!=='f-u')return;const x=$('u'+S.z),t=clip(x.value,40);if(!t)return;x.value='';sende({t})},
  auto(){const x=$('u'+S.z);if(x&&clip(x.value,40))sende({t:x.value})}
