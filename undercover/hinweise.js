@@ -1,4 +1,4 @@
-// Hinweise für Bots. Je Zeile: Wortpaar | passt auf beide | nur zum ersten | nur zum zweiten. Sind Bots dabei, kommen nur diese Paare vor.
+// Hinweise zu Wörtern, die sich ähneln. Je Zeile: zwei Wörter | passt auf beide (auch Tipps für den Imposter) | nur zum ersten | nur zum zweiten. Bots geben daraus ihre Hinweise.
 const ALLGEMEIN=['Alltag','Beliebt','Klassiker','Bekannt','Typisch','Verschieden','Gewohnheit','Auswahl','Geschmackssache','Praktisch','Freude','Erinnerung','Überall','Vertraut','Normal'];
 const HINWEISE=`Bier, Radler|Glas,Sommer,Biergarten,Flasche,Durst|Hopfen,Oktoberfest,Fass|Limo,Gemischt,Süß
 Pizza, Flammkuchen|Ofen,Teig,Belag,Knusprig,Heiß|Italien,Tomate,Salami|Elsass,Speck,Zwiebel
@@ -83,4 +83,3 @@ Gold, Silber|Edelmetall,Schmuck,Teuer,Glänzen,Medaille|Olympiasieger,Gelb,Barre
 Urlaub, Wochenende|Frei,Erholung,Ausschlafen,Kurz,Vorfreude|Koffer,Hotel,Sommer|Samstag,Einkaufen,Party
 Lego, Playmobil|Spielzeug,Kinder,Plastik,Figuren,Bauen|Steine,Barfuß,Dänemark|Burg,Frisur,Klicker`;
 const HINWEIS_MAP=Object.fromEntries(HINWEISE.split('\n').map(z=>{const[p,b,x,y]=z.split('|'),[a,c]=p.split(', '),l=s=>s.split(',');return[[a,c].sort().join('|'),{beide:l(b),[a]:l(x),[c]:l(y)}]}));
-const hinweiseZu=w=>HINWEIS_MAP[[...w].sort().join('|')];

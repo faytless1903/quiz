@@ -25,7 +25,7 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 ## Scribble und Undercover
 
-`scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/paare.js` die Wortpaare (eine Zeile pro Paar). Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
+`scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/woerter.js` und `undercover/hinweise.js` die geheimen Wörter mit Tipps für den Imposter. Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
 
 ## Higher or Lower: Modus Klassisch
 
