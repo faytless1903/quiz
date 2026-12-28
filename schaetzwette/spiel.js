@@ -15,6 +15,20 @@ const LOHN=[3,2,1];                              // Punkte für Platz 1, 2 und 3
 const grenzen=(f,v)=>{if(f.y){const alt=new Date().getFullYear()-v;return[Math.max(5,alt*.1),Math.max(15,alt*.25)]}return[v*.2,Math.max(v*.5,Number.isInteger(v)?1:0)]};
 function lohn(f,v,d,platz){const[nah,fern]=grenzen(f,v),x=(LOHN[platz-1]||0)-(d>nah*1.000001?1:0),p=d>fern*1.000001?0:Math.max(0,x);return platz===1?Math.max(1,p):p}
 const TOPF={mix:FRAGEN};for(const k of KAT)TOPF[k.id]=k.d.split('\n').map(l=>{const i=l.lastIndexOf('|');return{id:k.id+':'+l.slice(0,i),k:k.id,name:l.slice(0,i),v:+l.slice(i+1)}});
+// Zahlenstrahl für die Auflösung: erst die Schätzungen von der schlechtesten zur besten, dann die Lösung.
+// Liegen die Werte sehr weit auseinander, ist der Strahl verkürzt (logarithmisch), sonst klebt alles am Rand.
+function strahl(f,v,l,wer,weg){
+ const nah=grenzen(f,v)[0],alle=[v,...l.map(x=>x.v)],pos=alle.filter(x=>x>0),log=!f.y&&pos.length>1&&Math.max(...pos)/Math.min(...pos)>12,
+  t=x=>log?Math.log10(Math.max(x,Math.min(...pos)/2)):x,band=[Math.max(log?Math.min(...pos)/2:0,v-nah),v+nah],T=[...alle,...band].map(t),a=Math.min(...T),b=Math.max(...T)-a||1,X=x=>6+88*(t(x)-a)/b;
+ // Beschriftungen auseinanderziehen, die Linie zeigt weiter auf den echten Wert
+ const n=l.length,ab=Math.min(13,88/Math.max(1,n-1)),p=l.map(x=>({...x,x:X(x.v)})).sort((q,r)=>q.x-r.x);p.forEach((q,i)=>q.lx=i?Math.max(q.x,p[i-1].lx+ab):q.x);
+ for(let i=n-1;i>=0;i--)p[i].lx=Math.min(p[i].lx,i===n-1?94:p[i+1].lx-ab);
+ const reihe=[...l].sort((q,r)=>r.d-q.d),st=Math.min(.4,2/Math.max(1,n)),ende=n*st+.35,ton=x=>`animation-delay:${x.toFixed(2)}s`;
+ return `<div class="strahl" style="--ende:${ende.toFixed(2)}s"><div class="oben"><div class="flagge" style="left:${X(v)}%;${ton(ende)}"><div><small>Richtig ist</small><b>${f.ca?'ca. ':''}${e(wert(f,v))}</b></div></div></div>
+ <div class="linie"><i class="band" style="left:${X(band[0])}%;width:${X(band[1])-X(band[0])}%;${ton(ende)}"></i></div>
+ <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">${p.map(q=>`<path d="M${q.x} 0L${q.lx} 20" style="${ton(reihe.findIndex(r=>r.v===q.v)*st)}"/>`).join('')}</svg>
+ <div class="tipps">${p.map(q=>`<div class="tp ${q.platz===1?'sieg':''}" style="left:${q.lx}%;width:${Math.max(ab,9)}%;${ton(reihe.findIndex(r=>r.v===q.v)*st)}"><span class="koepfe">${wer(q).map(m=>face(m.f)).join('')}</span><b>${e(wert(f,q.v))}</b><small>${e(wer(q).map(m=>m.name).join(', '))}</small><em>${q.pkt?'+'+q.pkt:'0'}</em></div>`).join('')}</div></div>`;
+}
 starte({
  key:'schaetz2',titel:'Schätzrunde',min:2,cats:[{id:'mix',t:'Gemischte Fragen',icon:'<path d="M17 17q0-9 8-9t8 8q0 6-8 9v6M25 40v.1"/>'},...KAT.map(c=>({id:c.id,t:c.t,icon:ICON[c.id]}))],
  text:'Keiner weiß es genau. Wer am nächsten dran ist, punktet.',
@@ -53,8 +67,8 @@ starte({
    ${leiste(p=>p.ok?['hat geschätzt',1]:['überlegt noch'])}${host?fuss('Zeit beenden'):''}`}
   const wer=x=>x.von.map(id=>S.pl.find(p=>p.id===id)).filter(Boolean),n=Math.max(1,g.felder.length);
   const weg=x=>!x.d?'genau richtig':f.y?`${x.d===1?'1 Jahr':x.d+' Jahre'} daneben`:wert(f,x.d)+' daneben';
-  return kopf(`${e(f.name)}${f.q?': '+e(f.q):''}`,chips)+`<p class="loes">Richtig ist: ${f.ca?'ca. ':''}${e(wert(f,g.v))}</p>
-  <div class="feldbox" style="display:grid"><div class="felder" style="--n:${n}">${g.felder.map(x=>`<div class="feld ${x.platz===1?'sieg':''}"><div class="k"><span class="koepfe">${wer(x).map(p=>face(p.f)).join('')}</span><small>${e(wer(x).map(p=>p.name).join(', '))}</small><b>${e(wert(f,x.v))}</b><i>${e(weg(x))}</i></div><span class="z">${x.pkt?`+${x.pkt} ${x.pkt===1?'Punkt':'Punkte'}`:x.platz<4?'zu weit weg':'0 Punkte'}</span></div>`).join('')||'<p class="sub" style="text-align:center">Niemand hat geschätzt.</p>'}</div></div>
+  return kopf(`${e(f.name)}${f.q?': '+e(f.q):''}`,chips)+(n>0&&g.felder.length?strahl(f,g.v,g.felder,wer,weg):'')+`<p class="loes">Richtig ist: ${f.ca?'ca. ':''}${e(wert(f,g.v))}</p>
+  <div class="feldbox liste"><div class="felder" style="--n:${n}">${g.felder.map(x=>`<div class="feld ${x.platz===1?'sieg':''}"><div class="k"><span class="koepfe">${wer(x).map(p=>face(p.f)).join('')}</span><small>${e(wer(x).map(p=>p.name).join(', '))}</small><b>${e(wert(f,x.v))}</b><i>${e(weg(x))}</i></div><span class="z">${x.pkt?`+${x.pkt} ${x.pkt===1?'Punkt':'Punkte'}`:x.platz<4?'zu weit weg':'0 Punkte'}</span></div>`).join('')||'<p class="sub" style="text-align:center">Niemand hat geschätzt.</p>'}</div></div>
   ${leiste(p=>[p.plus?`+${p.plus} ${p.plus===1?'Punkt':'Punkte'}`:'keine Punkte',p.plus>0])}${fuss(weiterText())}`;
  },
  nach(){const x=$('tipp'+S.z),l=$('lesen');if(x&&l&&!x.oninput){x.oninput=()=>{const v=eingabe(S.g.f,x.value);l.textContent=!x.value.trim()?'\u00a0':v==null?'Das ist keine Zahl.':'Du meinst: '+wert(S.g.f,v)};x.focus({preventScroll:true})}},

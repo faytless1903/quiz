@@ -30,12 +30,53 @@ de|Wo liegt Berlin?|Berlin|52.520|13.405
 de|Wo liegt Potsdam?|Potsdam|52.391|13.065
 de|Wo liegt Cottbus?|Cottbus|51.756|14.333
 de|Wo liegt Magdeburg?|Magdeburg|52.121|11.628
-de|Wo liegt Halle an der Saale?|Halle (Saale)|51.483|11.970
+de|Wo liegt Halle an der Saale?|Halle an der Saale|51.483|11.970
 de|Wo liegt Leipzig?|Leipzig|51.340|12.375
 de|Wo liegt Dresden?|Dresden|51.050|13.738
 de|Wo liegt Görlitz?|Görlitz|51.153|14.988
 de|Wo liegt Erfurt?|Erfurt|50.978|11.029
 de|Wo liegt Konstanz?|Konstanz|47.660|9.175
+de|Wo liegt Augsburg?|Augsburg|48.371|10.898
+de|Wo liegt Ingolstadt?|Ingolstadt|48.763|11.425
+de|Wo liegt Bamberg?|Bamberg|49.892|10.892
+de|Wo liegt Bayreuth?|Bayreuth|49.948|11.578
+de|Wo liegt Garmisch-Partenkirchen?|Garmisch-Partenkirchen|47.500|11.095
+de|Wo liegt Rothenburg ob der Tauber?|Rothenburg ob der Tauber|49.377|10.179
+de|Wo liegt Heidelberg?|Heidelberg|49.412|8.710
+de|Wo liegt Mannheim?|Mannheim|49.488|8.466
+de|Wo liegt Heilbronn?|Heilbronn|49.140|9.220
+de|Wo liegt Tübingen?|Tübingen|48.520|9.055
+de|Wo liegt Friedrichshafen?|Friedrichshafen|47.654|9.479
+de|Wo liegt Kaiserslautern?|Kaiserslautern|49.445|7.769
+de|Wo liegt Koblenz?|Koblenz|50.357|7.594
+de|Wo liegt Wiesbaden?|Wiesbaden|50.083|8.240
+de|Wo liegt Darmstadt?|Darmstadt|49.873|8.651
+de|Wo liegt Fulda?|Fulda|50.551|9.675
+de|Wo liegt Marburg?|Marburg|50.810|8.771
+de|Wo liegt Siegen?|Siegen|50.874|8.024
+de|Wo liegt Bonn?|Bonn|50.734|7.100
+de|Wo liegt Düsseldorf?|Düsseldorf|51.226|6.776
+de|Wo liegt Essen?|Essen|51.458|7.015
+de|Wo liegt Wuppertal?|Wuppertal|51.257|7.150
+de|Wo liegt Paderborn?|Paderborn|51.719|8.754
+de|Wo liegt Osnabrück?|Osnabrück|52.279|8.047
+de|Wo liegt Oldenburg?|Oldenburg|53.144|8.214
+de|Wo liegt Emden?|Emden|53.367|7.206
+de|Wo liegt Bremerhaven?|Bremerhaven|53.550|8.577
+de|Wo liegt Cuxhaven?|Cuxhaven|53.862|8.694
+de|Wo liegt Lüneburg?|Lüneburg|53.250|10.414
+de|Wo liegt Göttingen?|Göttingen|51.534|9.932
+de|Wo liegt Braunschweig?|Braunschweig|52.265|10.524
+de|Wo liegt Wolfsburg?|Wolfsburg|52.423|10.787
+de|Wo liegt Lübeck?|Lübeck|53.866|10.685
+de|Wo liegt Stralsund?|Stralsund|54.309|13.082
+de|Wo liegt Greifswald?|Greifswald|54.096|13.382
+de|Wo liegt Chemnitz?|Chemnitz|50.833|12.917
+de|Wo liegt Zwickau?|Zwickau|50.719|12.496
+de|Wo liegt Weimar?|Weimar|50.981|11.330
+de|Wo liegt Jena?|Jena|50.927|11.586
+de|Wo liegt Dessau?|Dessau|51.835|12.243
+de|Wo liegt Frankfurt an der Oder?|Frankfurt an der Oder|52.342|14.552
 eu|Wo liegt Wien?|Wien, Österreich|48.208|16.373
 eu|Wo liegt Salzburg?|Salzburg, Österreich|47.800|13.044
 eu|Wo liegt Prag?|Prag, Tschechien|50.088|14.421
@@ -71,7 +112,7 @@ eu|Wo liegt Edinburgh?|Edinburgh, Schottland|55.953|-3.196
 eu|Wo liegt Dublin?|Dublin, Irland|53.333|-6.249
 eu|Wo liegt Reykjavik?|Reykjavik, Island|64.136|-21.895
 eu|Wo liegt Oslo?|Oslo, Norwegen|59.913|10.746
-eu|Wo liegt Bergen in Norwegen?|Bergen, Norwegen|60.393|5.324
+eu|Wo liegt Bergen?|Bergen, Norwegen|60.393|5.324
 eu|Wo liegt Stockholm?|Stockholm, Schweden|59.329|18.069
 eu|Wo liegt Kopenhagen?|Kopenhagen, Dänemark|55.676|12.566
 eu|Wo liegt Helsinki?|Helsinki, Finnland|60.170|24.935
@@ -80,6 +121,52 @@ eu|Wo liegt Riga?|Riga, Lettland|56.946|24.106
 eu|Wo liegt Vilnius?|Vilnius, Litauen|54.689|25.280
 eu|Wo liegt Kiew?|Kiew, Ukraine|50.450|30.524
 eu|Wo liegt Istanbul?|Istanbul, Türkei|41.014|28.950
+eu|Wo liegt Graz?|Graz, Österreich|47.071|15.438
+eu|Wo liegt Innsbruck?|Innsbruck, Österreich|47.268|11.393
+eu|Wo liegt Linz?|Linz, Österreich|48.306|14.286
+eu|Wo liegt Zürich?|Zürich, Schweiz|47.372|8.542
+eu|Wo liegt Basel?|Basel, Schweiz|47.559|7.588
+eu|Wo liegt Bratislava?|Bratislava, Slowakei|48.144|17.110
+eu|Wo liegt Brünn?|Brünn, Tschechien|49.195|16.607
+eu|Wo liegt Danzig?|Danzig, Polen|54.352|18.647
+eu|Wo liegt Breslau?|Breslau, Polen|51.110|17.033
+eu|Wo liegt Posen?|Posen, Polen|52.408|16.934
+eu|Wo liegt Venedig?|Venedig, Italien|45.438|12.336
+eu|Wo liegt Mailand?|Mailand, Italien|45.464|9.190
+eu|Wo liegt Florenz?|Florenz, Italien|43.771|11.254
+eu|Wo liegt Turin?|Turin, Italien|45.068|7.683
+eu|Wo liegt Bologna?|Bologna, Italien|44.494|11.343
+eu|Wo liegt Verona?|Verona, Italien|45.438|10.992
+eu|Wo liegt Triest?|Triest, Italien|45.650|13.777
+eu|Wo liegt Cagliari?|Cagliari, Sardinien, Italien|39.216|9.117
+eu|Wo liegt Valencia?|Valencia, Spanien|39.470|-0.376
+eu|Wo liegt Bilbao?|Bilbao, Spanien|43.263|-2.935
+eu|Wo liegt Granada?|Granada, Spanien|37.177|-3.599
+eu|Wo liegt Santiago de Compostela?|Santiago de Compostela, Spanien|42.878|-8.545
+eu|Wo liegt Lyon?|Lyon, Frankreich|45.764|4.836
+eu|Wo liegt Nizza?|Nizza, Frankreich|43.703|7.266
+eu|Wo liegt Straßburg?|Straßburg, Frankreich|48.573|7.752
+eu|Wo liegt Toulouse?|Toulouse, Frankreich|43.604|1.444
+eu|Wo liegt Nantes?|Nantes, Frankreich|47.218|-1.554
+eu|Wo liegt Rotterdam?|Rotterdam, Niederlande|51.924|4.478
+eu|Wo liegt Antwerpen?|Antwerpen, Belgien|51.221|4.400
+eu|Wo liegt Luxemburg?|Luxemburg, Luxemburg|49.611|6.130
+eu|Wo liegt London?|London, England|51.507|-0.128
+eu|Wo liegt Manchester?|Manchester, England|53.481|-2.243
+eu|Wo liegt Glasgow?|Glasgow, Schottland|55.861|-4.250
+eu|Wo liegt Cardiff?|Cardiff, Wales|51.482|-3.179
+eu|Wo liegt Belfast?|Belfast, Nordirland|54.597|-5.930
+eu|Wo liegt Göteborg?|Göteborg, Schweden|57.707|11.967
+eu|Wo liegt Malmö?|Malmö, Schweden|55.606|13.000
+eu|Wo liegt Trondheim?|Trondheim, Norwegen|63.430|10.395
+eu|Wo liegt Aarhus?|Aarhus, Dänemark|56.157|10.211
+eu|Wo liegt Split?|Split, Kroatien|43.510|16.440
+eu|Wo liegt Skopje?|Skopje, Nordmazedonien|41.996|21.432
+eu|Wo liegt Thessaloniki?|Thessaloniki, Griechenland|40.640|22.944
+eu|Wo liegt Lwiw?|Lwiw, Ukraine|49.839|24.030
+eu|Wo liegt Odessa?|Odessa, Ukraine|46.484|30.733
+eu|Wo liegt Chișinău?|Chișinău, Moldau|47.011|28.864
+eu|Wo liegt Minsk?|Minsk, Belarus|53.902|27.562
 welt|Wo liegt New York?|New York, USA|40.713|-74.006
 welt|Wo liegt Chicago?|Chicago, USA|41.878|-87.630
 welt|Wo liegt San Francisco?|San Francisco, USA|37.775|-122.419
@@ -99,7 +186,7 @@ welt|Wo liegt Buenos Aires?|Buenos Aires, Argentinien|-34.604|-58.382
 welt|Wo liegt Brasília?|Brasília, Brasilien|-15.794|-47.882
 welt|Wo liegt Kapstadt?|Kapstadt, Südafrika|-33.925|18.424
 welt|Wo liegt Nairobi?|Nairobi, Kenia|-1.286|36.817
-welt|Wo liegt Lagos in Nigeria?|Lagos, Nigeria|6.524|3.379
+welt|Wo liegt Lagos?|Lagos, Nigeria|6.524|3.379
 welt|Wo liegt Dakar?|Dakar, Senegal|14.716|-17.467
 welt|Wo liegt Kairo?|Kairo, Ägypten|30.044|31.236
 welt|Wo liegt Marrakesch?|Marrakesch, Marokko|31.630|-7.981
@@ -125,8 +212,55 @@ welt|Wo liegt Tokio?|Tokio, Japan|35.690|139.692
 welt|Wo liegt Wladiwostok?|Wladiwostok, Russland|43.106|131.874
 welt|Wo liegt Moskau?|Moskau, Russland|55.752|37.616
 welt|Wo liegt Sydney?|Sydney, Australien|-33.868|151.207
-welt|Wo liegt Perth in Australien?|Perth, Australien|-31.952|115.861
+welt|Wo liegt Perth?|Perth, Australien|-31.952|115.861
 welt|Wo liegt Auckland?|Auckland, Neuseeland|-36.848|174.763
+welt|Wo liegt Los Angeles?|Los Angeles, USA|34.052|-118.244
+welt|Wo liegt Seattle?|Seattle, USA|47.610|-122.333
+welt|Wo liegt Boston?|Boston, USA|42.358|-71.060
+welt|Wo liegt Houston?|Houston, USA|29.760|-95.370
+welt|Wo liegt Atlanta?|Atlanta, USA|33.749|-84.388
+welt|Wo liegt Detroit?|Detroit, USA|42.332|-83.046
+welt|Wo liegt Phoenix?|Phoenix, USA|33.448|-112.074
+welt|Wo liegt Anchorage?|Anchorage, Alaska, USA|61.218|-149.900
+welt|Wo liegt Montreal?|Montreal, Kanada|45.502|-73.567
+welt|Wo liegt Calgary?|Calgary, Kanada|51.045|-114.058
+welt|Wo liegt Cancún?|Cancún, Mexiko|21.161|-86.852
+welt|Wo liegt Tijuana?|Tijuana, Mexiko|32.515|-117.038
+welt|Wo liegt Panama-Stadt?|Panama-Stadt, Panama|8.983|-79.517
+welt|Wo liegt Kingston?|Kingston, Jamaika|17.971|-76.793
+welt|Wo liegt Caracas?|Caracas, Venezuela|10.488|-66.879
+welt|Wo liegt La Paz?|La Paz, Bolivien|-16.496|-68.134
+welt|Wo liegt Montevideo?|Montevideo, Uruguay|-34.901|-56.165
+welt|Wo liegt São Paulo?|São Paulo, Brasilien|-23.550|-46.633
+welt|Wo liegt Manaus?|Manaus, Brasilien|-3.119|-60.022
+welt|Wo liegt Casablanca?|Casablanca, Marokko|33.573|-7.590
+welt|Wo liegt Tunis?|Tunis, Tunesien|36.807|10.182
+welt|Wo liegt Tripolis?|Tripolis, Libyen|32.887|13.191
+welt|Wo liegt Khartum?|Khartum, Sudan|15.580|32.530
+welt|Wo liegt Accra?|Accra, Ghana|5.556|-0.197
+welt|Wo liegt Kinshasa?|Kinshasa, DR Kongo|-4.325|15.322
+welt|Wo liegt Luanda?|Luanda, Angola|-8.838|13.234
+welt|Wo liegt Windhoek?|Windhoek, Namibia|-22.570|17.084
+welt|Wo liegt Johannesburg?|Johannesburg, Südafrika|-26.204|28.047
+welt|Wo liegt Jerusalem?|Jerusalem|31.778|35.225
+welt|Wo liegt Beirut?|Beirut, Libanon|33.889|35.495
+welt|Wo liegt Riad?|Riad, Saudi-Arabien|24.633|46.717
+welt|Wo liegt Doha?|Doha, Katar|25.286|51.533
+welt|Wo liegt Baku?|Baku, Aserbaidschan|40.377|49.892
+welt|Wo liegt Tiflis?|Tiflis, Georgien|41.717|44.783
+welt|Wo liegt Kabul?|Kabul, Afghanistan|34.533|69.166
+welt|Wo liegt Karatschi?|Karatschi, Pakistan|24.860|67.010
+welt|Wo liegt Taschkent?|Taschkent, Usbekistan|41.311|69.280
+welt|Wo liegt Kalkutta?|Kalkutta, Indien|22.573|88.364
+welt|Wo liegt Dhaka?|Dhaka, Bangladesch|23.763|90.389
+welt|Wo liegt Kuala Lumpur?|Kuala Lumpur, Malaysia|3.148|101.695
+welt|Wo liegt Ho-Chi-Minh-Stadt?|Ho-Chi-Minh-Stadt, Vietnam|10.776|106.701
+welt|Wo liegt Taipeh?|Taipeh, Taiwan|25.038|121.564
+welt|Wo liegt Osaka?|Osaka, Japan|34.694|135.502
+welt|Wo liegt Nowosibirsk?|Nowosibirsk, Russland|55.030|82.920
+welt|Wo liegt Melbourne?|Melbourne, Australien|-37.814|144.963
+welt|Wo liegt Brisbane?|Brisbane, Australien|-27.468|153.028
+welt|Wo liegt Wellington?|Wellington, Neuseeland|-41.289|174.777
 bau|Wo steht der Taj Mahal?|Agra, Indien|27.175|78.042
 bau|Wo steht Machu Picchu?|Peru, bei Cusco|-13.163|-72.545
 bau|Wo stehen die Pyramiden von Gizeh?|Gizeh, Ägypten|29.979|31.134
@@ -155,6 +289,38 @@ bau|Wo ist der Panamakanal?|Panama|9.080|-79.680
 bau|Wo steht die Elbphilharmonie?|Hamburg|53.541|9.984
 bau|Wo steht das Völkerschlachtdenkmal?|Leipzig|51.312|12.413
 bau|Wo steht die Wartburg?|Eisenach, Thüringen|50.966|10.307
+bau|Wo steht der Eiffelturm?|Paris, Frankreich|48.858|2.294
+bau|Wo steht das Kolosseum?|Rom, Italien|41.890|12.492
+bau|Wo steht der Big Ben?|London, England|51.501|-0.125
+bau|Wo steht die Freiheitsstatue?|New York, USA|40.689|-74.044
+bau|Wo steht das Weiße Haus?|Washington, D.C., USA|38.898|-77.037
+bau|Wo steht das Brandenburger Tor?|Berlin|52.516|13.378
+bau|Wo steht die Hagia Sophia?|Istanbul, Türkei|41.008|28.980
+bau|Wo steht der Parthenon-Tempel?|Athen, Griechenland|37.971|23.727
+bau|Wo steht die Frauenkirche, die nach der Wende wieder aufgebaut wurde?|Dresden|51.052|13.742
+bau|Wo steht die Burg Hohenzollern?|Bei Hechingen, Baden-Württemberg|48.323|8.968
+bau|Wo steht die höchste Kirche der Welt, das Münster?|Ulm|48.399|9.992
+bau|Wo steht Schloss Sanssouci?|Potsdam|52.404|13.038
+bau|Wo steht das Hermannsdenkmal?|Bei Detmold, Nordrhein-Westfalen|51.912|8.839
+bau|Wo steht das Schloss Schönbrunn?|Wien, Österreich|48.185|16.312
+bau|Wo steht das Guggenheim-Museum mit der geschwungenen Titanfassade?|Bilbao, Spanien|43.269|-2.934
+bau|Wo steht das römische Aquädukt Pont du Gard?|Südfrankreich|43.947|4.535
+bau|Wo steht das Viadukt von Millau?|Millau, Frankreich|44.077|3.023
+bau|Wo steht der Hadrianswall?|Nordengland|55.024|-2.293
+bau|Wo stehen die Meteora-Klöster auf den Felsen?|Bei Kalambaka, Griechenland|39.714|21.631
+bau|Wo steht der CN Tower?|Toronto, Kanada|43.643|-79.387
+bau|Wo steht die Space Needle?|Seattle, USA|47.620|-122.349
+bau|Wo steht der Gateway Arch?|St. Louis, USA|38.625|-90.185
+bau|Wo stehen die Petronas Towers?|Kuala Lumpur, Malaysia|3.158|101.712
+bau|Wo steht die Shwedagon-Pagode?|Rangun, Myanmar|16.798|96.150
+bau|Wo steht die Tempelanlage Borobudur?|Java, Indonesien|-7.608|110.204
+bau|Wo steht der Goldene Tempel der Sikhs?|Amritsar, Indien|31.620|74.876
+bau|Wo steht der Potala-Palast?|Lhasa, Tibet|29.658|91.117
+bau|Wo steht die Kaaba?|Mekka, Saudi-Arabien|21.422|39.826
+bau|Wo stehen die Tempel von Abu Simbel?|Südägypten|22.337|31.626
+bau|Wo stehen die Felsenkirchen von Lalibela?|Äthiopien|12.032|39.041
+bau|Wo steht der Drei-Schluchten-Damm?|Jangtse, China|30.823|111.003
+bau|Wo liegt der Assuan-Staudamm?|Assuan, Ägypten|23.970|32.878
 natur|Wo liegt der Mount Everest?|Nepal/China|27.988|86.925
 natur|Wo liegt der Kilimandscharo?|Tansania|-3.067|37.356
 natur|Wo liegt der Fuji?|Japan|35.361|138.727
@@ -177,7 +343,7 @@ natur|Wo liegt Loch Ness?|Schottland|57.300|-4.450
 natur|Wo liegt das Nordkap?|Norwegen|71.169|25.784
 natur|Wo liegt das Kap Hoorn?|Chile|-55.980|-67.272
 natur|Wo liegen die Galápagos-Inseln?|Ecuador|-0.600|-90.500
-natur|Wo liegt Hawaii (Honolulu)?|Hawaii, USA|21.307|-157.858
+natur|Wo liegt Hawaii?|Hawaii, USA|21.307|-157.858
 natur|Wo liegt Madagaskar?|Madagaskar|-19.400|46.700
 natur|Wo liegt Mallorca?|Spanien|39.600|2.950
 natur|Wo liegt Kreta?|Griechenland|35.200|24.900
@@ -185,6 +351,40 @@ natur|Wo liegt Teneriffa?|Kanarische Inseln, Spanien|28.270|-16.600
 natur|Wo liegt Bali?|Indonesien|-8.400|115.150
 natur|Wo liegen die Malediven?|Malé, Malediven|4.175|73.509
 natur|Wo liegt Helgoland?|Nordsee, Deutschland|54.182|7.886
+natur|Wo liegt der Mont Blanc?|Frankreich/Italien|45.833|6.865
+natur|Wo liegt der Großglockner?|Österreich|47.074|12.695
+natur|Wo liegt der Watzmann?|Berchtesgaden, Bayern|47.555|12.922
+natur|Wo liegt der Feldberg im Schwarzwald?|Baden-Württemberg|47.874|8.004
+natur|Wo liegt der Bodensee?|Deutschland/Schweiz/Österreich|47.650|9.330
+natur|Wo liegt der Chiemsee?|Bayern|47.890|12.450
+natur|Wo liegt Rügen?|Ostsee, Deutschland|54.450|13.400
+natur|Wo liegt Sylt?|Nordsee, Deutschland|54.900|8.330
+natur|Wo liegt der Gardasee?|Italien|45.630|10.670
+natur|Wo liegt der Plattensee?|Ungarn|46.830|17.730
+natur|Wo liegt der Vulkan Stromboli?|Bei Sizilien, Italien|38.789|15.213
+natur|Wo liegt der Olymp?|Griechenland|40.086|22.359
+natur|Wo liegt der Elbrus?|Kaukasus, Russland|43.355|42.439
+natur|Wo liegt der Ararat?|Türkei|39.702|44.298
+natur|Wo liegt der Denali?|Alaska, USA|63.069|-151.007
+natur|Wo liegt der Aconcagua?|Argentinien|-32.653|-70.011
+natur|Wo liegt der K2?|Pakistan/China|35.882|76.513
+natur|Wo liegt der Popocatépetl?|Mexiko|19.022|-98.628
+natur|Wo liegt der Tafelberg?|Kapstadt, Südafrika|-33.957|18.403
+natur|Wo liegt der Krakatau?|Indonesien|-6.102|105.423
+natur|Wo liegt der Mount Cook?|Neuseeland|-43.595|170.142
+natur|Wo liegt das Death Valley?|Kalifornien, USA|36.450|-116.850
+natur|Wo liegt der Yosemite-Nationalpark?|Kalifornien, USA|37.850|-119.550
+natur|Wo liegt der Ngorongoro-Krater?|Tansania|-3.170|35.580
+natur|Wo liegt der Aralsee?|Kasachstan/Usbekistan|44.900|59.700
+natur|Wo liegt der Salto Ángel, der höchste Wasserfall der Welt?|Venezuela|5.968|-62.536
+natur|Wo liegt Korsika?|Frankreich|42.150|9.080
+natur|Wo liegt Zypern?|Zypern|35.050|33.200
+natur|Wo liegt Rhodos?|Griechenland|36.170|27.920
+natur|Wo liegt Madeira?|Portugal|32.750|-17.000
+natur|Wo liegt Sansibar?|Tansania|-6.130|39.360
+natur|Wo liegt Mauritius?|Mauritius|-20.280|57.550
+natur|Wo liegt Tasmanien?|Australien|-42.000|146.600
+natur|Wo liegt Spitzbergen?|Norwegen|78.400|16.500
 gesch|Wo ging die Titanic unter?|Nordatlantik|41.726|-49.947
 gesch|Wo verlor Napoleon seine letzte Schlacht: Waterloo?|Waterloo, Belgien|50.680|4.412
 gesch|Wo starb Napoleon in der Verbannung?|St. Helena, Südatlantik|-15.950|-5.683
@@ -211,4 +411,35 @@ gesch|Wo startete Juri Gagarin 1961 ins All?|Baikonur, Kasachstan|45.920|63.342
 gesch|Wo flogen die Brüder Wright 1903 zum ersten Mal mit Motor?|Kitty Hawk, North Carolina, USA|36.020|-75.669
 gesch|Wo fand das Woodstock-Festival 1969 statt?|Bethel, New York, USA|41.701|-74.880
 gesch|Wo steht die Gefängnisinsel Robben Island, auf der Mandela saß?|Bei Kapstadt, Südafrika|-33.807|18.366
+gesch|Wo wurde Goethe geboren?|Frankfurt am Main|50.111|8.678
+gesch|Wo wurde Johann Sebastian Bach geboren?|Eisenach, Thüringen|50.971|10.323
+gesch|Wo wurde Karl Marx geboren?|Trier|49.754|6.636
+gesch|Wo wurde William Shakespeare geboren?|Stratford-upon-Avon, England|52.194|-1.708
+gesch|Wo wurde Christoph Kolumbus geboren?|Genua, Italien|44.407|8.934
+gesch|Wo wurde Leonardo da Vinci geboren?|Vinci, Italien|43.783|10.917
+gesch|Wo versteckte sich Anne Frank?|Amsterdam, Niederlande|52.375|4.884
+gesch|Wo wurde Karl der Große begraben?|Aachen|50.775|6.084
+gesch|Wo herrschten 1534 und 1535 die Täufer?|Münster|51.962|7.628
+gesch|Wo tagte 1848 das erste gesamtdeutsche Parlament?|Paulskirche, Frankfurt am Main|50.111|8.681
+gesch|Wo wurde 1919 die Verfassung der ersten deutschen Republik beschlossen?|Weimar|50.980|11.325
+gesch|Wo wurde 1871 das Deutsche Kaiserreich ausgerufen?|Spiegelsaal, Versailles, Frankreich|48.805|2.120
+gesch|Wo standen ab 1945 die Hauptkriegsverbrecher vor Gericht?|Nürnberg|49.454|11.049
+gesch|Wo trafen sich Churchill, Roosevelt und Stalin im Februar 1945?|Jalta, Krim|44.468|34.143
+gesch|Wo fiel die erste Atombombe?|Hiroshima, Japan|34.395|132.454
+gesch|Wo lag der Stützpunkt, den Japan 1941 überfiel?|Pearl Harbor, Hawaii, USA|21.365|-157.950
+gesch|Wo tobte 1916 die längste Schlacht des Ersten Weltkriegs?|Verdun, Frankreich|49.160|5.388
+gesch|Wo wurde Julius Caesar ermordet?|Rom, Italien|41.895|12.477
+gesch|Wo kämpften die 300 Spartaner gegen die Perser?|Thermopylen, Griechenland|38.797|22.537
+gesch|Wo lag Babylon?|Irak|32.543|44.421
+gesch|Wo fand man 1922 das Grab von Tutanchamun?|Tal der Könige, Ägypten|25.740|32.601
+gesch|Wo lag Tenochtitlan, die Hauptstadt der Azteken?|Mexiko-Stadt|19.435|-99.132
+gesch|Wo begann 1773 mit Tee im Hafenbecken der Aufstand gegen die Briten?|Boston, USA|42.352|-71.051
+gesch|Wo sprang Felix Baumgartner 2012 aus der Stratosphäre ab?|Roswell, New Mexico, USA|33.307|-104.530
+gesch|Wo zerbrach 1937 das Luftschiff Hindenburg?|Lakehurst, New Jersey, USA|40.030|-74.326
+gesch|Wo beschädigte 2011 ein Tsunami ein Atomkraftwerk?|Fukushima, Japan|37.421|141.033
+gesch|Wo fanden 1936 die Olympischen Sommerspiele statt?|Berlin|52.515|13.239
+gesch|Wo fanden 1972 die Olympischen Sommerspiele statt?|München|48.173|11.546
+gesch|Wo steht das berühmteste Tennisstadion mit Rasen?|Wimbledon, London, England|51.434|-0.214
+gesch|Wo gewann Spanien 2010 das WM-Finale?|Johannesburg, Südafrika|-26.235|27.983
+gesch|Wo steht das Sambodrom, das berühmteste Karnevalsstadion der Welt?|Rio de Janeiro, Brasilien|-22.911|-43.197
 `;

@@ -75,6 +75,16 @@ addEventListener('pointermove',ev=>{
  for(const v of ev.getCoalescedEvents?.().length?ev.getCoalescedEvents():[ev]){const[x,y]=ort(v),l=bild.ops[bild.ops.length-1]?.p;if(l&&Math.hypot(x-l[l.length-2],y-l[l.length-1])>=4)tun(['p',[x,y]])}});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,ev=>{if(ev.pointerId===strich)strich=null});
 
+/* ---------- Galerie ---------- */
+// Jeder Browser merkt sich von jeder Zeichnung ein kleines Bild. Über die Leitung gehen am Ende nur Nummer, Zeichner und Wort.
+const GAL_MAX=12;let gal={k:'',b:{}},galZug=0;
+const galK=()=>code+'-'+S.rd;
+function galLaden(){if(gal.k===galK())return;gal={k:galK(),b:{}};try{const s=JSON.parse(sessionStorage.getItem('scrib-gal'));if(s?.k===gal.k)gal=s}catch{}}
+function galMerken(zug){
+ if(bild.zug!==zug||!bild.ops.length||S?.phase!=='play')return;galLaden();allesNeu();const b=$('blatt');if(!b)return;
+ const c=document.createElement('canvas');c.width=600;c.height=375;c.getContext('2d').drawImage(b,0,0,600,375);gal.b[zug]=c.toDataURL('image/jpeg',.82);try{sessionStorage.setItem('scrib-gal',JSON.stringify(gal))}catch{}
+}
+
 /* ---------- Spielablauf ---------- */
 // Muss am Ende stehen: Lädt der Admin neu, zeichnet starte() sofort.
 starte({
@@ -82,28 +92,38 @@ starte({
  opts:[{k:'n',t:'Runden',a:[[1,'1'],[2,'2'],[3,'3'],[5,'5']],d:2},{k:'t',t:'Zeit zum Zeichnen',a:[[60,'60 s'],[80,'80 s'],[120,'120 s']],d:80},{k:'s',t:'Wörter',a:[[1,'leicht'],[0,'gemischt'],[2,'schwer']],d:0},{k:'h',t:'Buchstaben aufdecken',a:[[0,'nein'],[1,'ja']],d:1}],
  lokal:g=>g.ph==='wahl'?[g.dran,1]:g.ph==='mal'?[g.dran]:null,lokalBuzz(id){if(H.g?.ph==='mal')lokalFuer(id,{t:H.g.wort})},
  lokalText:'Einer sucht sich heimlich ein Wort aus und zeichnet. Die anderen raten laut. Wer es hat, dessen Namen tippt ihr an.',
- neu(){H.g={rd:0,total:H.cfg.n,todo:[]};this.naechster()},
+ neu(){H.g={rd:0,total:H.cfg.n,todo:[],gal:[]};this.naechster()},
  naechster(){
-  const g=H.g;if(H.pl.filter(p=>da(p.id)).length<2)return schluss();
-  do{if(!g.todo.length){if(g.rd>=g.total)return schluss();g.rd++;g.todo=mix(H.pl.filter(p=>da(p.id)&&!p.bot)).map(p=>p.id)}g.dran=g.todo.shift()}while(!da(g.dran));
+  const g=H.g;if(H.pl.filter(p=>da(p.id)).length<2)return this.galerie();
+  do{if(!g.todo.length){if(g.rd>=g.total)return this.galerie();g.rd++;g.todo=mix(H.pl.filter(p=>da(p.id)&&!p.bot)).map(p=>p.id)}g.dran=g.todo.shift()}while(!da(g.dran));
   g.zug=Date.now();g.tipps=[];g.ok={};g.auf=[];g.wort='';const s=H.cfg.s,z=(k,n)=>ziehe(LISTE[k],x=>x,n);
   g.worte=s===1?z('leicht',3):s===2?z('schwer',3):[...z('leicht',1),...z('mittel',1),...z('schwer',1)];rein();phase('wahl',20);
  },
  los(i){const g=H.g;g.wort=g.worte[i]||g.worte[0];phase('mal',H.cfg.t);g.t0=Date.now()},
- zeig(){const g=H.g,n=Math.max(1,H.pl.filter(p=>p.in&&p.id!==g.dran&&(p.on||g.ok[p.id])).length);punkte(P(g.dran),Math.round(Object.values(g.ok).reduce((a,b)=>a+b,0)/n));phase('zeig',8)},
+ zeig(){const g=H.g;if(bild.zug===g.zug&&bild.ops.length)g.gal.push({z:g.zug,dran:g.dran,w:g.wort,q:Object.keys(g.ok).length});const n=Math.max(1,H.pl.filter(p=>p.in&&p.id!==g.dran&&(p.on||g.ok[p.id])).length);punkte(P(g.dran),Math.round(Object.values(g.ok).reduce((a,b)=>a+b,0)/n));phase('zeig',8)},
+ // Nach der letzten Zeichnung: alle Bilder noch einmal, jeder gibt eine Stimme. Bei vielen Bildern bleiben die am besten erratenen, jeder Zeichner ist dabei.
+ galerie(){
+  const g=H.g;if(g.gal.length<2)return schluss();
+  if(g.gal.length>GAL_MAX){const l=[...g.gal].sort((a,b)=>b.q-a.q),erst=new Set(),w=[];for(const x of l)if(!erst.has(x.dran)){erst.add(x.dran);w.push(x)}for(const x of l)if(w.length<GAL_MAX&&!w.includes(x))w.push(x);g.gal=g.gal.filter(x=>w.includes(x))}
+  g.dran=null;g.tipps=[];g.st={};H.pl.forEach(p=>p.plus=0);phase('galerie',LOKAL?0:60)},
+ sieger(){
+  const g=H.g,n={};for(const z of Object.values(g.st))n[z]=(n[z]||0)+1;const m=Math.max(0,...Object.values(n));g.best=m?g.gal.filter(x=>n[x.z]===m).map(x=>x.z):[];
+  for(const id of new Set(g.gal.filter(x=>g.best.includes(x.z)).map(x=>x.dran)))punkte(P(id),50);phase('sieger',12)},
  act(p,a){
-  const g=H.g;if(g.ph==='wahl'){if(p.id===g.dran&&g.worte[a.w])this.los(a.w);return}
+  const g=H.g;if(g.ph==='galerie'){const x=g.gal.find(x=>x.z===a.best);if(x&&x.dran!==p.id&&!p.bot)g.st[p.id]=x.z;return}
+  if(g.ph==='wahl'){if(p.id===g.dran&&g.worte[a.w])this.los(a.w);return}
   if(g.ph!=='mal'||p.id===g.dran||g.ok[p.id])return;const t=clip(a.t,40),x=glatt(t),w=glatt(g.wort);if(!x)return;
   const d=abstand(x,w),n=w.length;p.hint='';
   if(d<=(n<7?0:n<11?1:2)){const r=Math.max(0,1-(Date.now()-g.t0)/(H.cfg.t*1000)),x=30+Math.round(70*r);g.ok[p.id]=x;punkte(p,x);g.tipps.push({id:p.id,ok:1})}
   else{if(d<=(n<5?1:2)||(n>5&&(x.includes(w)||(x.length>4&&w.includes(x)))))p.hint=`„${t}“ ist nah dran!`;g.tipps.push({id:p.id,t})}
   g.tipps=g.tipps.slice(-40);
  },
- fertig(id){const g=H.g;return !!g.ok[id]},
+ fertig(id){const g=H.g;return g.ph==='galerie'?!!g.st[id]||!!P(id)?.bot:!!g.ok[id]},
  weiter(){const g=H.g;
+  if(g.ph==='galerie'){const l=aktiv().filter(p=>!p.bot);if(l.length&&l.every(p=>g.st[p.id]))this.sieger();return}
   if(g.ph==='wahl'){if(!da(g.dran))this.naechster()}
   else if(g.ph==='mal'){const r=aktiv().filter(p=>p.id!==g.dran);if(!da(g.dran)||r.every(p=>g.ok[p.id]))this.zeig()}},
- zeit(){const g=H.g;g.ph==='wahl'?this.los(Math.random()*3|0):g.ph==='mal'?this.zeig():this.naechster()},
+ zeit(){const g=H.g;g.ph==='galerie'?(LOKAL?schluss():this.sieger()):g.ph==='sieger'?schluss():g.ph==='wahl'?this.los(Math.random()*3|0):g.ph==='mal'?this.zeig():this.naechster()},
  // Bots raten nur mit und zeichnen nie. Sie sehen das Bild nicht: Sobald etwas gezeichnet ist, treffen sie irgendwann oder eben nicht.
  bot(){const g=H.g;if(g?.ph!=='mal'||!bild.ops.length)return;const alle=Object.values(LISTE).flat();
   for(const p of botsDa()){if(g.ok[p.id])continue;const m=(H.merk??={})[p.id]??={};if(m.zug!==g.zug){m.zug=g.zug;m.n=0;m.loes=Math.random()<.65?g.t0+H.cfg.t*1000*(.3+Math.random()*.6):0}
@@ -113,9 +133,16 @@ starte({
  // Nach der halben Zeit und nach drei Vierteln werden Buchstaben aufgedeckt
  tipp(){const g=H.g;if(!H.cfg.h||g?.ph!=='mal')return;const b=[...g.wort].map((c,i)=>/[\p{L}\d]/u.test(c)?i:-1).filter(i=>i>=0),k=Math.min(4,Math.floor(b.length/3)),r=(Date.now()-g.t0)/(H.cfg.t*1000),soll=r>.75?k:r>.5?Math.ceil(k/2):0;
   if(g.auf.length<soll){while(g.auf.length<soll)g.auf.push(mix(b.filter(i=>!g.auf.includes(i)))[0]);push()}},
- sicht(){const g=H.g,k={};if(g.ph==='wahl')k[g.dran]=verbergen(g.worte.join('|'),g.dran);if(g.ph==='mal')for(const id of [g.dran,...Object.keys(g.ok)])k[id]=verbergen(g.wort,id);
+ sicht(){const g=H.g,k={};if(g.ph==='galerie'||g.ph==='sieger')return{ph:g.ph,rd:g.rd,total:g.total,zug:g.zug,dran:null,tipps:[],gal:g.gal,...(g.ph==='sieger'?{st:g.st,best:g.best}:{})};if(g.ph==='wahl')k[g.dran]=verbergen(g.worte.join('|'),g.dran);if(g.ph==='mal')for(const id of [g.dran,...Object.keys(g.ok)])k[id]=verbergen(g.wort,id);
   return{ph:g.ph,rd:g.rd,total:g.total,zug:g.zug,dran:g.dran,tipps:g.tipps,wort:g.ph==='zeig'?g.wort:null,geheim:k,maske:g.ph==='mal'?[...g.wort].map((c,i)=>/[\p{L}\d]/u.test(c)&&!g.auf.includes(i)?'_':c).join(''):''}},
+ zGalerie(){
+  const g=S.g,a=g.ph==='sieger',host=role==='host',p=id=>S.pl.find(p=>p.id===id),nm=id=>e(p(id)?.name||'?'),n=z=>Object.values(g.st||{}).filter(x=>x===z).length,kann=!a&&!LOKAL&&ich()?.in,sp=g.gal.length<=4?2:g.gal.length<=6?3:4;galLaden();
+  const best=a&&g.gal.filter(x=>g.best.includes(x.z)),meins=offen?.a?.best??store.get('best',sessionStorage)?.[S.z];
+  return kopf(LOKAL?'Eure Galerie':a?(best.length?`${best.length>1?'Die besten Bilder':'Das beste Bild'}: ${[...new Set(best.map(x=>nm(x.dran)))].join(' und ')}`:'Niemand hat abgestimmt'):'Welches Bild ist das beste?')+
+  `<div class="gal" style="--s:${sp};--zl:${Math.ceil(g.gal.length/sp)}">${g.gal.map(x=>{const l=n(x.z),eig=x.dran===me&&!LOKAL,b=gal.b[x.z];return `<button data-best="${x.z}" class="${a&&g.best.includes(x.z)?'sieg':''} ${!a&&meins===x.z?'an':''}" aria-pressed="${!a&&meins===x.z}" ${kann&&!eig?'':'disabled'}><span class="bi">${b?`<img src="${b}" alt="Zeichnung: ${e(x.w)}">`:'<i>Dieses Bild hast du verpasst.</i>'}</span><span class="un">${face(p(x.dran)?.f||0)}<span><b>${e(x.w)}</b><small>${nm(x.dran)}${eig?' (du)':''}</small></span>${a&&l?`<em>${l} ${l===1?'Stimme':'Stimmen'}</em>`:''}</span></button>`}).join('')}</div>
+  <p class="sub">${LOKAL?'Alle Zeichnungen dieser Partie.':a?(best.length?'Dafür gibt es 50 Punkte extra.':''):!ich()?.in?'':ich().ok?'Deine Stimme ist da. Du kannst sie noch ändern, bis alle gewählt haben.':'Tippe auf dein Lieblingsbild, das eigene zählt nicht. Der Sieger bekommt 50 Punkte.'}</p>${host?fuss(a||LOKAL?'Zum Endstand':'Abstimmung beenden'):''}`},
  zeige(){
+  if(S.g.gal)return this.zGalerie();
   const g=S.g,i=ich(),ich1=g.dran===me,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',w=lesen(g.geheim[me]),n=e(nm(g.dran));
   const luecke=`<span class="lt" aria-label="${g.maske.replace(/_/g,'').length?'Teilweise aufgedeckt':'Verdecktes Wort'}">${g.maske.split(' ').map(t=>`<span>${[...t].map(c=>c==='_'?'<i></i>':/[\p{L}\d]/u.test(c)?`<i>${e(c)}</i>`:`<u>${e(c)}</u>`).join('')}</span>`).join('')}</span>`;
   const titel=g.ph==='wahl'?(ich1?'Such dir ein Wort aus':`${n} sucht ein Wort aus`):g.ph==='zeig'?`Das Wort war: ${e(g.wort)}`:w&&(!LOKAL||zeigWort)?`${ich1?'Zeichne':'Richtig'}: ${e(w)}`:`${n} zeichnet ${luecke}`;
@@ -127,10 +154,11 @@ starte({
   <div class="unt">${ich1&&g.ph==='mal'?werkzeug():g.ph==='mal'&&i?.in&&!i.ok?`<form id="f-s" class="eing"><input id="s${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Dein Tipp" placeholder="Dein Tipp"><button class="main">Raten</button></form>`:`<p class="sub">${g.ph==='mal'?(i?.in?'Erraten! Jetzt sind die anderen dran.':'Du bist ab der nächsten Zeichnung dabei.'):g.ph==='zeig'?'Gleich geht es weiter.':''}</p>`}</div>
   ${i?.hint?`<p class="sub bad" role="status">${e(i.hint)}</p>`:''}${host&&g.ph!=='wahl'?fuss(g.ph==='mal'?'Zeichnung beenden':'Weiter'):''}`;
  },
- nach(){const g=S.g,x=$('s'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}
+ nach(){const g=S.g;if(g.gal)return;if(g.ph==='zeig'&&galZug!==g.zug){const z=galZug=g.zug;setTimeout(galMerken,1200,z)}const x=$('s'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}
   bildPruefen();const t=$('tps');if(t&&t.zahl!==g.tipps.length+S.z){t.zahl=g.tipps.length+S.z;t.scrollTop=t.scrollHeight}},
  klick(b,d){
   if(b.id==='b-wort'){zeigWort=true;draw();return setTimeout(()=>{zeigWort=false;draw()},1500)}
+  if(d.best){store.set('best',{[S.z]:+d.best},sessionStorage);return sende({best:+d.best})}
   if(d.wort)return sende({w:+d.wort});if(!darf())return;
   if(d.farbe){W.farbe=+d.farbe;if(W.art==='weg')W.art='stift'}else if(d.dick)W.dick=+d.dick;else if(d.art)W.art=d.art;
   else if(d.tu==='u'&&bild.ops.length)tun(['u']);else if(d.tu==='c'&&bild.ops.length)tun(['c']);else return;draw()},
