@@ -55,7 +55,7 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 
 ## Woidkönig
 
-- `woidkoenig/felder.js`: die 40 Felder mit Preisen und Mieten sowie die 33 Karten. `regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `bot.js`: Computergegner. `spiel.js`: Oberfläche.
+- `woidkoenig/felder.js`: die 40 Felder mit Preisen und Mieten sowie die 34 Karten. `regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `bot.js`: Computergegner. `spiel.js`: Oberfläche.
 - Alles ist für 1920 × 1080 gezeichnet und wird verkleinert. Unter 900 Pixel Breite oder im Hochformat gilt die Handyansicht (Klasse `eng`).
 - `bild/brett.webp` ist das ganze Brett als ein Bild, Schilder, Häuser und Figuren liegen darüber. Die Orte sind mit Blender gebaute Miniaturen, ohne Logos der Betriebe. Ändert sich ein Ort, muss das Brett neu erzeugt werden.
 - `bild/gross/`: dieselben Orte für die große Ansicht. `_f` sind einzeln gerenderte Fahrzeuge, die sich bewegen. Welche Orte Rauch oder Fahrzeuge haben, steht in `spiel.js` unter `LEBEN`.
