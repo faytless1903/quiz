@@ -27,7 +27,7 @@ const kachel=(g,an,tag)=>`<${tag} class="spiel-k" ${tag==='button'?`data-spiel="
 let info='';                                  // Startseite: angeklicktes Spiel, es wird rechts erklärt
 const infoSeite=g=>`<section class="rein erkl" aria-label="${e(g.titel)}"><div class="ibild">${g.bild.replace('<svg','<svg preserveAspectRatio="xMidYMid slice"')}<button id="b-infozu" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Zurück</span></button></div>
   <h2>${e(g.titel)}</h2><div class="fakt"><span>${anzahl(g).replace('–',' bis ')} Spieler</span>${g.bots?'<span>mit Bots</span>':''}${g.lokal?'<span>auch an einem Gerät</span>':''}</div>
-  <ul class="kurz">${g.kurz.map(t=>`<li>${e(t)}</li>`).join('')}</ul></section>`;
+  <ul class="kurz">${g.kurz.map(t=>`<li>${e(t)}</li>`).join('')}</ul><button id="b-mit" class="main go">Lobby erstellen</button></section>`;
 // Editor für Name und Figur: drei Reiter mit je acht Möglichkeiten, dazu die Farbe, wo es eine gibt
 const STIFT='<svg class="stift" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg>'; // Zeichen für „bearbeiten“
 const REITER=[['fig','Figur'],['ge','Gesicht'],['ko','Kopf']];
@@ -59,10 +59,10 @@ function edFertig(){
 starte({
  key:'lobby',titel:'Quizless',min:1,opts:[],
  mehr:()=>({spiel:H.spiel||null,wahl:H.wahl||GAMES[0].ordner,siege:H.siege||{}}),
- home(){if(lokalAn)return `<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
+ home(){if(lokalAn)return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
-  return `<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div></section>
+  return `${Vollbild.knopf.replace('class="vbk"','class="vbk frei"')}<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen, so oft ihr wollt.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div></section>
   <div class="rechts">${info?infoSeite(spiel(info)):''}<section class="rein" ${info?'style="visibility:hidden"':''}><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.eigene())}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
   <button id="b-new" class="main go">Lobby erstellen</button>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
@@ -70,7 +70,7 @@ starte({
  lobby(){
   const h=role==='host',g=spiel(S.wahl)||GAMES[0],echt=S.pl.filter(p=>p.on&&!p.bot).length,bots=S.pl.length-S.pl.filter(p=>!p.bot).length,da=echt+(g.bots?bots:0),l=S.spiel&&spiel(S.spiel.id),fehlt=da<(g.min||1),viele=echt>(g.max||10),sieg=id=>+S.siege?.[id]||0,
    pl=[...S.pl].sort((a,b)=>sieg(b.id)-sieg(a.id)),zeigen=pl.some(p=>sieg(p.id)),admin=S.pl.find(p=>p.id===S.adm)?.name||'Der Admin';
-  return `<div class="wrap"><div class="bar"><h1>Lobby</h1>${window.Klang?.knopf||''}<button id="b-quit">Lobby verlassen</button></div><div class="raum"><section>
+  return `<div class="wrap"><div class="bar"><h1>Lobby</h1>${window.Klang?.knopf||''}<button id="b-quit">Lobby verlassen</button>${Vollbild.knopf}</div><div class="raum"><section>
   <div class="code"><span>Raumcode</span><strong>${e(S.code)}</strong><button id="b-copy">Einladungslink kopieren</button><span id="copied" role="status" data-fest></span></div>
   ${!name()?`<form id="f-name" class="join taufe"><label for="myname">Wie heißt du?</label><input id="myname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" value="${e(name())}"><button class="main">Speichern</button></form>`:''}
   <div class="zeile"><h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2>${zeigen?'<span class="note">Siege</span>':''}</div>
@@ -87,6 +87,7 @@ starte({
   else if(b.id==='b-da'){weg='';draw()}
   else if(b.id==='b-figur')editor()
   else if(d.info||b.id==='b-infozu'){const alt=['name','code'].map(i=>[i,$(i)?.value||'']);info=d.info===info?'':d.info||'';draw();alt.forEach(([i,v])=>{const x=$(i);if(x&&v)x.value=v});if(info&&innerWidth<=800)scrollTo({top:0,behavior:'smooth'})}
+  else if(b.id==='b-mit'){const w=info;info='';if(nameOk()){newRoom(name(),loadCfg());H.wahl=w;push()}}      // Lobby mit dem angeklickten Spiel, ohne Namen zurück zum Namensfeld
   else if(d.lokal)location.href=d.lokal+'?lokal';
   else if(b.id==='b-lokal'||b.id==='b-heim'){lokalAn=b.id==='b-lokal';try{history.replaceState(null,'',location.pathname+(lokalAn?'?lokal':''))}catch{}draw();scrollTo(0,0)}
  }

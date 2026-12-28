@@ -401,7 +401,7 @@ $('modal').onclick=ev=>{const b=ev.target.closest('button');
  if(b?.dataset.set||b?.dataset.brett){if(b.dataset.set)optik.pieces=b.dataset.set;else optik.board=b.dataset.brett;setzeOptik();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b||ev.target===$('modal')){const f=mcb;mcb=null;$('modal').hidden=true;f?.(b?.dataset.a)}};
 let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)}
-async function vollbild(){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{toast('Vollbild ist hier nicht möglich')}}
+const vollbild=()=>Vollbild.um();
 // PC: Coach und Knöpfe neben dem Brett, Handy: darunter
 const wide=matchMedia('(min-width:900px)');
 function place(){const c=$('coach'),a=$('acts');if(!c)return;if(wide.matches){$('right').prepend(c);$('right').append(a)}else document.querySelector('.left').append(c,a)}
