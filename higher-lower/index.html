@@ -103,11 +103,6 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
 .picked{font-size:22px;font-weight:700;line-height:1.3}
 @media(max-width:800px){.create{grid-template-columns:minmax(0,1fr);gap:18px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}aside{position:static;padding:18px}}
-.rank{list-style:none;margin:20px 0;padding:0;display:flex;align-items:flex-end;justify-content:center;gap:12px}
-.rank li{flex:1;max-width:220px;text-align:center;font-weight:700}
-.rank .av{width:84px;height:84px}
-.rank div{background:var(--card);color:var(--dark);border-radius:12px 12px 0 0;font:800 34px/1 Outfit,sans-serif;padding-top:16px}
-.rank small{display:block;font:600 15px Outfit,sans-serif;margin-top:4px}
 /* große Bildschirme: fast volle Breite, größere Karten und Schrift */
 @media(min-width:1680px) and (min-height:860px){
  .wrap:has(.board){max-width:1760px}
@@ -185,7 +180,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=12"></script>
+<script src="../gemeinsam/huelle.js?v=13"></script>
 <script src="../gemeinsam/anleitung.js?v=3"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=2"></script>
@@ -407,6 +402,7 @@ setInterval(()=>{
     const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
+  zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?S.cfg.timer*1000:0);
   const t=$('time');if(t&&S?.left)t.textContent=Math.max(0,Math.ceil((dead-Date.now())/1000))+' s';
 },1000);
 addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='guest'&&Date.now()-seen>3000)hello(true)});
@@ -439,7 +435,7 @@ function klassik(){
   const zahl=(v,id)=>{const q=z(v);return `<p class="zahl ${q.L}" ${id?`id="${id}" data-v="${v}"`:''}>${e(q.t)}</p><p class="sub">${e(g.sub||g.u||'')}</p>`};
   const knopf=(w,t)=>`<button class="kn ${w>0?'hi':'lo'} ${meins===w?'gew':''}" id="tipp${w}" data-tipp="${w}" ${darf?'':'disabled'}>${w>0?'▲':'▼'} ${cap(e(t))}</button>`;
   const text=auf?(ok==null?'':ok?'Richtig!':g.wahl[ich.id]?'Leider falsch':'Zeit abgelaufen'):fertig?'Warte auf die anderen …':!ich?.in?'Du bist ab dem nächsten Spiel dabei':ich.lives<1?'Du bist ausgeschieden':lok&&S.pl.length>1?e(ich.name)+' ist dran':'';
-  return `<div class="kl ${auf?'auf':''}" data-key="${key}"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span><span class="chip">Runde ${g.z}</span>${!auf&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}</div>
+  return `<div class="kl ${auf?'auf':''}" data-key="${key}"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span><span class="chip">Runde ${g.z}</span>${!auf&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}${S.cfg.timer?ZEITBALKEN:''}</div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <div class="duell"><section class="links"><h2 class="${n(g.a.n)}">${e(g.a.n)}</h2>${zahl(g.a.v)}</section>
   <span class="vs ${auf&&ok!=null?ok?'ja':'nein':''}" aria-hidden="true">${auf&&ok!=null?ok?'✓':'✗':'VS'}</span>
@@ -467,7 +463,7 @@ function game(){
   const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&!p.weg&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran`
     :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: Zieh eine Karte an die richtige Stelle`;
   const pool=g.it.map((y,k)=>y.s?'':`<button id="k${k}" data-k="${k}" class="${tried(y).length?'must':''}" aria-pressed="${sel===k}" ${mine?'':'disabled'}>${e(y.n)}</button>`).join('');
-  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}</div>
+  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Neues Spiel':undefined)}<h1 class="q">${e(g.q)}</h1><span class="chip cat">${e(g.t)}</span>${play&&S.cfg.timer?`<span class="chip" id="time">${Math.max(0,Math.ceil((dead-Date.now())/1000))} s</span>`:''}${S.cfg.timer?ZEITBALKEN:''}</div>
   <p id="lag" class="bad" ${role==='guest'&&Date.now()-seen>FERN?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <p class="turn">${turn}</p>
   <div class="board ${mine&&sel!=null?'legen':''}" id="board" style="--n:${lie.length}"><span class="dir">${cap(e(g.lo))}</span>${row}<span class="dir hi-dir">${cap(e(g.hi))}</span></div>
@@ -477,11 +473,9 @@ function game(){
   <div class="ppl">${S.pl.map(p=>`<div class="pp ${play&&p.id===g.turn?'on':''} ${p.in&&p.lives>0&&p.on&&!p.weg?'':'out'}">${face(p.f)}<b>${e(p.name)}</b><em title="richtig eingeordnet">${p.in?(p.pts|0)+' ✓':''}</em><span class="hearts" aria-label="${p.lives|0} Leben">${!p.on?'offline':p.weg?'pausiert':!p.in?'ab dem nächsten Spiel':p.lives<1?'ausgeschieden':hearts(p.lives)}</span></div>`).join('')}</div></div>`;
 }
 function final(){
-  const key=stand,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on||p.weg?'ausgestiegen':p.lives<1?`ausgeschieden, ${p.pts} richtig`:`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
-  return `<div class="wrap"><div class="bar">${zurueck(LOKAL?'Zur Auswahl':undefined)}<h1 class="q">${r.length<2?`${S.g?.art?(r[0]?.pts|0)+' richtig':(r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten')+' richtig eingeordnet'}`:w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
-  <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${res(r[i])}</small></div></li>`).join('')}</ol>
-  ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${res(p)}</span></li>`).join('')}</ul>`:''}
-  <div class="row next">${hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`;
+  const key=stand,r=S.pl.filter(p=>p.in).sort((a,b)=>key(b)-key(a)),pl=r.map(p=>1+r.filter(q=>key(q)>key(p)).length),w=r.filter(p=>key(p)===key(r[0])),res=p=>!p.on||p.weg?'ausgestiegen':p.lives<1?`ausgeschieden, ${p.pts} richtig`:`${p.lives===1?'1 Leben':p.lives+' Leben'}, ${p.pts} richtig`;
+  return siegerehrung({kopf:zurueck(LOKAL?'Zur Auswahl':undefined),titel:r.length<2?`${S.g?.art?(r[0]?.pts|0)+' richtig':(r[0]?.pts===1?'1 Karte':(r[0]?.pts|0)+' Karten')+' richtig eingeordnet'}`:w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt'),
+   liste:r.map((p,i)=>({bild:face(p.f),name:e(p.name),platz:pl[i],text:res(p)})),knopf:hosting()?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'});
 }
 // Richtig eingeordnet: Je weiter rechts die Karte liegt, desto höher klingt es
 let tonC=null;

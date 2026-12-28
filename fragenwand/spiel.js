@@ -143,16 +143,15 @@ starte({
    }else u=mein?(offen?'<p class="wart">Deine Antwort ist unterwegs.</p>':`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button>${g.erst?'<button type="button" id="b-pass">Weiß ich nicht</button>':''}</form>`)
     :`<p class="wart">${e(wer(g.wer))} antwortet …${g.erst?'<small>Wenn das nicht stimmt, dürft ihr buzzern.</small>':''}</p>`;
   }
-  return kopf(`${e(g.kat)} für ${pz(p==='antw'&&g.risiko||p==='aufl'&&g.risiko?g.wert:g.feld)}`,this.chip(g))+k+this.balken()+`<div class="unten">${u}${host&&(p==='aufl'||p==='buzz')?`<button id="b-weiter" class="${p==='aufl'?'main':'still'}">${p==='aufl'?'Weiter':'Auflösen'}</button>`:''}${p==='aufl'&&!host?`<p class="wart">${e(wer(g.dran))} wählt als Nächstes.</p>`:''}</div>`
+  return kopf(`${e(g.kat)} für ${pz(p==='antw'&&g.risiko||p==='aufl'&&g.risiko?g.wert:g.feld)}`,this.chip(g))+k+`<div class="unten">${u}${host&&(p==='aufl'||p==='buzz')?`<button id="b-weiter" class="${p==='aufl'?'main':'still'}">${p==='aufl'?'Weiter':'Auflösen'}</button>`:''}${p==='aufl'&&!host?`<p class="wart">${e(wer(g.dran))} wählt als Nächstes.</p>`:''}</div>`
   +this.spieler(g,q=>{const v=g.vers.find(v=>v.id===q.id);return g.wer===q.id&&p!=='aufl'?(p==='setz'?'setzt':'antwortet'):v?(v.nix?'zählt nicht':v.x?pm(v.x):'passt'):g.bz.includes(q.id)?'gebuzzert':''},p==='aufl'?'':g.wer);
  },
  chip:g=>`<span class="chip">Runde ${g.r} von ${g.rn}</span>`,
- balken:()=>'<div class="uhr" aria-hidden="true"><i id="balken" data-fest></i></div>',
  zeile:(v,j,host)=>`<li><span>${e(wer(v.id))}: ${v.t?e(v.t):v.frei?'passt':'keine Antwort'}</span><b class="${v.x>0?'plus':v.x<0?'neg':''}">${v.nix?'zählt nicht':pm(v.x)}</b>${host&&v.t&&!v.nix?`<button data-korr="${j}">${v.ok?'Doch falsch':'Gelten lassen'}</button>`:''}</li>`,
  zWand(g,i,host){
   const ichdran=g.dran===me&&i?.in&&!offen,uebrig=g.weg.filter(x=>!x).length;
   return kopf(ichdran&&!LOKAL?'Du bist dran: Wähle ein Feld':`${e(wer(g.dran))} wählt ein Feld`,`${this.chip(g)}${host?'<button id="b-runde">Runde beenden</button>':''}`)+
-  `<div class="wand ${ichdran?'an':''}">${g.k.map(k=>`<div class="kat">${e(k)}</div>`).join('')}${g.weg.map((w,f)=>w?'<div class="feld leer"></div>':`<button class="feld" data-f="${f}" ${ichdran?'':'disabled'} aria-label="${e(g.k[f%6])} für ${wertVon(f)}">${pz(wertVon(f))}</button>`).join('')}</div>${this.balken()}`
+  `<div class="wand ${ichdran?'an':''}">${g.k.map(k=>`<div class="kat">${e(k)}</div>`).join('')}${g.weg.map((w,f)=>w?'<div class="feld leer"></div>':`<button class="feld" data-f="${f}" ${ichdran?'':'disabled'} aria-label="${e(g.k[f%6])} für ${wertVon(f)}">${pz(wertVon(f))}</button>`).join('')}</div>`
   +this.spieler(g,p=>p.id===g.dran?'wählt':'',g.dran)+`<p class="nur-vor" role="status">${uebrig} Felder übrig</p>`;
  },
  einsatz:(min,max,knopf)=>`<form id="f-setz" class="eing setz"><input id="satz${S.z}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" aria-label="Einsatz" placeholder="${pz(min)} bis ${pz(max)}"><button type="button" data-satz="${Math.max(min,Math.round(max/2))}">Hälfte</button><button type="button" data-satz="${max}">Alles</button><button class="main">${knopf}</button></form>`,
@@ -162,7 +161,7 @@ starte({
   else if(p==='ffrag'){k=`<p class="fr">${e(g.q)}</p>`;if(dabei&&!ok)u=`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button></form>`}
   else k=`<p class="fr klein">${e(g.q)}</p><p class="loes">${e(g.a)}</p><ul class="vers">${g.fe.map((v,j)=>this.zeile(v,j,host)).join('')}</ul>`;
   if(!u&&p!=='faufl')u=`<p class="wart">${dabei?(p==='fsetz'?'Dein Einsatz steht.':'Deine Antwort ist drin.')+' Die anderen überlegen noch.':'Im Finale spielt nur mit, wer Pluspunkte hat.'}</p>`;
-  return kopf('Finale: '+e(g.fk))+`<div class="fk">${k}</div>`+(p==='faufl'?'':this.balken())+`<div class="unten">${u}${host?`<button id="b-weiter" class="${p==='faufl'?'main':'still'}">${p==='faufl'?'Zum Endstand':LOKAL?'Überspringen':'Zeit beenden'}</button>`:p==='faufl'?'<p class="wart">Der Admin macht weiter.</p>':''}</div>`
+  return kopf('Finale: '+e(g.fk))+`<div class="fk">${k}</div>`+`<div class="unten">${u}${host?`<button id="b-weiter" class="${p==='faufl'?'main':'still'}">${p==='faufl'?'Zum Endstand':LOKAL?'Überspringen':'Zeit beenden'}</button>`:p==='faufl'?'<p class="wart">Der Admin macht weiter.</p>':''}</div>`
   +this.spieler(g,q=>!g.fin.includes(q.id)?'schaut zu':p==='faufl'?pm(g.fe.find(v=>v.id===q.id)?.x||0):q.ok?(p==='fsetz'?'hat gesetzt':'hat geantwortet'):'überlegt','');
  },
  spieler:(g,text,an)=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>`<div class="pp ${p.id===an?'dran':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me&&!LOKAL?' (du)':''}</b><em class="${p.pts<0?'neg':''}">${pz(p.pts)}</em><small>${e(!p.on?'offline':p.weg?'pausiert':!p.in?'gleich dabei':text(p))}</small></div>`).join('')}</div>`,
@@ -187,5 +186,4 @@ setInterval(()=>{
  const g=H?.g;if(g?.ph==='buzz'&&g.bis&&Date.now()>g.bis){G.zuschlag();push()}
  if(S?.phase!=='play'||!S.g)return;
  if(S.g.ph==='buzz'&&bzWar!==frei()){bzWar=frei();draw()}
- const b=$('balken');if(b)b.style.width=S.left&&S.g.dauer?Math.max(0,Math.min(100,(dead-Date.now())/S.g.dauer/10))+'%':'0';
 },50);

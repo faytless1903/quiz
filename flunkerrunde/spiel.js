@@ -31,7 +31,7 @@ starte({
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,q:g.f.q,opt:a?g.opt:g.opt.map(x=>({t:x.t})),wahl:a?g.wahl:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,host=role==='host',ph=['luege','wahl','aufl'].indexOf(g.ph);
-  const bar=`<div class="bar">${zurueck()}<div class="schritte">${['1. Lüge erfinden','2. Wahrheit finden','3. Auflösung'].map((t,j)=>`<span class="${j===ph?'an':''}">${t}</span>`).join('')}</div><span class="chip">Frage ${g.n} von ${g.total}</span>${chipZeit()}</div>`;
+  const bar=`<div class="bar">${zurueck()}<div class="schritte">${['1. Lüge erfinden','2. Wahrheit finden','3. Auflösung'].map((t,j)=>`<span class="${j===ph?'an':''}">${t}</span>`).join('')}</div><span class="chip">Frage ${g.n} von ${g.total}</span>${chipZeit()}${ZEITBALKEN}</div>`;
   const meineL=store.get('luege'+(LOKAL?me:''),sessionStorage),luege=meineL?.k===code+S.rd+'-'+g.n?meineL.t:'';
   if(!ph){const ok=i?.ok||offen;return bar+`<div class="frage gross"><h1>${e(g.q)}</h1></div>
    <p class="sub mitte ${i?.hint?'bad':''}">${i?.hint?e(i.hint):ok?`Deine Lüge ist drin: „${e(luege)}“`:'Erfinde eine falsche Antwort, auf die die anderen hereinfallen. Kurz und glaubwürdig.'}</p>

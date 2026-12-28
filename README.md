@@ -60,3 +60,7 @@ Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beide
 Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Einstellungen, Warteraum, Lobby und das „?“ im Spiel holen sie von dort. Die drei kurzen Punkte der Startseite stehen als `kurz` in `spiele.js`. Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
 
 `gemeinsam/bild/` enthält das Vorschaubild für WhatsApp und Discord und das App-Symbol. Zieht die Seite auf eine eigene Domain um, müssen die Adressen bei `og:url` und `og:image` in `index.html` angepasst werden.
+
+## Zeitbalken und Siegerehrung
+
+Beides steht in `gemeinsam/huelle.js`. `kopf()` in `kern.js` setzt den Zeitbalken von selbst unter die Kopfzeile, die Gesamtdauer kommt aus `phase(name, sekunden)`. In den letzten 5 Sekunden wird er rot. Phasen, die nur kurz etwas zeigen, stehen in `KURZ` und bekommen keinen Balken. Den Endstand zeichnet `siegerehrung()` für alle Spiele.

@@ -44,3 +44,53 @@ function siegMelden(H,leute,wert){
 }
 // Gleiche Figur wie in der Lobby
 const figur=(id,pl)=>Q?.figur(id)??[0,1,2,3,4,5,6,7,8,9].find(f=>!pl.some(p=>p.f===f))??0;
+
+/* ---------- Restzeit ---------- */
+// Balken unter der Kopfzeile. In den letzten 5 Sekunden werden er und die Zeitangabe rot (Klasse knapp am html-Element).
+// Aufgerufen fünfmal pro Sekunde aus uhr() in kern.js und higher-lower. Das Song-Quiz nutzt nur knapp() für seinen Ring.
+const ZEITBALKEN='<div class="zl" aria-hidden="true"><i data-fest></i></div>';
+const knapp=an=>document.documentElement.classList.toggle('knapp',an);
+function zeitZeig(da,ganz){           // Restzeit und Gesamtdauer in Millisekunden, ganz=0: kein Balken
+  const b=document.querySelector('.zl i');if(!b)return knapp(false);
+  b.parentNode.classList.toggle('aus',!ganz);b.style.transform=`scaleX(${ganz?Math.max(0,Math.min(1,da/ganz)).toFixed(4):0})`;knapp(!!ganz&&da<=5000);
+}
+
+/* ---------- Siegerehrung ---------- */
+// liste: nach Platz sortiert, je {bild,name,platz,text}. titel, name und text müssen schon sicheres HTML sein, bild kommt aus face(). knopf: Neue Runde oder Hinweis auf den Admin.
+function siegerehrung({kopf,titel,liste,knopf,mehr=''}){
+  const top=[1,0,2].filter(i=>liste[i]),bunt=['#ffd23f','#ff7a66','#5bc0ff','#7ff0b0','#fff','#b69cff'];
+  return `<div class="wrap ende ${mehr?'mitmehr':''}"><div class="bar">${kopf}</div><section class="ehrung ${liste.length>7?'voll':''}">
+  <div class="konf" aria-hidden="true">${liste.length>1?Array.from({length:44},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${bunt[i%6]};animation-delay:${((i*13)%23/10).toFixed(1)}s;animation-duration:${(2.6+(i*7)%10/6).toFixed(2)}s;--d:${(i%2?1:-1)*(200+(i*53)%400)}deg"></i>`).join(''):''}</div>
+  <h1>${titel}</h1>
+  <ol class="podest">${top.map(i=>{const p=liste[i];return `<li class="p${Math.min(p.platz,3)} s${i}">${p.bild}<b>${p.name}</b><div><span>${p.platz}.</span><small>${p.text}</small></div></li>`}).join('')}</ol>
+  ${liste.length>3?`<ul class="rest">${liste.slice(3).map(p=>`<li><span>${p.platz}.</span>${p.bild}<b>${p.name}</b><small>${p.text}</small></li>`).join('')}</ul>`:''}
+  <div class="nochmal">${knopf}</div></section>${mehr}</div>`;
+}
+if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
+.zl{flex:0 0 100%;order:100;height:12px;border-radius:9px;background:#0a2158;overflow:hidden}.zl.aus{visibility:hidden}
+.zl i{display:block;height:100%;border-radius:9px;background:#ffd76a;transform-origin:0 50%;transition:transform .2s linear}
+.sz{display:flex;gap:9px;align-items:center;order:0}.sz .zl{flex:1 1 0;order:0}@media(min-width:801px) and (max-height:800px){.zl{height:9px}.bar:has(.zl){row-gap:7px!important}}.knapp .zl i{background:#ff5c47}.knapp .zl{box-shadow:0 0 0 2px #ff5c4766}
+.bar .chip#time,.sz .chip#time{font-size:clamp(20px,1.7vw,32px);font-weight:800;line-height:1.1;padding:7px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.knapp .chip#time{background:#ff5c47!important;color:#0c2459;animation:puls 1s infinite}
+@keyframes puls{0%,100%{scale:1}30%{scale:1.1}}
+.ende{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:1760px;padding:14px clamp(14px,2.6vw,48px) 20px}.ende.mitmehr{min-height:0}
+.ende .bar{margin:0}.ende .bar .vbk{margin-left:auto}
+.ehrung{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,28px);text-align:center}.mitmehr .ehrung{min-height:calc(100vh - 150px)}
+.ehrung h1{font-size:clamp(34px,min(4.6vw,8.4vh),92px);line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
+.podest{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,1vw,18px);width:min(100%,1020px)}
+.podest li{flex:1 1 0;max-width:330px;display:flex;flex-direction:column;align-items:center;min-width:0;animation:hoch .6s backwards cubic-bezier(.2,1.3,.5,1)}
+.podest .s2{animation-delay:.1s}.podest .s1{animation-delay:.35s}.podest .s0{animation-delay:.65s}
+.podest .av{width:clamp(58px,11vh,120px);height:clamp(58px,11vh,120px)}.podest .p1 .av{width:clamp(76px,15.5vh,180px);height:clamp(76px,15.5vh,180px);animation:jubel 1.5s 1.3s infinite ease-in-out}
+.podest b{font-size:clamp(17px,1.7vw,32px);font-weight:800;line-height:1.15;margin:4px 0 8px;overflow-wrap:anywhere;max-width:100%}.podest .p1 b{font-size:clamp(20px,2.1vw,40px)}
+.podest div{width:100%;border-radius:18px 18px 0 0;color:#0c2459;padding:clamp(8px,1.8vh,20px) 8px;height:calc(clamp(150px,33vh,380px)*var(--h)*var(--k,1));display:flex;flex-direction:column;align-items:center;gap:4px}
+.p1{--h:1}.p2{--h:.72}.p3{--h:.54}.p1 div{background:#ffd23f}.p2 div{background:#e6eeff}.p3 div{background:#ff9d7e}
+.podest span{font-size:clamp(34px,6.4vh,76px);font-weight:800;line-height:1}.podest small{font-size:clamp(15px,1.35vw,25px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.rest{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:min(100%,1300px)}
+.rest li{display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:14px;padding:5px 18px 5px 14px;font-size:clamp(16px,1.15vw,21px)}.rest .av{width:38px;height:38px}.rest span{font-weight:800}.rest small{font-size:inherit;color:var(--soft)}
+.voll{--k:.78}.voll .podest .av{width:clamp(50px,9vh,100px);height:clamp(50px,9vh,100px)}.voll .podest .p1 .av{width:clamp(66px,12vh,140px);height:clamp(66px,12vh,140px)}.nochmal{width:100%}.nochmal .main{width:min(100%,340px);min-height:clamp(58px,8.4vh,82px);font-size:clamp(21px,1.7vw,32px);border-radius:20px;padding:8px 40px}.nochmal p{font-size:clamp(17px,1.4vw,25px)}
+.konf{position:absolute;inset:-70px 0 0;overflow:hidden;pointer-events:none;z-index:2}.konf i{position:absolute;top:-24px;width:11px;height:18px;border-radius:3px;opacity:0;animation:konf 3s 1 both ease-in}
+@keyframes konf{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotate(var(--d));opacity:0}}
+@keyframes hoch{from{transform:translateY(60px);opacity:0}}
+@keyframes jubel{0%,60%,100%{transform:none}30%{transform:translateY(-9px) rotate(-3deg)}}
+@media(max-width:800px){.zl{height:9px}.bar .chip#time,.sz .chip#time{font-size:18px;padding:5px 11px}.ende{padding:10px 12px 16px}.podest div{height:calc(clamp(130px,26vh,230px)*var(--h) + 14px);padding:9px 5px}.podest small{font-size:14px}.rest{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch}.rest small{margin-left:auto}.nochmal .main{width:100%}}
+</style>`);

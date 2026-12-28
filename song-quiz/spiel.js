@@ -225,7 +225,7 @@ setInterval(()=>{
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);tick();
 },250);
-function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
+function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();knapp(S?.phase==='play'&&dead-Date.now()<=5000);if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
 addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
 
@@ -291,11 +291,10 @@ function game(){
   tick();
 }
 function final(){
-  const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pt=x=>tsd(x)+' Punkte';
-  return `<div class="wrap"><div class="bar">${zurueck()}<h1>${r.length<2?pt(r[0].pts):w.length===r.length?'Unentschieden':e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1>${H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div>
-  ${S.err?`<p class="bad">${e(S.err)}</p>`:''}<ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][pl[i]-1]}px">${pl[i]}.<small>${pt(r[i].pts)}</small></div></li>`).join('')}</ol>
-  ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}<span>${e(p.name)}</span><span>${pt(p.pts)}</span></li>`).join('')}</ul>`:''}
-  <section class="hist"><h2>Diese Songs liefen</h2><ul class="who">${S.hist.map(x=>`<li>${x.art?`<img src="${e(x.art)}" alt="">`:''}<span>${e(x.t)} – ${e(x.a)}</span><span class="note">${shop(x)}</span></li>`).join('')}</ul></section></div>`;
+  const r=[...S.pl].sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),w=r.filter(p=>p.pts===r[0].pts),pt=x=>tsd(x)+' Punkte';
+  return siegerehrung({kopf:zurueck(),titel:r.length<2?pt(r[0].pts):w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt'),
+   liste:r.map((p,i)=>({bild:face(p.f),name:e(p.name),platz:pl[i],text:pt(p.pts)})),knopf:(S.err?`<p class="bad">${e(S.err)}</p>`:'')+(H?'<button id="b-again" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'),
+   mehr:`<section class="hist"><h2>Diese Songs liefen</h2><ul class="who">${S.hist.map(x=>`<li>${x.art?`<img src="${e(x.art)}" alt="">`:''}<span>${e(x.t)} – ${e(x.a)}</span><span class="note">${shop(x)}</span></li>`).join('')}</ul></section>`});
 }
 let tonPh='';
 function draw(){

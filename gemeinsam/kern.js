@@ -80,7 +80,8 @@ function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
 function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frage=H.z0;p.plus=0;p.hint=''}}
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
-function phase(ph,sek){H.g.ph=ph;H.z++;H.sek=sek;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
+// H.ganz: Gesamtdauer für den Zeitbalken, falls eine Phase mit weniger Restzeit weitergeht
+function phase(ph,sek){H.g.ph=ph;H.z++;H.sek=sek;H.ganz=0;H.end=sek?Date.now()+sek*1000:0;H.pl.forEach(p=>p.hint='')}
 function punkte(p,x){if(p){p.pts+=x;p.plus+=x}}
 // Bots kommen in der Lobby dazu und spielen in jedem Spiel mit, das G.bot hat. Sie laufen beim Admin und gelten als immer verbunden.
 const BOTS=['Emma','Paul','Mia','Ben','Lea','Finn','Ida','Leo','Nora'];
@@ -97,9 +98,11 @@ function ziehe(liste,id,anz){
  const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1,l=mix(liste).sort((a,b)=>(was[id(a)]||0)-(was[id(b)]||0)).slice(0,anz);
  for(const x of l)was[id(x)]=nr;store.set('seen',was);return mix(l);
 }
+// Phasen, die nur kurz etwas zeigen und dann von selbst weitergehen: dort läuft kein Zeitbalken
+const KURZ=['laden','aufl','faufl','raus','plopp','sieger'];
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
  pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
- g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0}}
+ g:H.g?G.sicht():null,...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);if(LOKAL)lokalStand();S=pub();dead=Date.now()+S.left;gesendet=Date.now();net?.send({t:'state',s:S});store.set(LOKAL?'save-lokal':'save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
@@ -174,7 +177,7 @@ function quit(silent){merke();if(!silent)net?.send(role==='host'?{t:'end'}:{t:'b
 
 /* ---------- Darstellung ---------- */
 const chipZeit=()=>S.left?`<span class="chip" id="time">${rest()} s</span>`:'';
-const kopf=(titel,chips='')=>`<div class="bar">${zurueck()}<h1 class="q">${titel}</h1>${chips}${chipZeit()}</div>`;
+const kopf=(titel,chips='')=>`<div class="bar">${zurueck()}<h1 class="q">${titel}</h1>${chips}${chipZeit()}${ZEITBALKEN}</div>`;
 // Spielerleiste. text(p) liefert [Text, erledigt]
 const leiste=text=>`<div class="ppl" style="--c:${S.pl.length>6?5:S.pl.length}">${S.pl.map(p=>{const[t,ok]=!p.on?['offline']:p.weg?['pausiert']:!p.in?['ab der nächsten Frage dabei']:text(p);return `<div class="pp ${p.id===me?'ich':''} ${p.on&&p.in?'':'weg'}">${face(p.f)}<b>${e(p.name)}${p.id===me&&!LOKAL?' (du)':''}</b><em>${zahl(p.pts)}</em><small class="${ok?'ok':''}">${e(t)}</small></div>`}).join('')}</div>`;
 // Unterste Zeile: nur der Admin kann weiterschalten
@@ -188,11 +191,9 @@ function create(){const c=setup.cfg,da=S.pl.filter(p=>p.on).length,tile=(id,k,t)
  <button id="b-make" class="main" style="margin-top:12px" ${da<G.min||da>(G.max||10)?'disabled':''}>Spiel starten</button>${da<G.min?`<p class="bad">${G.min-da===1?'Es fehlt noch mindestens ein Mitspieler.':`Es fehlen noch mindestens ${G.min-da} Mitspieler.`}${G.bot?' In der Lobby kannst du Bots hinzufügen.':''}</p>`:da>(G.max||10)?`<p class="bad">Hier können höchstens ${G.max} Leute mitspielen, ihr seid ${da}.</p>`:da<(G.gut||0)?`<p class="note">${e(G.wenig)}</p>`:`<p class="note">${da===1?'1 Spieler ist':da+' Spieler sind'} dabei.</p>`}</aside></div></div>`}
 const regelliste=()=>Anleitung.liste(undefined,true);
 const leute=()=>`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`;
-function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),pl=r.map(p=>1+r.filter(q=>q.pts>p.pts).length),top=[1,0,2].filter(i=>r[i]),w=r.filter(p=>p.pts===r[0].pts),pk=p=>G.pkt?G.pkt(p):p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';
- return `<div class="wrap"><div class="bar">${zurueck()}<h1 class="q">${r.length<2?(r[0]?pk(r[0]):'Spiel vorbei'):w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt')}</h1></div>
- <ol class="rank">${top.map(i=>`<li>${face(r[i].f)}<br>${e(r[i].name)}<div style="height:${[190,140,115][Math.min(pl[i],3)-1]}px">${pl[i]}.<small>${pk(r[i])}</small></div></li>`).join('')}</ol>
- ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}${e(p.name)}<span style="margin-left:auto">${pk(p)}</span></li>`).join('')}</ul>`:''}
- <div class="row next">${role==='host'?'<button id="b-lobby" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'}</div></div>`}
+function final(){const r=S.pl.filter(p=>p.in||p.pts).sort((a,b)=>b.pts-a.pts),w=r.filter(p=>p.pts===r[0].pts),pk=p=>G.pkt?G.pkt(p):p.pts===1?'1 Punkt':zahl(p.pts)+' Punkte';
+ return siegerehrung({kopf:zurueck(),titel:r.length<2?(r[0]?pk(r[0]):'Spiel vorbei'):w.length===r.length?'Unentschieden':w.length>3?`${w.length} Spieler teilen sich den Sieg`:e(w.map(p=>p.name).join(' und '))+(w.length>1?' gewinnen':' gewinnt'),
+  liste:r.map(p=>({bild:face(p.f),name:e(p.name),platz:1+r.filter(q=>q.pts>p.pts).length,text:pk(p)})),knopf:role==='host'?'<button id="b-lobby" class="main">Neue Runde</button>':'<p class="bad">Der Admin kann eine neue Runde starten.</p>'})}
 let letzte='';
 function draw(){const app=$('app');
   if((Q||LOKAL)&&H?.phase==='lobby')setup??={cfg:{...H.cfg}};
@@ -235,7 +236,7 @@ function takt(){n++;
  $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
 }
 // Kurz vor Ablauf wird abgeschickt, was schon eingetippt ist
-function uhr(){const t=$('time');if(t&&S?.left)t.textContent=rest()+' s';
+function uhr(){const t=$('time');zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?(S.sek||0)*1000:0);if(t&&S?.left)t.textContent=rest()+' s';
  if(S?.phase==='play'&&S.left&&dead-Date.now()<700&&ich()?.in&&autoZ!==code+S.z+me){autoZ=code+S.z+me;G.auto?.()}}
 
 function starte(spiel){

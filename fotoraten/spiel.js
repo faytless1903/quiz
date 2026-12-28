@@ -31,7 +31,7 @@ starte({
  frage(){const g=H.g;g.f=g.l[g.n++];rein();this.laden()},
  // Erst wenn das Foto bei allen da ist, geht der Zoom los
  laden(){const g=H.g;g.raus={};g.tips=[];g.da={};g.wer=g.sieger=null;g.lief=0;g.dauer=H.cfg.t*1000;phase('laden',9)},
- zoom(){const g=H.g;g.wer=null;g.seit=Date.now();phase('zoom',Math.ceil((g.dauer-g.lief)/1000)+NACH)},
+ zoom(){const g=H.g;g.wer=null;g.seit=Date.now();phase('zoom',Math.ceil((g.dauer-g.lief)/1000)+NACH);H.ganz=g.dauer/1000+NACH},
  halt(){const g=H.g;g.lief=lief();g.seit=0},
  aufl(){const g=H.g;if(g.ph==='zoom')this.halt();g.wer=null;phase('aufl',0)},
  falsch(t){const g=H.g;g.raus[g.wer]=1;g.tips.push({id:g.wer,t:t||'',w:wert(g.lief/g.dauer)});aktiv().every(p=>g.raus[p.id])?this.aufl():this.zoom()},

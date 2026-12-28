@@ -54,7 +54,7 @@ starte({
   const i=g.sp[me],mein=!!i&&ich()?.in,dran=mein&&g.am===me,frei=!!mein&&!offen;
   if(ui.nr!==g.an?.nr){ui.nr=g.an?.nr;if(g.an||ui.sicht==='gegen')ui.sicht=null}
   const w=this.wahl(g,frei);
-  return `<div class="sied ${g.sr?'sr':''} ${g.see?'see':''}"><div class="links"><div class="oben">${zurueck()}${chipZeit()}</div><h1 class="stand ${dran||g.soll[me]?'ich':''}">${this.stand(g,mein,dran)}</h1>
+  return `<div class="sied ${g.sr?'sr':''} ${g.see?'see':''}"><div class="links"><div class="oben">${zurueck()}</div>${S.left?`<div class="sz">${ZEITBALKEN}${chipZeit()}</div>`:''}<h1 class="stand ${dran||g.soll[me]?'ich':''}">${this.stand(g,mein,dran)}</h1>
   <div class="leute">${g.reihe.map((id,c)=>this.spieler(g,id,c)).join('')}</div>${i?.info?`<p class="info" role="status">${e(i.info)}</p>`:''}${this.verlauf(g)}${i?this.handKlein(g,i):'<p class="note">Diese Partie läuft schon. Du kannst zuschauen.</p>'}</div>
   <div class="mitte">${g.sr?this.barbaren(g):''}<div class="brett">${this.brett(g,w)}</div>${i&&handAuf?this.hand(g,i):''}${i&&ui.karte?this.spielen(g,i,frei&&dran):''}${i&&ui.fk?this.fkFenster(g,i,frei&&dran):''}${dran&&g.ph==='spion'?this.spion(g,frei):''}</div>
   <div class="rechts">${this.rechts(g,i,mein,dran,frei&&dran,frei)}</div></div>`},
