@@ -167,6 +167,7 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
 <script src="../gemeinsam/huelle.js?v=7"></script>
+<script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../daten/kategorien.js"></script>
 <script src="../daten/symbole.js"></script>
 <script>
@@ -313,7 +314,7 @@ function link(){
   net?.close();net=null;linked=false;if(role==='local')return;
   lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=(p.f|0)%10});
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=FIG.gut(p.f)});
         if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
         const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}}});
@@ -357,9 +358,6 @@ addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='gu
 addEventListener('pagehide',()=>{if(role==='guest')net?.send({t:'bye',id:me,zu:1})});
 
 /* ---------- Darstellung ---------- */
-const FC=['#ff8a5c','#ffd23f','#7be08a','#6fc3ff','#f59ad0','#c9b3ff','#ffffff','#5fd6c4','#e8c08a','#b7e04c'];
-const face=f=>{const c=FC[f%10],m=['M14 27q7 7 14 0','M15 28h12','M14 26q7 10 14 0z','M16 29q5-5 10 0'][f%4],h=['<path d="M8 15Q21-4 34 15z"/>','<path d="M10 12l3-9 5 6 3-8 3 8 5-6 3 9z"/>','<path d="M6 14h30v-3H29V4H13v7H6z"/>','<circle cx="21" cy="5" r="3"/><path d="M20 6h2v7h-2z"/>'][(f+(f>>2))%4];
-  return `<svg class="av" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="24" r="16" fill="${c}"/><path d="M21 40a16 16 0 0 0 14-24q0 17-22 22a16 16 0 0 0 8 2z" fill="#0002"/><g fill="#0c2459">${h}</g><circle cx="15" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><circle cx="27" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><path d="${m}" fill="none" stroke="#0c2459" stroke-width="2.4" stroke-linecap="round"/></svg>`};
 const heart=o=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-6 8 4-2 10 5c6-7 16 3 0 13z" fill="${o?'#ff7a66':'#3f62ad'}"/></svg>`;
 const hosting=()=>role!=='guest';
 

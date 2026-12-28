@@ -22,9 +22,6 @@ function abstand(a,b){
 }
 const passt=(t,liste)=>{const a=glatt(t);return !!a&&liste.some(l=>{const b=glatt(l);if(a===b)return true;if(/\d/.test(a+b))return false;const n=b.length;return abstand(a,b)<=(n<5?0:n<8?1:2)})};
 
-const FC=['#ff8a5c','#ffd23f','#7be08a','#6fc3ff','#f59ad0','#c9b3ff','#ffffff','#5fd6c4','#e8c08a','#b7e04c'];
-const face=f=>{const c=FC[f%10],m=['M14 27q7 7 14 0','M15 28h12','M14 26q7 10 14 0z','M16 29q5-5 10 0'][f%4],h=['<path d="M8 15Q21-4 34 15z"/>','<path d="M10 12l3-9 5 6 3-8 3 8 5-6 3 9z"/>','<path d="M6 14h30v-3H29V4H13v7H6z"/>','<circle cx="21" cy="5" r="3"/><path d="M20 6h2v7h-2z"/>'][(f+(f>>2))%4];
- return `<svg class="av" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="24" r="16" fill="${c}"/><g fill="#0c2459" stroke="#cfe0ff" stroke-width=".8">${h}</g><circle cx="15" cy="21" r="2.4" fill="#0c2459"/><circle cx="27" cy="21" r="2.4" fill="#0c2459"/><path d="${m}" fill="none" stroke="#0c2459" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 
 // Ändert nur, was sich geändert hat: Eingaben, Fokus und Klicks bleiben erhalten, auch wenn andere gleichzeitig spielen
 function abgleich(alt,neu){
@@ -77,9 +74,9 @@ function connect(room,on){
 /* ---------- Spielleitung (nur beim Admin) ---------- */
 const free=(name,id)=>{let n=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===n))n=name.slice(0,13)+' '+i++;return n};
 function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
-function addPlayer(id,name){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,plus:0,in:false,on:true,weg:false,n:0,at:Date.now(),f:figur(id,H.pl)})}
+function addPlayer(id,name,f){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,plus:0,in:false,on:true,weg:false,n:0,at:Date.now(),f:FIG.gut(f)>9?f:figur(id,H.pl)})}
 function loadCfg(){const o=store.get('cfg')||{},c={};for(const f of G.opts)c[f.k]=f.a.some(x=>x[0]===o[f.k])?o[f.k]:f.d;c.cat=G.cats?.some(x=>x.id===o.cat)?o.cat:'*';return c}
-function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name);if(Q&&G.bot)for(const b of Q.bots(G.max||10)){addPlayer(b.id,b.name);H.pl.at(-1).bot=true}setHash(code);claim();link();push()}
+function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name,IST_LOBBY?FIG.eigene():null);if(Q&&G.bot)for(const b of Q.bots(G.max||10)){addPlayer(b.id,b.name);H.pl.at(-1).bot=true}setHash(code);claim();link();push()}
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
 function rein(){H.z0=H.z+1;for(const p of H.pl){p.in=p.on&&!p.weg;if(p.in)p.frage=H.z0;p.plus=0;p.hint=''}}
 // Neue Phase mit Bedenkzeit in Sekunden (0 = ohne Limit). z zählt hoch, damit verspätete Eingaben nicht zählen.
@@ -114,8 +111,8 @@ function hostMsg(m){
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
  if(m.t==='hi'&&m.id){let p=P(m.id);
   if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
-   if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
-  p.at=Date.now();p.left=false;const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
+   if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name,IST_LOBBY?m.f:null);push();return}
+  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
@@ -138,7 +135,7 @@ function link(){
  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
   msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(role==='host')return hostMsg(m);
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
-    m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=(p.f|0)%10});
+    m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=FIG.gut(p.f)});
     if(m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
     S=m.s;seen=Date.now();dead=seen+(S.left||0);msg='';
     const i=ich();if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
@@ -148,12 +145,12 @@ function link(){
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
-const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen})}; // neu: aktuellen Stand anfordern
+const hello=neu=>{gesendet=Date.now();net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene()}:{})})}; // neu: aktuellen Stand anfordern
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
 function sende(a){if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
-function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
+function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(IST_LOBBY&&P(me))P(me).f=FIG.eigene();if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
 function join(c){code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
  role='guest';S=H=setup=offen=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw()}
 // Raum betreten, per Link oder Code. War man dort schon Admin oder Mitspieler, geht es an derselben Stelle weiter.
