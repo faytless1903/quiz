@@ -68,6 +68,10 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 
 `werbinich/figuren-liste.js`: Figuren je Kategorie, mit Strichpunkt getrennt, weitere Schreibweisen mit Schrägstrich. Nur Namen, keine Fotos. Jeder bekommt im Spielstand nur die Figuren der anderen, verschleiert über `gemeinsam/geheim.js`. Ohne Bots und ohne lokales Spiel.
 
+## Ein Gedanke
+
+`gedanke/kategorien.js`: pro Zeile eine Kategorie, nach dem Doppelpunkt naheliegende Antworten für die Bots, die häufigste zuerst. Ob ein Wort zur Kategorie passt, prüft das Spiel nicht, das entscheidet der Admin bei der Auflösung.
+
 ## Decknamen
 
 `decknamen/woerter.js`: Wortliste, durch Leerzeichen getrennt. Den Farbplan sehen nur die Chefs, er wird über `gemeinsam/geheim.js` verschleiert verschickt.
