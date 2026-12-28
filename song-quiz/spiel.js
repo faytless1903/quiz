@@ -101,7 +101,7 @@ function auswahl(ids){
   const r=g.length?g.map(c=>ohne(eig(c).filter(l=>!j.length||j.some(x=>im(l,x))))):j.length?j.map(x=>ohne(alle.filter(l=>im(l,x)))):o.length?[]:[[...ohne(alle),...own.flatMap(eig)]];
   return[...r,...o.map(eig)].filter(l=>l.length)}
 const listenname=ids=>{const t=l=>l.filter(c=>ids.includes(c.id)).map(c=>c.t).join(' + ');return[t(CATS),t(JAHRE),t(own)].filter(Boolean).join(', ')};
-function loadCfg(){const o=store.get('cfg')||{};return{cats:known(o),songs:[5,10,15,20].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
+function loadCfg(){const o=store.get('cfg')||{};return{cats:known(o),songs:[5,10,15,20,30].includes(o.songs)?o.songs:10,sec:[15,20,30].includes(o.sec)?o.sec:30}}
 function newRoom(cfg){role='host';code=Q.code;H={code,lauf:Q.lauf,phase:'lobby',cfg,pl:[],nr:0,rd:0,cur:null,q:[],log:[],li:0,hist:[],end:0};addPlayer(me,Q.name);link();push()}
 function note(x){H.log.push({i:++H.li,...x});H.log=H.log.slice(-40)}
 function startMatch(){
@@ -111,6 +111,7 @@ function startMatch(){
   // Mehrere Playlists kommen gleich oft dran, egal wie lang sie sind: pro Durchgang ein Song aus jeder, in zufälliger Reihenfolge
   const rows=auswahl(H.cfg.cats).map(fresh);H.q=[];
   while(rows.some(r=>r.length))for(const r of mix(rows)){let l;while((l=r.shift())&&once.has(key(l)));if(l){once.add(key(l));H.q.push(l)}}
+  H.cfg.songs=Math.min(H.cfg.songs,H.q.length||1);
   H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.left=false});H.nr=0;H.rd++;H.hist=[];H.log=[];H.err='';nextSong();
 }
 async function nextSong(){
@@ -267,7 +268,7 @@ function create(){
   <h2>Genre</h2><div class="tiles">${alle('g',CATS,'Alle Genres')}${CATS.map(x=>tile(x.id,x.t)).join('')}</div>
   <h2>Jahrzehnt</h2><div class="tiles">${alle('j',JAHRE,'Alle Jahre')}${JAHRE.map(x=>tile(x.id,x.t)).join('')}</div>
   <h2>Eigene Playlists</h2><div class="tiles">${own.map(x=>`<div class="mine">${tile(x.id,x.t)}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own">+ Eigene Playlist</button></div></section>
-  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px" ${n?'':'disabled'}>Spiel starten</button><p class="${n<c.songs?'bad':'note'}" role="status">${!n?'Zu dieser Kombination gibt es keine Songs.':n<c.songs?`Hier passen nur ${n} ${n===1?'Song':'Songs'}, das Spiel wird kürzer.`:`${n} Songs passen zu deiner Auswahl.`}</p></aside></div></div>`;
+  <aside><h2>Anzahl Songs</h2>${seg('songs',c.songs,[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']])}<h2>Zeit pro Song</h2>${seg('sec',c.sec,[[15,'15 s'],[20,'20 s'],[30,'30 s']])}<button id="b-make" class="main" style="margin-top:12px" ${n?'':'disabled'}>Spiel starten</button><p class="${n<c.songs?'bad':'note'}" role="status">${!n?'Zu dieser Kombination gibt es keine Songs.':n<c.songs?`Hier passen nur ${n} ${n===1?'Song':'Songs'}, das Spiel wird kürzer.`:`${n} Songs passen zu deiner Auswahl.`}</p></aside></div></div>`;
 }
 const REGELN='<p>Ein Song läuft, alle schreiben Titel und Interpret in den Chat. Titel und Interpret bringen je bis zu 100 Punkte. Je länger der Song läuft, desto weniger werden es, am Ende noch 20. Wer zuerst beides hat, bekommt 50 Punkte extra. Richtige Antworten sehen die anderen nicht. Kleine Tippfehler sind egal.</p>';
 const lobby=()=>warteraum('Song-Quiz',REGELN,`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
