@@ -19,6 +19,10 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 `scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/paare.js` die Wortpaare (eine Zeile pro Paar). Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
 
+## Higher or Lower: Modus Klassisch
+
+Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Lokal ist reihum einer dran. Der Modus nutzt alle Kategorien aus `daten/kategorien.js` und dazu `daten/aufrufe.js`: monatliche Aufrufe von Artikeln der deutschen Wikipedia (Wikimedia Pageviews API, Durchschnitt Dezember 2025 bis November 2026).
+
 ## Fotoraten
 
 `fotoraten/fotos.js` enthält pro Zeile ein Foto von Wikimedia Commons: Kategorie, gültige Antworten (mit Strichpunkt), Pfad, Maße, Startpunkt des Zooms in Prozent, Anfangsvergrößerung, Fotograf und Lizenz. Die Fotos liegen nicht im Projekt, die Browser laden sie direkt von Wikimedia.
