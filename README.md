@@ -49,6 +49,13 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 - Erweiterungen: `see` (Seefahrer, Szenario „Zu neuen Ufern“ für 3 und 4 Spieler) und `sr` (Städte & Ritter), einzeln oder zusammen wählbar. Die Karten stehen in `PLAN` in `regeln.js`.
 - Die Handkarten aller Spieler stehen im gemeinsamen Spielstand, angezeigt wird immer nur die eigene Hand.
 
+## Woidkönig
+
+- `woidkoenig/felder.js`: die 40 Felder mit Preisen und Mieten sowie die 32 Karten. `regeln.js`: alle Spielregeln ohne Darstellung, prüft jede Aktion. `bot.js`: Computergegner. `spiel.js`: Oberfläche.
+- Alles ist für 1920 × 1080 gezeichnet und wird verkleinert. Unter 900 Pixel Breite oder im Hochformat gilt die Handyansicht (Klasse `eng`).
+- `bild/brett.webp` ist das ganze Brett als ein Bild, Schilder, Häuser und Figuren liegen darüber. Die Orte sind mit Blender gebaute Miniaturen, ohne Logos der Betriebe. Ändert sich ein Ort, muss das Brett neu erzeugt werden.
+- Wer nicht da ist, für den spielt der Browser des Admins nach einigen Sekunden vorsichtig weiter.
+
 ## Decknamen
 
 `decknamen/woerter.js`: Wortliste, durch Leerzeichen getrennt. Den Farbplan sehen nur die Chefs, er wird über `gemeinsam/geheim.js` verschleiert verschickt.

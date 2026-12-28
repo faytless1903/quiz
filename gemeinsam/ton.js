@@ -69,6 +69,9 @@ const Klang=(()=>{
   siedler:(a,b,ich)=>{ // Würfel und Erträge meldet wuerfel.js passend zur Einblendung
    const g=id=>({g:id===ich?1:.45});for(let i=0;i<b.eck.length;i++){const x=b.eck[i],y=a.eck[i];if(x&&(!y||x.s>y.s))return ['siedlung',g(x.id)]}
    for(const f of['kan','sch'])for(let i=0;i<b[f].length;i++)if(b[f][i]!==null&&a[f][i]===null)return ['strasse',g(b[f][i])]},
+  woid:(a,b)=>{ // Würfel, Miete und Einnahmen meldet spiel.js passend zur Bewegung
+   if(b.auk&&a.auk&&b.auk.geb>a.auk.geb)return 'abgabe';if(neu(a,b)&&b.ph==='handel')return 'karten';if(neu(a,b)&&b.ph==='ende')return 'richtig';
+   const w=Object.keys(b.feld).find(i=>!a.feld[i]||b.feld[i].h>a.feld[i].h);return w&&(a.feld[w]?'siedlung':'strasse')},
   scrib:(a,b,ich,A,B)=>{if(b.gal)return neu(a,b)?b.ph==='sieger'?'richtig':'karten':fertig(A,B,ich)&&'abgabe';const n=fertig(A,B);if(neu(a,b)&&b.ph==='zeig')return n||B.pl.some(p=>p.id!==b.dran&&p.plus)?'richtig':'aufl';return n&&(fertig(A,B,ich||'-')?'richtig':'erraten')},
   under:(a,b)=>neu(a,b)&&({wahl:'karten',raus:b.raus?'enth':'neutral',aufl:'aufl'})[b.ph],
   deck:(a,b)=>{if(!a.auf||!b.auf||a.n!==b.n)return;const k=b.auf.findIndex((x,i)=>x&&!a.auf[i]);if(k<0)return;const f=b.auf[k];if(f==='X')return 'enth';if(f==='N')return 'neutral';if(f!==a.dran)return 'falsch';
