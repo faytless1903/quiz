@@ -27,7 +27,7 @@ const kachel=(g,an,tag)=>`<${tag} class="spiel-k" ${tag==='button'?`data-spiel="
 let info='';                                  // Startseite: angeklicktes Spiel, es wird rechts erklärt
 const infoSeite=g=>`<section class="rein erkl" aria-label="${e(g.titel)}"><div class="ibild">${g.bild.replace('<svg','<svg preserveAspectRatio="xMidYMid slice"')}<button id="b-infozu" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Zurück</span></button></div>
   <h2>${e(g.titel)}</h2><div class="fakt"><span>${anzahl(g).replace('–',' bis ')} Spieler</span>${g.bots?'<span>mit Bots</span>':''}${g.lokal?'<span>auch an einem Gerät</span>':''}</div>
-  <ul class="kurz">${g.kurz.map(t=>`<li>${e(t)}</li>`).join('')}</ul></section>`;
+  <ul class="kurz">${g.kurz.map(t=>`<li>${e(t)}</li>`).join('')}</ul><button id="b-mit" class="main go">Lobby erstellen</button></section>`;
 // Editor für Name und Figur: drei Reiter mit je acht Möglichkeiten, dazu die Farbe, wo es eine gibt
 const STIFT='<svg class="stift" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg>'; // Zeichen für „bearbeiten“
 const REITER=[['fig','Figur'],['ge','Gesicht'],['ko','Kopf']];
@@ -87,6 +87,7 @@ starte({
   else if(b.id==='b-da'){weg='';draw()}
   else if(b.id==='b-figur')editor()
   else if(d.info||b.id==='b-infozu'){const alt=['name','code'].map(i=>[i,$(i)?.value||'']);info=d.info===info?'':d.info||'';draw();alt.forEach(([i,v])=>{const x=$(i);if(x&&v)x.value=v});if(info&&innerWidth<=800)scrollTo({top:0,behavior:'smooth'})}
+  else if(b.id==='b-mit'){const w=info;info='';if(nameOk()){newRoom(name(),loadCfg());H.wahl=w;push()}}      // Lobby mit dem angeklickten Spiel, ohne Namen zurück zum Namensfeld
   else if(d.lokal)location.href=d.lokal+'?lokal';
   else if(b.id==='b-lokal'||b.id==='b-heim'){lokalAn=b.id==='b-lokal';try{history.replaceState(null,'',location.pathname+(lokalAn?'?lokal':''))}catch{}draw();scrollTo(0,0)}
  }
