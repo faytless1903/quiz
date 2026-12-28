@@ -180,7 +180,7 @@ function leaveCheck(){
 
 /* ---------- Mitspielen ---------- */
 function clean(s){       // Nachrichten kommen von außen: nur erwartete Werte übernehmen
-  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,ti:+p?.ti||0,ar:+p?.ar||0,f:(p?.f|0)%10}));
+  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,ti:+p?.ti||0,ar:+p?.ar||0,f:FIG.gut(p?.f)}));
   s.log=(Array.isArray(s.log)?s.log:[]).filter(Boolean);s.hist=(Array.isArray(s.hist)?s.hist:[]).filter(Boolean);s.url=https(s.url);s.nr=+s.nr||0;s.rd=+s.rd||0;s.left=+s.left||0;
   for(const x of[s.cur,...s.hist])if(x){x.art=https(x.art);x.link=https(x.link)}
   return s;
@@ -252,9 +252,6 @@ function sync(){
 au.onerror=()=>{if(au.dataset.u&&$('tonerr'))$('tonerr').hidden=false};
 
 /* ---------- Darstellung ---------- */
-const FC=['#ff8a5c','#ffd23f','#7be08a','#6fc3ff','#f59ad0','#c9b3ff','#ffffff','#5fd6c4','#e8c08a','#b7e04c'];
-const face=f=>{const c=FC[f%10],m=['M14 27q7 7 14 0','M15 28h12','M14 26q7 10 14 0z','M16 29q5-5 10 0'][f%4],h=['<path d="M8 15Q21-4 34 15z"/>','<path d="M10 12l3-9 5 6 3-8 3 8 5-6 3 9z"/>','<path d="M6 14h30v-3H29V4H13v7H6z"/>','<circle cx="21" cy="5" r="3"/><path d="M20 6h2v7h-2z"/>'][(f+(f>>2))%4];
-  return `<svg class="av" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="24" r="16" fill="${c}"/><path d="M21 40a16 16 0 0 0 14-24q0 17-22 22a16 16 0 0 0 8 2z" fill="#0002"/><g fill="#0c2459">${h}</g><circle cx="15" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><circle cx="27" cy="21" r="${f%3?2.2:3}" fill="#0c2459"/><path d="${m}" fill="none" stroke="#0c2459" stroke-width="2.4" stroke-linecap="round"/></svg>`};
 const disc=(spin,ring)=>`<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="#061334"/><g class="${spin?'spin':''}"><g fill="none" stroke="#1d3a7d" stroke-width="2"><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="66"/></g><path d="M120 26a94 94 0 0 1 66 28l-34 34a46 46 0 0 0-32-14zM120 214a94 94 0 0 1-66-28l34-34a46 46 0 0 0 32 14z" fill="#fff" opacity=".1"/><circle cx="120" cy="120" r="44" fill="#ffd23f"/><path d="M120 76a44 44 0 0 1 44 44h-8a36 36 0 0 0-36-36z" fill="#ff7a66"/></g>${ring?'<circle cx="120" cy="120" r="114" fill="none" stroke="#12357f" stroke-width="9"/><circle id="ring" cx="120" cy="120" r="114" fill="none" stroke="#5bc0ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="716" transform="rotate(-90 120 120)"/>':'<circle cx="120" cy="120" r="6" fill="#0c2459"/>'}</svg>`;
 const shop=x=>x.link?`<a href="${e(x.link)}" target="_blank" rel="noopener">Bei Deezer anhören</a>`:'';
 const vol=()=>`<label class="vol">Lautstärke<input type="range" id="vol" min="0" max="1" step=".05" value="${laut()}"></label>`;
