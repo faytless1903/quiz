@@ -41,8 +41,9 @@ button.spiel-k{transition:transform .15s}button.spiel-k:hover{transform:translat
 @media(max-width:800px){.anfang,.raum{grid-template-columns:minmax(0,1fr)}.anfang{align-items:start}.rein{order:-1}.anfang h1{font-size:56px}.anfang section:first-child{order:1}
  .spiele{gap:9px}.spiel-k{border-radius:14px;font-size:14px}.spiel-k span{padding:7px 9px 8px}.los{position:sticky;bottom:8px;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;box-shadow:0 0 0 8px var(--bg)}.los p{flex:1 1 auto}.los p span{display:none}.los .go{width:100%}.los>.bad{padding:0}}
 /* Figur und Editor */
-.wer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.figur{position:relative;background:var(--bg);border-radius:18px;padding:10px}.figur .stift{position:absolute;right:-6px;bottom:-6px;width:27px;height:27px}.figur:hover,.selbst:hover{filter:brightness(1.15)}
-.raum .who .selbst{flex:1;margin:0;min-height:0;padding:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;border-radius:8px}.selbst i{position:relative;display:block;line-height:0}.selbst .stift{position:absolute;right:-5px;bottom:-3px;width:17px;height:17px}
+.wer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.stift{fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.figur{position:relative;background:radial-gradient(circle at 50% 35%,#5b8cff,#1d49b8);border-radius:20px;padding:16px 25px 8px 19px}.figur .stift{position:absolute;right:9px;top:9px;width:18px;height:18px}.figur:hover{filter:brightness(1.1)}
+.raum .who .selbst{flex:1;margin:0;min-height:0;padding:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;line-height:1.2;border-radius:8px}.selbst span{flex:1}.selbst .stift{width:19px;height:19px;stroke:#a9c3f7}.selbst:hover .stift{stroke:#fff}
 .figur .av{width:70px;height:70px}
 #editor{border:0;border-radius:28px;padding:26px;width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:#0c2459;grid-template-columns:270px minmax(0,1fr);gap:28px}#editor[open]{display:grid}#editor::backdrop{background:#061334cc}
 .ed-l{display:grid;gap:14px;align-content:start}.ed-b{background:radial-gradient(circle at 50% 40%,#5b8cff,#1d49b8);border-radius:22px;display:grid;place-items:center;height:300px}.ed-b .av{width:200px;height:200px;margin-top:18px}
@@ -61,6 +62,6 @@ button.spiel-k{transition:transform .15s}button.spiel-k:hover{transform:translat
 <script src="gemeinsam/ton.js?v=1"></script>
 <script src="gemeinsam/kern.js?v=14"></script>
 <script src="spiele.js?v=16"></script>
-<script src="lobby.js?v=14"></script>
+<script src="lobby.js?v=15"></script>
 </body>
 </html>
