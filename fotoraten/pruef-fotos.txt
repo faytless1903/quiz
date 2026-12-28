@@ -7,10 +7,10 @@ tiere|Schwein;Schweine;Hausschwein|Pig|1|70|50|12
 tiere|Fuchs;Rotfuchs|Red fox|1|45|50|12
 tiere|Wolf|Wolf|1|50|60|12
 tiere|Orca;Schwertwal;Killerwal;Wal|Orca|1|55|40|10
-tiere|Fledermaus|Bat|1|70|45|12
+tiere|Fledermaus|Bat|1|70|45|7
 tiere|Luchs|Eurasian lynx|1|50|50|12
 tiere|Schwan;Höckerschwan|Mute swan|1|40|65|12
-tiere|Eisbär;Polarbär|Polar bear|1|55|50|10
+tiere|Eisbär;Polarbär|Polar bear|1|55|50|7
 tiere|Lemur;Katta;Lemuren|Ring-tailed lemur|3|57|45|14
 tiere|Hahn;Gockel;Huhn|Rooster|2|45|60|12
 tiere|Faultier|Sloth|1|50|55|12
@@ -19,18 +19,18 @@ essen|Weintrauben;Trauben;Traube;Weintraube|Grape|1|75|45|12
 essen|Kirsche;Kirschen|Cherry|1|35|70|12
 essen|Birne;Birnen|Pear|3|55|70|14
 essen|Kürbis;Kürbisse|Pumpkin|1|45|60|14
-essen|Gurke;Gurken|Cucumber|1|50|45|14
+essen|Gurke;Gurken|Cucumber|1|42|56|14
 essen|Paprika;Paprikaschote;Paprikas|Bell pepper|1|60|35|12
 essen|Aubergine;Auberginen|Eggplant|1|35|60|12
-essen|Radieschen;Rettich|Radish|1|50|75|14
+essen|Radieschen;Rettich|Radish|1|72|56|14
 essen|Zwiebel;Zwiebeln|Onion|3|45|55|12
 essen|Spargel;Grüner Spargel;Spargelsuppe|Asparagus|2|22|30|14
-essen|Heidelbeere;Heidelbeeren;Blaubeere;Blaubeeren|Blueberry|1|50|60|12
+essen|Heidelbeere;Heidelbeeren;Blaubeere;Blaubeeren|Blueberry|1|50|60|8
 essen|Mandel;Mandeln|Almond|1|70|35|12
 essen|Käse;Emmentaler|Emmental cheese|1|45|60|12
 essen|Brötchen;Brot;Semmel;Semmeln|Bread|1|72|72|14
-essen|Eis;Eiswaffel;Eistüte;Speiseeis;Eiscreme|Ice cream cone|1|50|75|12
-essen|Pommes;Pommes frites;Fritten|French fries|1|40|45|12
+essen|Eis;Eiswaffel;Eistüte;Speiseeis;Eiscreme|Ice cream cone|1|50|75|8
+essen|Pommes;Pommes frites;Fritten|French fries|1|40|45|8
 essen|Torte;Geburtstagstorte;Kuchen|Birthday cake|3|45|45|12
 essen|Gummibärchen;Gummibären;Gummibär|Gummy bear|1|45|50|12
 essen|Chili;Chilis;Chilischote;Chilischoten;Peperoni|Chili pepper|1|70|70|12
