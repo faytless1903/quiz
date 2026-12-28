@@ -1,4 +1,4 @@
-// Undercover: Alle haben dasselbe geheime Wort, nur Undercover ein ähnliches. Reihum ein Wort als Hinweis, dann abstimmen.
+// Undercover: Alle haben dasselbe geheime Wort, nur Undercover ein ähnliches. Undercover weiß Bescheid (Zeichen „!“ vor dem verschleierten Wort). Reihum ein Wort als Hinweis, dann abstimmen.
 // Rollen: b = harmlos, u = Undercover, o = ohne Wort
 const ROLLE={b:'war harmlos',u:'war Undercover',o:'hatte kein Wort'},HOECHSTENS=6; // so viele Runden, dann gewinnt Undercover
 const da=id=>{const p=P(id);return !!p&&p.in&&p.on&&!p.weg},lebt=id=>H.g.leben[id]&&da(id);
@@ -68,9 +68,9 @@ starte({
  sicht(){const g=H.g,a=g.ph==='aufl';
   return{ph:g.ph,n:g.n,total:g.total,rd:g.rd,reihe:g.reihe,dran:g.dran,leben:g.leben,hin:g.hin,raus:g.raus,gew:g.gew,tipp:a?g.tipp:'',worte:a?g.worte:null,
    rolle:Object.fromEntries(g.reihe.filter(i=>a||!g.leben[i]).map(i=>[i,g.rolle[i]])),wahl:g.ph==='raus'?g.wahl:null,
-   geheim:Object.fromEntries(g.reihe.map(i=>[i,verbergen(this.wort(i),i)]))}},
+   geheim:Object.fromEntries(g.reihe.map(i=>[i,verbergen((g.rolle[i]==='u'?'!':'')+this.wort(i),i)]))}},
  zeige(){
-  const g=S.g,i=ich(),mit=g.reihe.includes(me),leb=mit&&g.leben[me],w=mit?lesen(g.geheim[me]):null,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',dran=g.ph==='hinweis'&&g.dran===me,a=g.ph==='aufl';
+  const g=S.g,i=ich(),mit=g.reihe.includes(me),leb=mit&&g.leben[me],gw=mit?lesen(g.geheim[me]):null,uc=!!gw?.startsWith('!'),w=uc?gw.slice(1):gw,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',dran=g.ph==='hinweis'&&g.dran===me,a=g.ph==='aufl';
   const meine=g.ph==='wahl'?(offen?.a?.w||store.get('stimme')?.[S.z+(LOKAL?me:'')]):null;
   const titel=g.ph==='hinweis'?(dran?'Du bist dran: ein Wort als Hinweis':`${e(nm(g.dran))} gibt einen Hinweis`):g.ph==='wahl'?'Wer ist verdächtig?':g.ph==='raus'?(g.raus?`${e(nm(g.raus))} fliegt raus und ${ROLLE[g.rolle[g.raus]]}`:'Gleichstand, niemand fliegt raus'):g.ph==='rate'?`${g.raus===me?'Letzte Chance: Wie lautet das Wort?':e(nm(g.raus))+' darf das Wort noch erraten'}`:g.gew==='b'?'Die Harmlosen gewinnen':g.gew==='o'?`${e(nm(g.reihe.find(x=>g.rolle[x]==='o')))} errät das Wort und gewinnt`:'Undercover gewinnt';
   const karte=id=>{const p=S.pl.find(p=>p.id===id),r=g.rolle[id],tot=!g.leben[id],an=g.ph==='hinweis'&&g.dran===id,st=g.wahl?Object.entries(g.wahl).filter(([,z])=>z===id).map(([v])=>nm(v)):[];
@@ -79,9 +79,9 @@ starte({
    ${st.length?`<small>Stimmen: ${e(st.join(', '))}</small>`:''}${a&&p?.plus?`<em>+${p.plus}</em>`:''}${g.ph==='wahl'&&leb&&id!==me&&!tot?`<button data-w="${e(id)}" aria-pressed="${meine===id}">${meine===id?'Deine Stimme':'Verdächtig'}</button>`:''}</div>`};
   return kopf(titel,`${g.total>1?`<span class="chip">Spiel ${g.n} von ${g.total}</span>`:''}<span class="chip">Runde ${g.rd}</span>`)+
   `<div class="karten ${g.reihe.length>5?'viele':''}" style="--c:${g.reihe.length>5?Math.ceil(g.reihe.length/2):g.reihe.length}">${g.reihe.map(karte).join('')}</div>
-  <div class="unten">${a?`<div class="wort"><small>Das Wort war</small><b>${e(g.worte[0])}</b></div><div class="wort rot"><small>Undercover hatte</small><b>${e(g.worte[1])}</b></div>`:mit?`<div class="wort ${w?'':'rot'}"><small>${w?'Dein geheimes Wort':'Du bist der Spieler'}</small><b>${w?e(w):'ohne Wort'}</b></div>`:''}
+  <div class="unten">${a?`<div class="wort"><small>Das Wort war</small><b>${e(g.worte[0])}</b></div><div class="wort rot"><small>Undercover hatte</small><b>${e(g.worte[1])}</b></div>`:mit?`<div class="wort ${w?'':'rot'}"><small>${uc?'Du bist Undercover. Dein Wort':w?'Du bist harmlos. Dein Wort':'Du bist der Spieler'}</small><b>${w?e(w):'ohne Wort'}</b></div>`:''}
   ${dran||(g.ph==='rate'&&g.raus===me)?`<form id="f-u" class="eing"><input id="u${S.z}" maxlength="${dran?24:40}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="${dran?'Dein Hinweis':'Dein Tipp'}" placeholder="${dran?'Nur ein Wort':'Wort der anderen'}"><button class="main">${dran?'Abgeben':'Raten'}</button></form>`
-  :`<p class="sub">${a?(g.tipp&&g.gew!=='o'?`Der Spieler ohne Wort tippte auf „${e(g.tipp)}“.`:''):!mit?LOKAL?'':'Du bist ab dem nächsten Spiel dabei.':!leb?'Du bist raus. Verrate nichts!':g.ph==='wahl'?'Diskutiert und stimmt dann ab. Gezählt wird, sobald alle gewählt haben.':g.ph==='hinweis'?(w?'Vergleiche die Hinweise mit deinem Wort.':'Hör gut zu und bluffe.'):''}</p>`}</div>
+  :`<p class="sub">${a?(g.tipp&&g.gew!=='o'?`Der Spieler ohne Wort tippte auf „${e(g.tipp)}“.`:''):!mit?LOKAL?'':'Du bist ab dem nächsten Spiel dabei.':!leb?'Du bist raus. Verrate nichts!':g.ph==='wahl'?'Diskutiert und stimmt dann ab. Gezählt wird, sobald alle gewählt haben.':g.ph==='hinweis'?(uc?'Die anderen haben ein ähnliches Wort. Finde es heraus und tarne dich.':w?'Wer gibt Hinweise, die nicht zu deinem Wort passen?':'Hör gut zu und bluffe.'):''}</p>`}</div>
   ${i?.hint?`<p class="sub bad" role="status">${e(i.hint)}</p>`:''}${host||a?fuss(a?weiterText():g.ph==='hinweis'?'Überspringen':g.ph==='wahl'?'Abstimmung beenden':'Weiter'):''}`;
  },
  nach(){const x=$('u'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
