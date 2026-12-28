@@ -13,14 +13,17 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
  $=i=>document.getElementById(i);
 
 // Vergleich von Texten: Groß/klein, Artikel, Umlaute und Satzzeichen egal, kleine Tippfehler erlaubt
-const glatt=s=>String(s??'').toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const glatt=s=>String(s??'').toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
  .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(der|die|das|dem|den|des|ein|eine|einen|einem|einer|the|im|in|am|an|mit|auf|sein|seine|seinen|ihr|ihre) (?=.)/,'').replace(/ /g,'');
 function abstand(a,b){
  let v=null,p=[...Array(b.length+1).keys()];
  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(v&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],v[j-2]+1)}v=p;p=c}
  return p[b.length];
 }
-const passt=(t,liste)=>{const a=glatt(t);return !!a&&liste.some(l=>{const b=glatt(l);if(a===b)return true;if(/\d/.test(a+b))return false;const n=b.length;return abstand(a,b)<=(n<5?0:n<8?1:2)})};
+// Verschiedene echte Wörter, die sich fast gleich schreiben. Das ist kein Tippfehler, sondern eine andere Antwort.
+const ANDERS='irland island,fuchs luchs,biene birne,hammer hummer,hammer hummel,hummer hummel,baseball basketball,wasserball wasserfall,rotesmeer totesmeer,rotemeer totemeer,rotesmeer totemeer,rotemeer totesmeer,kalium kalzium,gambia sambia,neuer neuner,bratwurst blutwurst,badematte bademantel,krombacher kulmbacher,tortellini tortelloni,schreiner schneider,dunkelblau dunkelgrau,serbisch sorbisch,markus marius,martin marvin'.split(',').map(x=>x.split(' '));
+const anders=(a,b)=>ANDERS.some(([x,y])=>a===x&&b===y||a===y&&b===x);
+const passt=(t,liste)=>{const a=glatt(t);return !!a&&liste.some(l=>{const b=glatt(l);if(a===b)return true;if(/\d/.test(a+b)||anders(a,b))return false;const n=b.length;return abstand(a,b)<=(n<5?0:n<8?1:2)})};
 
 
 // Ändert nur, was sich geändert hat: Eingaben, Fokus und Klicks bleiben erhalten, auch wenn andere gleichzeitig spielen

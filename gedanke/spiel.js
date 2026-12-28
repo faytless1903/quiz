@@ -5,7 +5,7 @@ const FARBE=['#5bc0ff','#ff7a66','#7ff0b0','#ffd23f','#c9a5ff'];
 // Gleiches Wort trotz Plural oder Tippfehler. Bei kurzen Wörtern kein Tippfehler, sonst gilt Birne als Biene.
 const stamm=t=>{const x=glatt(t),y=x.replace(/(en|er|es|e|n|s)$/,'');return y.length>2?y:x};
 function gleich(a,b){
- const x=glatt(a),y=glatt(b),n=Math.min(x.length,y.length);if(!x||!y)return false;if(x===y||stamm(a)===stamm(b))return true;
+ const x=glatt(a),y=glatt(b),n=Math.min(x.length,y.length);if(!x||!y||anders(x,y))return false;if(x===y||stamm(a)===stamm(b))return true;
  return !/\d/.test(x+y)&&x[0]===y[0]&&abstand(x,y)<=(n<6?0:n<9?1:2)}
 starte({
  key:'gedanke',titel:'Ein Gedanke',min:2,gut:4,wenig:'Zu zweit seid ihr ein einziges Team. Ab 4 Spielern treten Teams gegeneinander an.',
