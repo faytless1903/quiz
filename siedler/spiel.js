@@ -24,7 +24,6 @@ const karten=n=>n===1?'1 Karte':n+' Karten',anz=id=>R.summe(S.g.sp[id].k),kraft=
 
 starte({
  key:'siedler',titel:'Siedler',min:3,max:4,
- regeln:['Jeder gründet zwei Siedlungen mit je einer Straße. Die zweite bringt die ersten Rohstoffe.','Würfle. Alle Felder mit dieser Zahl liefern: 1 Karte pro Siedlung, 2 pro Stadt daneben.','Handle mit den anderen, der Bank oder über Häfen. Baue Straßen, Siedlungen und Städte.','Bei einer 7 zieht der Räuber um. Wer mehr als 7 Karten hat, wirft die Hälfte ab.','Wer in seinem Zug 10 Siegpunkte hat, gewinnt.','Seefahrer: Baue Schiffe und besiedle neue Inseln, das bringt je 2 Punkte extra. Ziel: 14 Punkte.','Städte & Ritter: Baue Städte mit Handelswaren aus und halte mit Rittern die Barbaren auf. Ziel: 13 Punkte, mit Seefahrer 16.'],
  opts:[{k:'see',t:'Seefahrer',a:[[0,'aus'],[1,'an']],d:0},{k:'sr',t:'Städte & Ritter',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[90,'90 s'],[180,'3 min']],d:0}],
  /* ---------- Ablauf beim Admin ---------- */
  neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id),{see:H.cfg.see,sr:H.cfg.sr});rein();this.takt()},

@@ -18,7 +18,8 @@ starte({
  key:'tief',titel:'Tauchgang',
  get min(){return setup?.cfg.m===2?2:1},
  get opts(){const m=setup?.cfg.m;return ALLE.filter(o=>!m||o.k==='m'||(m===2)===(o.k==='l'))},
- regeln:['Zu jeder Frage gibt es viele richtige Antworten. Je seltener deine ist, desto tiefer tauchst du: 10 bis 100 Punkte.','Steht eine Antwort nicht in der Liste, darfst du es gleich noch einmal versuchen. Kleine Tippfehler sind egal.','Gleichzeitig: Alle antworten zur selben Zeit und verdeckt. Die erste gültige Antwort zählt.','Luftblase: Ihr antwortet reihum, nichts darf doppelt kommen. Platzt die Blase bei dir, verlierst du ein Leben. Wer übrig bleibt, gewinnt.'],
+ // Bei der Luftblase zählen keine Punkte, sondern wie viele man überlebt hat
+ get pkt(){return S?.cfg?.m===2?p=>p.pts?`${p.pts} überlebt`:'zuerst raus':null},
  lokal:g=>g.ph==='tauch'?'r':g.ph==='blase'?[g.dran]:null,
  lokalText:'Gleichzeitig: Ihr antwortet verdeckt nacheinander und gebt das Gerät weiter. Luftblase: Alle schauen zu, wer dran ist, tippt.',
  neu(){

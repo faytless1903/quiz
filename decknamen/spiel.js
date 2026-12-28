@@ -9,7 +9,6 @@ const darfRaten=(g,id)=>g.ph==='raten'&&teamVon(g,id)===g.dran&&!g.weiss.include
 starte({
  key:'deck',titel:'Decknamen',min:4,
  opts:[{k:'n',t:'Spiele',a:[[1,'1'],[3,'3'],[5,'5']],d:1},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[60,'1 min'],[120,'2 min'],[180,'3 min']],d:0}],
- regeln:['Zwei Teams suchen ihre Wörter. Nur die beiden Chefs sehen, welches Wort zu welchem Team gehört.','Der Chef gibt ein einziges Wort und eine Zahl, zum Beispiel „Seefahrt 3“. Drei Wörter passen also dazu.','Das Team berät sich und deckt auf, höchstens ein Wort mehr als die Zahl. Bei einem falschen Wort ist das andere Team dran.','Wer den Attentäter aufdeckt, verliert sofort. Sonst gewinnt das Team, dessen Wörter zuerst alle aufgedeckt sind.'],
  // ---------- Ablauf (nur beim Admin)
  neu(){H.g={n:0,total:H.cfg.n,l:{R:[],B:[]},chef:{}};this.teams(true)},
  // Teams auslosen oder behalten. Neue kommen ins kleinere Team, der Chef wechselt nach jedem Spiel.
