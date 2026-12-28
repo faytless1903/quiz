@@ -79,4 +79,77 @@ Geparden können nicht brüllen. Welches Geräusch machen sie stattdessen?|Miaue
 Woher stammen die Bohnen für den teuren Kaffee „Kopi Luwak“?|Katzenkot;Schleichkatze;Aus dem Kot einer Schleichkatze;Kot;Aus Kot;Kot einer Schleichkatze;Darm|Vom Meeresgrund;Aus Vulkanasche;Aus alten Teefässern
 Welches Tier versteckte sich lange im Berg auf der Toblerone-Packung?|Bär;Ein Bär|Steinbock;Murmeltier;Adler
 Welche Farbe haben Flamingos, wenn sie schlüpfen?|Grau|Schwarz;Gelb;Hellblau
+Welche Frucht wird in Japan auch in Würfelform gezüchtet?|Wassermelone;Melone|Kürbis;Apfel;Ananas
+Wie nennt man eine Gruppe Krähen auf Englisch, wörtlich übersetzt?|Mord;Ein Mord|Parlament;Gericht;Verschwörung
+Welches Land hat als einziges keine viereckige Flagge?|Nepal|Bhutan;Katar;Vatikanstadt
+Wie hieß der blaue Vogel im alten Twitter-Logo?|Larry|Tweety;Blue;Oliver
+Wie heißt der Mann mit dem Schnurrbart auf der Pringles-Dose?|Julius;Julius Pringles;Mr. P;Mr. Pringles|Gustav;Alfredo;Charles
+Worin wurde ein Teil der Asche des Erfinders der Pringles-Dose beigesetzt?|Pringles-Dose;In einer Pringles-Dose;Chipsdose;Dose;In einer Chipsdose|Weinfass;Kartoffelsack;Keksdose
+Was schmuggelte der Astronaut John Young 1965 ins All?|Sandwich;Ein Sandwich;Corned-Beef-Sandwich;Wurstbrot;Belegtes Brot;Brot|Whiskyflasche;Zigarre;Liebesbrief
+Welches Instrument spielten Astronauten 1965 überraschend im All?|Mundharmonika|Ukulele;Blockflöte;Triangel
+Welche Tiere flogen 1947 als erste ins All?|Fruchtfliegen;Fliegen;Fruchtfliege;Fliege;Taufliegen|Ameisen;Mäuse;Schildkröten
+Was ließ der Astronaut Charles Duke 1972 auf dem Mond zurück?|Familienfoto;Foto;Ein Foto;Foto seiner Familie|Baseball;Taschenbibel;Armbanduhr
+Welches Getränk galt in Russland bis 2011 rechtlich als Lebensmittel und nicht als Alkohol?|Bier|Sekt;Eierlikör;Rotwein
+Welcher Getränkekonzern bekam 1989 von der Sowjetunion alte Kriegsschiffe als Bezahlung?|Pepsi;Pepsico;Pepsi-Cola|Coca-Cola;Heineken;Nestlé
+Welche Tiere halten beim Schlafen im Wasser manchmal Pfötchen, um nicht abzutreiben?|Seeotter;Otter|Biber;Robben;Bisamratten
+Womit können manche Schildkröten unter Wasser atmen?|Po;Hintern;Hinterteil;Popo;Arsch;After;Kloake;Mit dem Po;Mit dem Hintern|Panzer;Augenlider;Füße
+Welches Tier kann seinen Magen zum Fressen nach außen stülpen?|Seestern;Seesterne;Ein Seestern|Aal;Ochsenfrosch;Garnele
+Woraus wird der rote Farbstoff Karmin gewonnen?|Läuse;Schildläuse;Aus Läusen;Laus;Schildlaus;Insekten;Cochenille|Mohnblüten;Muscheln;Rostiges Eisen
+Aus welchem Tier stammt der Parfüm-Rohstoff Ambra?|Pottwal;Wal;Aus dem Pottwal|Moschusochse;Stinktier;Riesenschildkröte
+Welches Tier war in Japan jahrelang offiziell Bahnhofsvorsteher?|Katze;Eine Katze;Kater|Waschbär;Affe;Schildkröte
+Woraus besteht das traditionelle Geld der Pazifikinsel Yap?|Stein;Steine;Steinscheiben;Kalkstein;Große Steine;Steinen|Haifischzähne;Vogelfedern;Kokosschalen
+Wofür gab es jahrzehntelang keinen Öffner, sodass man Hammer und Meißel nahm?|Konservendosen;Konservendose;Dosen;Dose;Konserven|Bierflaschen;Kokosnüsse;Weinfässer
+Auf welchem Tier reitet die Polizei auf der brasilianischen Insel Marajó?|Büffel;Wasserbüffel|Lama;Strauß;Maultier
+Welche Süßware darf man in Singapur seit 1992 nicht mehr normal verkaufen?|Kaugummi;Kaugummis|Lakritz;Lollis;Gummibärchen
+Welches Land hat die meisten Zeitzonen der Welt?|Frankreich|Russland;USA;Australien
+Mit welchem Land hat Frankreich die längste Grenze?|Brasilien|Spanien;Belgien;Deutschland
+Was wechselte Samoa 2009 von einem Tag auf den anderen?|Straßenseite;Die Straßenseite;Fahrbahnseite;Verkehrsseite;Fahrtrichtung;Linksverkehr;Die Verkehrsseite|Hauptstadt;Währung;Nationalsprache
+Welches Datum gab es im Jahr 1712 nur in Schweden?|30. Februar;Der 30. Februar;Den 30. Februar;30 Februar|31. Juni;32. Dezember;31. April
+Was ist „Big Ben“ genau genommen?|Glocke;Eine Glocke;Die Glocke|Uhrzeiger;Architekt;Turmspitze
+Wie hieß Pac-Man ursprünglich in Japan?|Puck Man;Puckman|Pizza Man;Mampf Man;Yellow Boy
+Unter welchem Namen trat Super Mario zuerst auf?|Jumpman;Jump Man|Captain Pipe;Luigi;Mr. Hammer
+Welchen Beruf hatte Super Mario in seinem ersten Spiel „Donkey Kong“?|Zimmermann;Tischler;Schreiner|Klempner;Feuerwehrmann;Pizzabäcker
+Wie heißt Barbie mit Nachnamen?|Roberts|Mattel;Carson;Miller
+Aus welcher Zeitung stammt die Comicfigur, die als Vorbild für Barbie diente?|Bild;Bild-Zeitung;Bildzeitung;Die Bild|Bravo;New York Times;Micky Maus Magazin
+Worauf bezieht sich das E in IKEA?|Bauernhof;Hof;Elmtaryd;Elterlicher Bauernhof;Einen Bauernhof|Einrichtung;Eiche;Ehefrau des Gründers
+Nach wem ist die Automarke Mercedes benannt?|Tochter eines Autohändlers;Tochter;Einem Mädchen;Mädchen;Mercedes Jellinek|Spanische Königin;Rennpferd;Opernsängerin
+Was bedeutet „Tsunami“ wörtlich?|Hafenwelle;Welle im Hafen|Wassermauer;Zorn des Meeres;Stille Flut
+Was bedeutet das Wort „Dinosaurier“?|Schreckliche Echse;Furchtbare Echse;Schrecklich große Echse;Gewaltige Echse|Alter Drache;Donnernder Riese;Großer Zahn
+Was bedeutet „Safari“ auf Suaheli?|Reise;Lange Reise;Eine Reise|Löwenjagd;Wildnis;Offenes Land
+Wie heißt die Giraffe auf Afrikaans, wörtlich übersetzt?|Kamelpferd|Leiterkuh;Langhals;Baumhirsch
+Wie heißt Zuckerwatte auf Französisch, wörtlich übersetzt?|Papas Bart;Bart von Papa;Vaters Bart;Papa Bart;Barbapapa|Süße Wolke;Engelshaar;Rosa Wolle
+Wie heißt der Fallrückzieher in Brasilien, wörtlich übersetzt?|Fahrrad;Das Fahrrad|Purzelbaum;Windmühle;Fliegender Fisch
+Welche Farbe hat die Flüssigkeit, die Nilpferde wie Schweiß absondern?|Rot;Rötlich;Rosa;Rotbraun|Blau;Grün;Schwarz
+Was lassen Delfine beim Schlafen offen?|Ein Auge;Auge;Das Auge;Linkes Auge;Rechtes Auge|Das Maul;Beide Ohren;Das Blasloch
+Was konnten Bienen in Versuchen wiedererkennen?|Gesichter;Menschliche Gesichter;Menschengesichter;Menschen|Automarken;Melodien;Länderflaggen
+Was lernten Tauben in einem japanischen Versuch zu unterscheiden?|Gemälde;Bilder;Maler;Kunst;Monet und Picasso;Picasso und Monet;Kunststile|Reissorten;Zuglinien;Automarken
+Was wickelt sich bei vielen Spechten um den Schädel?|Zunge;Die Zunge;Ihre Zunge|Ein Halswirbel;Die Speiseröhre;Ein Nackenmuskel
+Welche Farbe nehmen die Augen von Rentieren im Winter an?|Blau|Rot;Weiß;Grün
+Was kann die Texas-Krötenechse aus ihren Augen spritzen?|Blut;Ihr Blut;Eigenes Blut|Gift;Tinte;Klebrigen Schleim
+Worin schlafen manche Papageifische?|Schleimhülle;Schleim;In Schleim;Schleimkokon;Schleimblase;Kokon|Leere Muschel;Seegrasnest;Haifischmaul
+Woraus besteht der weiße Sand vieler tropischer Strände zum großen Teil?|Fischkot;Kot;Fischkacke;Papageifischkot;Kot von Fischen;Fischscheiße|Meersalz;Vulkanasche;Zerriebene Knochen
+Um welchen Gegenstand sollen Modena und Bologna 1325 der Legende nach Krieg geführt haben?|Eimer;Holzeimer;Ein Eimer;Einen Eimer|Kirchenglocke;Käselaib;Kochtopf
+Was rasierten sich Ägypter laut Herodot ab, wenn ihre Katze starb?|Augenbrauen;Die Augenbrauen;Augenbraue|Den Bart;Die Beine;Die Achselhaare
+Womit schossen manche Weckdienste in London früher ans Schlafzimmerfenster?|Erbsen;Getrocknete Erbsen;Trockenerbsen;Mit Erbsen|Korken;Kirschkerne;Schneebälle
+Was kostete in Holland im 17. Jahrhundert zeitweise so viel wie ein Haus?|Tulpenzwiebel;Tulpe;Tulpen;Eine Tulpe;Tulpenzwiebeln;Blumenzwiebel|Papagei;Pfeffersack;Holzschuhe
+Welche Frucht konnte man im England des 18. Jahrhunderts als Partydeko mieten?|Ananas;Eine Ananas|Granatapfel;Wassermelone;Kokosnuss
+Welches Luxusessen galt in Neuengland früher als Arme-Leute-Essen?|Hummer|Kaviar;Trüffel;Rinderfilet
+In welchem Brettspiel versteckten die Briten im Zweiten Weltkrieg Fluchthilfen für Gefangene?|Monopoly|Schach;Backgammon;Mensch ärgere Dich nicht
+Welches Kleidungsstück war Frauen in Paris auf dem Papier bis 2013 verboten?|Hose;Hosen;Hosen tragen|Bikini;Zylinder;Krawatte
+Welches Lebensmittel nimmt eine italienische Bank als Sicherheit für Kredite an?|Parmesan;Käse;Parmigiano|Olivenöl;Parmaschinken;Balsamico-Essig
+Was stahlen Diebe 2011 und 2012 in Kanada im Wert von rund 18 Millionen Dollar?|Ahornsirup;Sirup|Räucherlachs;Eishockeyschläger;Biberpelze
+Welches Instrument spielt man bei der Weltmeisterschaft im finnischen Oulu?|Luftgitarre|Kuhglocke;Singende Säge;Nasenflöte
+Worin schnorchelt man bei einer Weltmeisterschaft in Wales?|Moor;Im Moor;Sumpf;Moorgraben;Schlamm|Bier;Bratensoße;Eiswasser
+Womit bewerfen sich die Menschen beim Karneval im italienischen Ivrea?|Orangen;Mit Orangen;Apfelsinen;Orange|Rohe Eier;Nasse Spaghetti;Mozzarella
+Worüber springen als Teufel verkleidete Männer im spanischen Castrillo de Murcia?|Babys;Baby;Säuglinge;Über Babys;Kleinkinder|Weinfässer;Schlafende Stiere;Glühende Kohlen
+Für welche Tiere gibt es im thailändischen Lopburi ein großes Festbuffet?|Affen;Affe;Makaken|Straßenkatzen;Elefanten;Hähne
+Aus welchem Getränk stellten Forscher in Mexiko winzige Diamanten her?|Tequila|Kaffee;Cola;Kokosmilch
+Woraus gewann der Alchemist Hennig Brand 1669 erstmals Phosphor?|Urin;Harn;Pipi;Aus Urin;Pisse|Schlangengift;Rotwein;Eierschalen
+Nach welcher Frucht schmeckt ein Stoff, den Forscher in einer Gaswolke der Milchstraße fanden?|Himbeere;Himbeeren|Banane;Kirsche;Ananas
+Was stand 1992 in der ersten SMS der Welt?|Merry Christmas;Frohe Weihnachten;Fröhliche Weihnachten|Hello World;Bist du da?;Test 1 2 3
+Wie sollte Amazon zuerst heißen?|Cadabra;Kadabra;Abrakadabra;Abracadabra|Bookland;Everest;Jungle
+Als was war YouTube laut seinen Gründern anfangs gedacht?|Dating-Seite;Dating;Datingseite;Partnersuche;Dating-Portal;Partnerbörse;Datingplattform|Kochportal;Fernsehsender;Videoüberwachung
+Was verkaufte William Wrigley, bevor er mit Kaugummi reich wurde?|Seife;Backpulver;Seifen|Zahnbürsten;Schnürsenkel;Regenschirme
+Was stellte Nokia nach der Gründung 1865 her?|Papier;Zellstoff;Papiermasse;Toilettenpapier|Streichhölzer;Skier;Fischkonserven
+Welches Tier exportiert Australien ausgerechnet nach Saudi-Arabien?|Kamel;Kamele;Dromedar;Dromedare|Falke;Skorpion;Wüstenfuchs
 `;
