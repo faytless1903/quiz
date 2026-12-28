@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prüfseite</title>
+<style>body{margin:0;background:#12357f;color:#fff}pre{white-space:pre-wrap;font:12px monospace;margin:4px}canvas{display:block}</style><canvas id="c"></canvas><pre id="t"></pre><script>
+const API='https://commons.wikimedia.org/w/api.php?format=json&origin=*&',EN='https://en.wikipedia.org/w/api.php?format=json&origin=*&',t=document.getElementById('t'),c=document.getElementById('c'),x=c.getContext('2d'),warte=ms=>new Promise(r=>setTimeout(r,ms));
+const j=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok)throw r.status;return await r.json()}catch(e){if(n<5){await warte(1500*(n+1));return j(u,n+1)}throw e}};
+const II='prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=330',rein=s=>{const d=document.createElement('div');d.innerHTML=s||'';return d.textContent.replace(/\s+/g,' ').replace(/\|/g,' ').trim().slice(0,45)};
+const bild=async(u,n=0)=>{const i=new Image();i.src=u;try{await i.decode();return i}catch{if(n<6){await warte(1200*(n+1));return bild(u,n+1)}return null}};
+const M={};
+async function holen(T){ // je Begriff: Titelbild der englischen Wikipedia, dann zwei ausgezeichnete Fotos
+ const lead={};for(let i=0;i<T.length;i+=45){const r=await j(EN+'action=query&redirects=1&prop=pageimages&piprop=name&pilimit=50&titles='+encodeURIComponent(T.slice(i,i+45).join('|'))),m={};for(const y of[...(r.query.normalized||[]),...(r.query.redirects||[])])m[y.from]=y.to;const pg={};for(const y of Object.values(r.query.pages))pg[y.title]=y.pageimage;for(const q of T.slice(i,i+45)){let n=q;while(m[n])n=m[n];lead[q]=pg[n]}}
+ const F=Object.values(lead).filter(Boolean),info={};for(let i=0;i<F.length;i+=45){const r=await j(API+'action=query&titles='+encodeURIComponent(F.slice(i,i+45).map(f=>'File:'+f).join('|'))+'&'+II);const m={};for(const y of r.query.normalized||[])m[y.from]=y.to;const pg={};for(const y of Object.values(r.query.pages))pg[y.title]=y.imageinfo?.[0];for(const f of F.slice(i,i+45))info[f]=pg[m['File:'+f]||'File:'+f]}
+ for(const q of T)M[q]=[info[lead[q]]||null];
+}
+async function mehr(q){if(M[q].length<2){const r=await j(API+'action=query&generator=search&gsrnamespace=6&gsrlimit=2&gsrsearch='+encodeURIComponent('incategory:"Quality images" intitle:"'+q.replace(/ \(.*/,'')+'" filetype:bitmap filew:>1200')+'&'+II);M[q].push(...Object.values(r.query?.pages||{}).sort((a,b)=>a.index-b.index).map(y=>y.imageinfo[0]))}return M[q]}
+async function reihe(l,n,f){const a=[...l.entries()];await Promise.all(Array.from({length:n},async()=>{while(a.length){const[i,y]=a.shift();try{await f(y,i)}catch(e){t.textContent+='! '+e+' '}}}))}
+function passe(i,X,Y,W,H){const s=Math.min(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,X+(W-w)/2,Y+(H-h)/2,w,h)}
+async function los(){
+ t.textContent='';const h=decodeURIComponent(location.hash.slice(1)),L=h.slice(2).split(';');c.width=1880;
+ if(h[0]==='s'){c.height=Math.ceil(L.length/4)*138;x.fillStyle='#12357f';x.fillRect(0,0,1880,c.height);await holen(L);await reihe(L,2,async(q,i)=>{const X=i%4*470,Y=(i/4|0)*138,l=await mehr(q);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.fillText(q.slice(0,60),X+4,Y+13);for(const[k,y]of l.slice(0,3).entries())if(y){const b=await bild(y.thumburl);if(b)passe(b,X+4+k*154,Y+17,150,117)}});t.textContent+='ENDE'}
+ else{const E=L.map(e=>e.split('~'));c.height=Math.ceil(E.length/6)*160;x.fillStyle='#12357f';x.fillRect(0,0,1880,c.height);await holen([...new Set(E.map(e=>e[0]))]);const o=[];await reihe(E,3,async([q,n,px,py,z],i)=>{if(n>1)await mehr(q);const y=M[q][n-1],X=i%6*313,Y=(i/6|0)*160;if(!y){o[i]='FEHLT '+q;return}
+   const b=await bild(y.width>960?y.thumburl.replace(/\/330px-/,'/960px-'):y.thumburl);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(q,X+3,Y+12);if(b){passe(b,X+2,Y+16,152,140);const w=b.width/z,hh=w*140/152,sx=Math.max(0,Math.min(b.width-w,b.width*px/100-w*px/100)),sy=Math.max(0,Math.min(b.height-hh,b.height*py/100-hh*py/100));x.drawImage(b,sx,sy,w,hh,X+157,Y+16,152,140)}
+   o[i]=[decodeURIComponent(y.url.split('/commons/')[1]).split('?')[0],y.width,y.height,rein(y.extmetadata?.Artist?.value),rein(y.extmetadata?.LicenseShortName?.value)].join('|')});t.textContent=o.join('\n')+'\nENDE'}
+}
+los();
+</script></html>

@@ -19,7 +19,6 @@ starte({
  lokal:g=>g.ph==='wahl'?[g.dran]:g.ph==='setz'||g.ph==='antw'?[g.wer]:g.ph==='fsetz'||g.ph==='ffrag'?{von:g.fin}:null,
  lokalBuzz(id){if(H.g?.ph==='buzz'&&frei())lokalFuer(id,{b:Date.now()-bzAb})},
  lokalText:'Alle schauen gemeinsam auf die Wand. Zum Buzzern hat jeder einen eigenen Knopf, am PC auch die Zifferntasten. Nur im Finale gebt ihr das Gerät weiter.',
- regeln:['Wer dran ist, wählt ein Feld und antwortet zuerst. Ausgewählt wird reihum. Je mehr Punkte, desto schwerer die Frage.','Erst wenn das falsch war oder er es nicht weiß, dürfen die anderen buzzern, auch mit der Leertaste. Der Schnellste tippt die Antwort.','Richtig: Du bekommst die Punkte. Falsch: Die Punkte werden abgezogen. „Weiß ich nicht“ kostet nichts.','Hinter manchen Feldern steckt ein Risikofeld. Nur wer es aufdeckt, antwortet, und setzt vorher Punkte.','Im Finale setzen alle mit Pluspunkten verdeckt und antworten gleichzeitig.'],
  // ---------- Ablauf (nur beim Admin)
  ph(p,s){H.g.dauer=s;phase(p,s)},
  neu(){const n=H.cfg.r,l=ziehe(KAT,k=>'k:'+k.t,n*6+1).map(k=>k.t);H.g={r:0,rn:n,kat:l,dran:mix(H.pl.filter(p=>p.on))[0].id};this.runde()},

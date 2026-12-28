@@ -18,7 +18,6 @@ const TOPF={mix:FRAGEN};for(const k of KAT)TOPF[k.id]=k.d.split('\n').map(l=>{co
 starte({
  key:'schaetz2',titel:'Schätzrunde',min:2,cats:[{id:'mix',t:'Gemischte Fragen',icon:'<path d="M17 17q0-9 8-9t8 8q0 6-8 9v6M25 40v.1"/>'},...KAT.map(c=>({id:c.id,t:c.t,icon:ICON[c.id]}))],
  text:'Keiner weiß es genau. Wer am nächsten dran ist, punktet.',
- regeln:['Alle schätzen gleichzeitig und verdeckt dieselbe Zahl.','Die beste Schätzung bekommt 3 Punkte, die zweitbeste 2, die drittbeste 1.','Mehr als 20 % daneben gibt 1 Punkt weniger, mehr als 50 % gar nichts. Bei Jahreszahlen zählt der Abstand in Jahren.','Die beste Schätzung bekommt immer mindestens 1 Punkt.'],
  leute:'Für 2 bis 10 Spieler.',
  opts:[{k:'n',t:'Fragen',a:[[10,'10'],[15,'15'],[20,'20'],[30,'30']],d:10},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[20,'20 s'],[40,'40 s'],[60,'60 s']],d:40}],
  lokal:g=>g.ph==='tipp'?'r':null,

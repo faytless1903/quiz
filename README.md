@@ -54,3 +54,9 @@ Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beide
 ## Spieltöne
 
 `gemeinsam/ton.js` spielt kurze Töne und zeigt den Lautstärkeregler neben „Zur Lobby“. Jeder stellt ihn nur für sich ein. Welcher Ton wann kommt, steht dort unter `REGEL` nach dem `key` des Spiels, ein neues Spiel bekommt also einfach einen eigenen Eintrag. Die Tondateien in `gemeinsam/toene/` sind selbst erzeugt. Schach hat keine Töne, das Song-Quiz nur einen bei der Auflösung.
+
+## Regeln, Vorschaubild und Symbol
+
+Die Spielregeln stehen nur noch in `gemeinsam/anleitung.js`, nach Ordnern sortiert. Startseite, Einstellungen, Warteraum und das „?“ im Spiel holen sie von dort. Ein neues Spiel braucht dort einen Eintrag, `regeln` in `spiel.js` wird nicht mehr gelesen.
+
+`gemeinsam/bild/` enthält das Vorschaubild für WhatsApp und Discord und das App-Symbol. Zieht die Seite auf eine eigene Domain um, müssen die Adressen bei `og:url` und `og:image` in `index.html` angepasst werden.

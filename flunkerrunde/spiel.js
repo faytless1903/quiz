@@ -4,7 +4,6 @@ const schoen=t=>{t=clip(t,40).replace(/[.!?,;\s]+$/,'');return t.charAt(0).toUpp
 starte({
  key:'flunker',titel:'Flunkerrunde',min:2,gut:3,wenig:'Zu zweit legt der Computer mehr eigene Lügen dazu.',
  text:'Die Wahrheit klingt verrückt. Deine Lüge hoffentlich nicht.',
- regeln:['Zu einer kuriosen Frage erfindet jeder heimlich eine falsche, aber glaubwürdige Antwort.','Danach stehen alle Lügen neben der Wahrheit. Wähle, was du für wahr hältst.','2 Punkte für die Wahrheit und 1 Punkt für jeden, der auf deine Lüge hereinfällt.'],
  leute:'Für 2 bis 10 Spieler, am besten ab 4.',
  opts:[{k:'n',t:'Fragen',a:[[5,'5'],[8,'8'],[12,'12']],d:8},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[30,'30 s'],[60,'60 s'],[90,'90 s']],d:60}],
  lokal:g=>g.ph==='aufl'?null:'r',

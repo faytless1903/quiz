@@ -17,7 +17,6 @@ const stand=()=>{const g=S?.g;if(!g||g.ph==='laden')return 0;if(g.ph==='aufl')re
 starte({
  key:'fotoraten',titel:'Fotoraten',min:1,gut:2,wenig:'Allein kannst du üben. Mit dem Buzzer macht es ab 2 Spielern Spaß.',
  text:'Ein Foto zoomt langsam heraus. Erkenne es als Erster.',
- regeln:['Du siehst nur einen winzigen Ausschnitt. Das Foto zoomt langsam heraus.','Wer es erkennt, buzzert mit Klick oder Leertaste. Der Zoom hält an, und du tippst deine Antwort ein.','Richtig: je früher, desto mehr Punkte, von 100 bis 20. Falsch: Bei diesem Foto darfst du nicht mehr buzzern.'],
  leute:'Für 1 bis 10 Spieler.',
  cats:[{id:'tiere',t:'Tiere',icon:'<circle cx="24" cy="31" r="9"/><circle cx="11" cy="22" r="4"/><circle cx="19" cy="13" r="4"/><circle cx="29" cy="13" r="4"/><circle cx="37" cy="22" r="4"/>'},
   {id:'essen',t:'Essen',icon:'<path d="M24 15c-6-5-15-1-15 9 0 9 7 17 12 17 2 0 2-1 3-1s1 1 3 1c5 0 12-8 12-17 0-10-9-14-15-9zM24 15c0-5 2-8 6-9"/>'},

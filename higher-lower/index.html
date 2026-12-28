@@ -185,7 +185,8 @@ aside h2:not(:first-child){margin-top:10px}aside .note{margin:8px 0}aside .main{
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=9"></script>
+<script src="../gemeinsam/huelle.js?v=10"></script>
+<script src="../gemeinsam/anleitung.js?v=2"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
 <script src="../gemeinsam/ton.js?v=1"></script>
 <script src="../daten/kategorien.js"></script>
@@ -425,8 +426,7 @@ function create(){
   <aside>${setup.mode==='local'?`<h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div>
   <div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div>`:''}<h2>Modus</h2>${seg('art',c.art,[[0,'Zahlenstrahl'],[1,'Klassisch']])}${c.art?`<h2>Leben</h2>${seg('lb',c.lb,[[1,'1'],[3,'3']])}`:`<h2>Karten</h2>${seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])}`}<h2>Bedenkzeit</h2>${seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])}<p class="note">${c.art?(ort?'Reihum tippt jeder: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.':'Alle tippen gleichzeitig: höher oder niedriger? Wer als Letzter Leben hat, gewinnt.'):'1 Spiel, jeder hat 3 Leben.'}</p><button id="b-make" class="main">Spiel starten</button></aside></div></div>`;
 }
-const REGELN='<p>Eine Karte liegt schon auf dem Zahlenstrahl. Reihum ordnet jeder eine weitere davor, dahinter oder dazwischen ein. Wer falsch liegt, verliert eins von 3 Leben, und die Karte bleibt offen. Der nächste Spieler darf sie oder eine andere Karte einordnen. Wer kein Leben mehr hat, scheidet aus. Schluss ist, wenn nur noch einer Leben übrig hat oder alle Karten liegen.</p><p><b>Im Modus „Klassisch“</b> stehen zwei Begriffe nebeneinander, nur beim linken siehst du die Zahl. Alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Falsch oder zu spät kostet ein Leben.</p>';
-const lobby=()=>warteraum('Higher or Lower',REGELN,`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`);
+const lobby=()=>warteraum('Higher or Lower',Anleitung.liste(),`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`);
 // Reihenfolge am Ende: Leben, dann richtige Karten, dann wer länger dabei war
 const stand=p=>!p.on||p.weg?-1:p.lives>0?p.lives*100+p.pts:p.out||0;
 const hearts=n=>Array.from({length:S?.cfg.lives||3},(_,i)=>heart(i<n)).join('');
