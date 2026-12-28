@@ -37,7 +37,7 @@ starte({
  },
  nach(){
   const g=S.g,a=g.ph==='aufl',i=ich(),kl=nZ+g.ph;
-  Karte.ein($('karte'),o=>{if(S?.g?.ph!=='setzen'||!ich()?.in||ich().ok||offen)return;nadel=o;draw()});
+  Karte.ein($('karte'),o=>{if(S?.g?.ph!=='setzen'||!ich()?.in||ich().ok||offen)return;nadel=o;window.Klang?.spiel('nadel');draw()});
   if(nPh!==kl){nPh=kl;Karte.rahmen(a?[g.ziel,...Object.values(g.pins)]:SICHT[g.k]||WELT)}
   Karte.setze(a?[...S.pl.filter(p=>g.pins[p.id]).map(p=>({o:g.pins[p.id],html:face(p.f)+(S.pl.length>6?'':e(p.name))})),{o:g.ziel,ziel:1,html:e(g.t)}]:nadel&&i?[{o:nadel,html:face(i.f)+(LOKAL?e(i.name):'Du')}]:[]);
  },

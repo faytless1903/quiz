@@ -204,7 +204,7 @@ function draw(){const app=$('app');
  :v==='l'?(Q?warteraum(e(G.titel),regelliste(),leute()):G.lobby()):v==='e'?final():`<div class="wrap spiel">${role==='guest'?`<p id="lag" class="bad" ${Date.now()-seen>FERN()?'':'hidden'}>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>`:''}${G.zeige()}</div>`;
  app.style.height=v==='h'?'100%':'';
  if(v!==letzte){letzte=v;app.innerHTML=html;scrollTo(0,0)}else{const t=document.createElement('template');t.innerHTML=html;abgleich(app,t.content)}
- if(v==='g')G.nach?.();G.immer?.();
+ if(v==='g')G.nach?.();G.immer?.();window.Klang?.schau(G.key,S,me,LOKAL);
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
 function klick(ev){

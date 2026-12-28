@@ -45,3 +45,7 @@ Der Ordner heißt weiterhin `tiefgang/`.
 Aussehen und Bausteine stammen aus dem Repo `Schach` (Chess Arc) und sind unverändert übernommen: `app.css`, `native.css`, `chess.js` (BSD-2), `board.js`, `pieces.js`, `bot.js`, `engine.js`, `insight.js`, `openings.js`, `book.js`, `fazit.js`, `chesscom.js` (nur die Analyse), `stockfish.js`. Neuerungen von dort lassen sich also durch Kopieren nachziehen. Eigener Code: `schach/spiel.js` (Ablauf, Verbindung, Oberfläche) und `schach/index.html`.
 
 Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beiden Figuren auf der Kachel in `spiele.js`. Quellen: Stockfish.js (GPL v3, https://github.com/niklasf/stockfish.js), Eröffnungsliste von Lichess (CC0), Figurensätze: mpchess von Maxime Chupin (GPL v3), Celtic von Maurizio Monge (MIT), Cburnett von Colin M.L. Burnett (GPL v2+), Merida von Armando Hernandez Marroquin (GPL v2+), RhosGFX (CC0).
+
+## Spieltöne
+
+`gemeinsam/ton.js` spielt kurze Töne und zeigt den Lautstärkeregler neben „Zur Lobby“. Jeder stellt ihn nur für sich ein. Welcher Ton wann kommt, steht dort unter `REGEL` nach dem `key` des Spiels, ein neues Spiel bekommt also einfach einen eigenen Eintrag. Die Tondateien in `gemeinsam/toene/` sind selbst erzeugt. Schach hat keine Töne, das Song-Quiz nur einen bei der Auflösung.

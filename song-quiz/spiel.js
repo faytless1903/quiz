@@ -288,7 +288,10 @@ function final(){
   ${r.length>3?`<ul class="who">${r.slice(3).map((p,i)=>`<li>${pl[i+3]}. ${face(p.f)}<span>${e(p.name)}</span><span>${pt(p.pts)}</span></li>`).join('')}</ul>`:''}
   <section class="hist"><h2>Diese Songs liefen</h2><ul class="who">${S.hist.map(x=>`<li>${x.art?`<img src="${e(x.art)}" alt="">`:''}<span>${e(x.t)} – ${e(x.a)}</span><span class="note">${shop(x)}</span></li>`).join('')}</ul></section></div>`;
 }
+let tonPh='';
 function draw(){
+  // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt. Es gilt der Regler für die Musik.
+  if(S?.phase==='reveal'&&tonPh==='play'){const m=S.pl.find(p=>p.id===me);if(m&&(m.ti||m.ar))Klang.spiel('richtig',{laut:laut()})}tonPh=S?.phase;
   sync();
   if(H?.phase==='lobby')setup??={cfg:{...H.cfg}};
   if(!setup&&running())return game();

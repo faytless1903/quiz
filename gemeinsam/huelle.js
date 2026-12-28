@@ -9,7 +9,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .zur svg{width:22px;height:22px;flex:none}.bar .zur{margin-left:0!important}
 @media(max-width:800px){.zur{min-height:44px;font-size:16px;padding:4px 15px 4px 11px}.bar .zur~h1.q{order:2}}
 </style>`);
-const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button>`;
+const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button>${window.Klang?.knopf||''}`;
 // Der Admin holt alle zurück (mitten im Spiel nach Rückfrage), ein Mitspieler geht nur selbst.
 function zurKlick(b,{host,frage,raus,ziel}){
   const t=b.lastElementChild;
