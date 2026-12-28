@@ -27,10 +27,9 @@ const karten=n=>n===1?'1 Karte':n+' Karten',anz=id=>R.summe(S.g.sp[id].k),kraft=
 
 starte({
  key:'siedler',titel:'Siedler',min:3,max:4,
- opts:[{k:'see',t:'Seefahrer',a:[[0,'aus'],[1,'an']],d:0},{k:'sr',t:'Städte & Ritter',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[60,'60 s'],[90,'90 s'],[180,'3 min']],d:0},
-  {k:'lang',t:'Siegpunkte',a:[[-2,'kurz, 2 weniger'],[0,'normal'],[2,'lang, 2 mehr']],d:0},{k:'ab',t:'Bei einer 7 abwerfen',a:[[7,'ab 8 Karten'],[9,'ab 10 Karten']],d:7},{k:'gleich',t:'Würfel',a:[[0,'Zufall'],[1,'ausgeglichen']],d:0},{k:'frd',t:'Räuber',a:[[0,'normal'],[1,'schont Schwache']],d:0}],
+ opts:[{k:'see',t:'Seefahrer',a:[[0,'aus'],[1,'an']],d:0},{k:'sr',t:'Städte & Ritter',a:[[0,'aus'],[1,'an']],d:0},{k:'t',t:'Zeit pro Zug',a:[[0,'aus'],[60,'60 s'],[90,'90 s'],[180,'3 min']],d:0}],
  /* ---------- Ablauf beim Admin ---------- */
- neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id),{see:H.cfg.see,sr:H.cfg.sr,lang:H.cfg.lang,ab:H.cfg.ab,gleich:H.cfg.gleich,frd:H.cfg.frd});rein();this.takt()},
+ neu(){H.merk={};H.g=R.neu(H.pl.map(p=>p.id),{see:H.cfg.see,sr:H.cfg.sr});rein();this.takt()},
  takt(){const g=H.g,t=H.cfg.t;phase(g.ph,!t||g.ph==='ende'?0:g.ph==='zug'?t:Math.min(t,60))},
  danach(nr){const g=H.g;for(const p of H.pl)p.pts=g.sp[p.id]?R.punkte(g,p.id,g.ph==='ende'):0;if(g.nr!==nr)this.takt()},
  act(p,a){const g=H.g,nr=g.nr;if(R.tun(g,p.id,a))this.danach(nr)},
@@ -52,7 +51,7 @@ starte({
  mehr:()=>H.phase==='end'&&H.merk?.st?{st:H.merk.st}:{},
  zugabe(){const s=S.st;return s?`<button data-stat="1">Statistik</button>${statAuf?statistik(s):''}`:''},
  // Die Handkarten stehen im gemeinsamen Stand, angezeigt wird immer nur die eigene Hand
- sicht(){const g=H.g;return{...g,am:R.dran(g),stapel:g.stapel.length,deck:null,stat:null,fs:null,folge:null,log:g.log.slice(-16)}},
+ sicht(){const g=H.g;return{...g,am:R.dran(g),stapel:g.stapel.length,stat:null,fs:null,folge:null,log:g.log.slice(-16)}},
 
  /* ---------- Anzeige ---------- */
  zeige(){

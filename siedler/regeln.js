@@ -43,7 +43,7 @@ const karte=n=>cache[n]||(cache[n]=baue(PLAN[n]));
 let B=karte('basis'),FELD=B.FELD,ECKE=B.ECKE,KANTE=B.KANTE,HAFEN=B.HAFEN;
 // Stellt die Karte der laufenden Partie ein. Muss vor allen anderen Funktionen einmal mit dem Spielstand laufen.
 const nutze=g=>{const k=karte(g.karte||'basis');if(k!==B){B=k;({FELD,ECKE,KANTE,HAFEN}=k)}
- if(g.sp&&g.stat===undefined){g.lim??=7;g.inr??=0;g.stat={w:Array(13).fill(0),sp:Object.fromEntries(g.reihe.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))}}   // Partie, die noch vor den Statistiken begonnen hat
+ if(g.sp&&g.stat===undefined){g.inr??=0;g.stat={w:Array(13).fill(0),sp:Object.fromEntries(g.reihe.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))}}   // Partie, die noch vor den Statistiken begonnen hat
  return B};
 const nachbarn=i=>[...new Set(FELD[i].k.flatMap(k=>KANTE[k].f))].filter(x=>x!==i);
 const rot=n=>n===6||n===8;
@@ -66,7 +66,7 @@ function neu(ids,opt={}){
  const insel=land.map((t,i)=>t==='s'?-1:FELD[i].art==='m'?0:null);let n=0;
  insel.forEach((v,i)=>{if(v!==null)return;n++;const q=[i];insel[i]=n;while(q.length)for(const x of nachbarn(q.pop()))if(insel[x]===null){insel[x]=n;q.push(x)}});
  const rs=land.includes('x')?land.indexOf('x'):zahl.indexOf(12),vorrat={};for(const r of RS)vorrat[r]=19;for(const r of HW)vorrat[r]=sr?12:0;
- const g={karte:name,see,sr,ziel:(see?14:10)+(sr?(see?2:3):0)+(opt.lang||0),lim:opt.ab||7,frd:!!opt.frd,deck:opt.gleich?[]:null,inr:0,
+ const g={karte:name,see,sr,ziel:(see?14:10)+(sr?(see?2:3):0),inr:0,
   stat:{w:Array(13).fill(0),sp:Object.fromEntries(ids.map(id=>[id,{e:0,g:0,v:0,a:0,t:0,b:0}]))},ph:'gruenden',nr:1,reihe:misch(ids),dran:0,runde:0,land,zahl,insel,haf:misch([...RS,...Array(HAFEN.length-5).fill('?')]),
   raeuber:sr?-1:rs,rstart:rs,pirat:see?FELD.findIndex(f=>f.art==='X'):-1,
   eck:Array(ECKE.length).fill(null),kan:Array(KANTE.length).fill(null),sch:Array(KANTE.length).fill(null),bank:vorrat,
@@ -179,7 +179,7 @@ function ertrag(g,n){
  g.ertr={};let was=false;for(const id of g.reihe){if(summe(soll[id])){g.ertr[id]={...soll[id]};g.stat.sp[id].e+=summe(soll[id]);gib(g,id,soll[id]);log(g,id,'bekommt',soll[id]);was=true}}
  for(const id of g.reihe){const n=gold[id]||(g.sr&&g.sp[id].stufe.wiss>=3&&!summe(soll[id])?1:0);if(n){nehmen(g,id,n);(g.ertr[id]||={}).frei=n;was=true}}
  if(!was)log(g,null,'Niemand bekommt etwas.')}
-const limit=(g,id)=>g.lim+(g.sr?2*(3-g.sp[id].mauern):0);
+const limit=(g,id)=>7+(g.sr?2*(3-g.sp[id].mauern):0);
 const SCHRITT={
  ereignis(g){
   if(g.ereignis==='schiff'){g.barb++;if(g.barb<7)return void log(g,null,`Die Barbaren kommen näher (${g.barb} von 7).`);return void angriff(g)}
@@ -188,9 +188,7 @@ const SCHRITT={
   for(const id of g.reihe){const s=summe(g.sp[id].k);if(s>limit(g,id))g.soll[id]={art:'abwurf',n:Math.floor(s/2)}}g.folge.unshift('raeuber')},
  raeuber(g){if(g.sr&&!g.angriffe)return void log(g,null,'Der Räuber wartet noch auf die Barbaren.');g.nurR='';g.bischof=false;phase(g,'raeuber');return true}};
 function werfen(g,fest){
- // Ausgeglichene Würfel: Alle 36 Kombinationen liegen als Stapel bereit. Bei 12 übrigen wird neu gemischt, damit niemand mitzählen kann.
- if(g.deck&&g.deck.length<=12)g.deck=misch(Array.from({length:36},(_,i)=>i));
- const x=!fest&&g.deck?g.deck.pop():0,[a,b]=fest||(g.deck?[1+x%6,1+Math.floor(x/6)]:[1+wuerfel(6),1+wuerfel(6)]);g.wurf=[a,b];g.stat.w[a+b]++;g.wnr++;g.ertr=null;g.nach='zug';g.folge=['ertrag'];
+ const[a,b]=fest||[1+wuerfel(6),1+wuerfel(6)];g.wurf=[a,b];g.stat.w[a+b]++;g.wnr++;g.ertr=null;g.nach='zug';g.folge=['ertrag'];
  if(g.sr){const e=wuerfel(6);g.ereignis=e<3?'schiff':BER[e-3];g.folge.unshift('ereignis')}
  log(g,dran(g),`würfelt ${a+b}.`);lauf(g)}
 function naechster(g){
@@ -205,9 +203,7 @@ function klauen(g,id,von){
  log(g,id,'zieht eine Karte von',null,von);melde(g,id,'Von @ gezogen:',von,{[r]:1});melde(g,von,'@ stiehlt dir:',id,null,{[r]:1});g.stat.sp[id].g++;g.stat.sp[von].v++}
 // Monopol: x gibt n Karten r her
 const beute=(g,id,x,r,n)=>{if(!n)return;uebergib(g,x,id,{[r]:n});melde(g,x,'@ spielt Monopol. Du verlierst:',id,null,{[r]:n});g.stat.sp[id].g+=n;g.stat.sp[x].v+=n};
-// Freundlicher Räuber: Felder an Mitspielern mit weniger als 3 sichtbaren Punkten (mit Städte & Ritter 4) sind gesperrt, solange es andere gibt
-function raeuberZiele(g){const l=FELD.map((_,i)=>i).filter(o=>g.land[o]==='s'?g.see&&o!==g.pirat&&g.nurR!=='r':o!==g.raeuber&&g.nurR!=='p');if(!g.frd)return l;
- const arm=andere(g,dran(g)).filter(x=>punkte(g,x)<(g.sr?4:3)),f=l.filter(o=>!(g.land[o]==='s'?FELD[o].k.map(k=>g.sch[k]):FELD[o].e.map(e=>g.eck[e]?.id)).some(x=>arm.includes(x)));return f.length?f:l}
+const raeuberZiele=g=>FELD.map((_,i)=>i).filter(o=>g.land[o]==='s'?g.see&&o!==g.pirat&&g.nurR!=='r':o!==g.raeuber&&g.nurR!=='p');
 const opfer=g=>g.opf;
 
 /* ---------- Barbaren und Fortschrittskarten ---------- */
