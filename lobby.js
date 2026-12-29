@@ -95,16 +95,17 @@ function qrBild(c){
 document.body.insertAdjacentHTML('beforeend','<dialog id="qr" aria-label="QR-Code"></dialog>');
 $('qr').addEventListener('click',ev=>{if(ev.target.id==='qr'||ev.target.closest('button'))$('qr').close()});
 const KRONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18L22 7l-5.500 4L12 4.500 7.500 11 2 7z"/></svg>';
-const REITER=[['fig','Figur'],['ge','Gesicht'],['ko','Kopf']];
+// Reiter im Editor: Teil, Beschriftung und darunter eine zweite Auswahl, als Farben oder als Wörter
+const REITER=[['ha','Haut','bg'],['fr','Haare','hf'],['ge','Gesicht','ba'],['kl','Kleidung','kf'],['ko','Kopf','br']];
 let ed=null;
 document.body.insertAdjacentHTML('beforeend','<dialog id="editor" aria-label="Figur bearbeiten"></dialog>');
-function editor(){const f=ich()?.f;ed={t:FIG.teile(f>9?f:FIG.eigene()),r:'fig',n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
+function editor(){const f=ich()?.f;ed={t:FIG.teile(f>9?f:FIG.eigene()),r:'fr',n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
 function edZeige(){
- const t=ed.t,d=$('editor'),feld=(k,i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${t[k]===i}" aria-label="${FIG.NAMEN[k][i]}">`;
+ const t=ed.t,d=$('editor'),zwei=REITER.find(x=>x[0]===ed.r)[2],feld=(k,i,x='')=>`<button data-k="${k}" data-i="${i}" aria-pressed="${t[k]===i}" aria-label="${FIG.NAMEN[k][i]}"${x}>`;
  d.innerHTML=`<div class="ed-l"><div class="ed-b">${face(FIG.code(t))}</div><label>Name<input id="ed-n" maxlength="16" autocomplete="off" value="${e(ed.n)}"></label></div>
  <div class="ed-r"><div class="ed-t" role="group" aria-label="Was ändern?">${REITER.map(([k,x])=>`<button data-r="${k}" aria-pressed="${ed.r===k}">${x}</button>`).join('')}</div>
- <div class="ed-w">${FIG.NAMEN[ed.r].map((_,i)=>`${feld(ed.r,i)}${face(FIG.code({...t,[ed.r]:i}))}</button>`).join('')}</div>
- <div class="ed-f ${FIG.bunt(t.fig)?'':'fehlt'}" role="group" aria-label="Farbe">${FIG.FARBEN.map((c,i)=>`${feld('fa',i).replace('>',` style="--f:${c}">`)}</button>`).join('')}</div>
+ <div class="ed-w n${FIG.NAMEN[ed.r].length}">${FIG.NAMEN[ed.r].map((_,i)=>`${feld(ed.r,i)}${face(FIG.code({...t,[ed.r]:i}))}</button>`).join('')}</div>
+ <div class="ed-f ${FIG.FARBEN[zwei]?'':'wort'}" role="group" aria-label="${{bg:'Hintergrund',hf:'Haarfarbe',ba:'Bart',kf:'Farbe',br:'Brille'}[zwei]}">${zwei==='bg'?'<span>Hintergrund</span>':''}${FIG.NAMEN[zwei].map((n,i)=>FIG.FARBEN[zwei]?`${feld(zwei,i,` style="--f:${FIG.FARBEN[zwei][i]}"`)}</button>`:`${feld(zwei,i)}${n}</button>`).join('')}</div>
  <div class="ed-k"><button data-z>Zufall</button><button data-ab>Abbrechen</button><button data-ok class="blau">Speichern</button></div></div>`;
 }
 $('editor').addEventListener('input',ev=>{if(ev.target.id==='ed-n')ed.n=ev.target.value});

@@ -54,18 +54,18 @@ button.spiel-k{transition:transform .15s}button.spiel-k:hover{transform:translat
  .spiele{gap:9px}.spiel-k{border-radius:14px;font-size:14px}.spiel-k span{padding:7px 9px 8px}.los{position:sticky;bottom:8px;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;box-shadow:0 0 0 8px var(--bg)}.los p{flex:1 1 auto}.los p span{display:none}.los .go{width:100%}.los>.bad{padding:0}}
 /* Figur und Editor */
 .wer{display:grid;gap:14px}.stift{fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.figur{position:relative;background:radial-gradient(circle at 50% 35%,#5b8cff,#1d49b8);border-radius:20px;height:142px;padding:12px 0 0;display:grid;place-items:center}.figur .stift{position:absolute;right:15px;top:14px;width:22px;height:22px}.figur:hover{filter:brightness(1.1)}
+.figur{position:relative;background:radial-gradient(circle at 50% 35%,#5b8cff,#1d49b8);border-radius:20px;height:142px;padding:0;display:grid;place-items:center}.figur .stift{position:absolute;right:15px;top:14px;width:22px;height:22px}.figur:hover{filter:brightness(1.1)}
 .raum .who .selbst{flex:1;margin:0;min-height:0;padding:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;line-height:1.2;border-radius:8px}.selbst span{flex:1}.selbst .stift{width:19px;height:19px;stroke:#a9c3f7}.selbst:hover .stift{stroke:#fff}
-.figur .av{width:100px;height:100px}
+.figur .av{width:116px;height:116px}
 #editor{border:0;border-radius:28px;padding:26px;width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:#0c2459;grid-template-columns:270px minmax(0,1fr);gap:28px}#editor[open]{display:grid}#editor::backdrop{background:#061334cc}
-.ed-l{display:grid;gap:14px;align-content:start}.ed-b{background:radial-gradient(circle at 50% 40%,#5b8cff,#1d49b8);border-radius:22px;display:grid;place-items:center;height:300px}.ed-b .av{width:200px;height:200px;margin-top:18px}
+.ed-l{display:grid;gap:14px;align-content:start}.ed-b{display:grid;place-items:center}.ed-b .av{width:100%;height:auto;aspect-ratio:1}
 .ed-l label{font-weight:700;display:grid;gap:5px}.ed-l input{background:#fff;color:#0c2459;border-color:#b9cbf0}
-.ed-r{display:grid;gap:14px;align-content:space-between}.ed-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ed-t button,.ed-k button{background:#e3ecff;color:#0c2459}.ed-t [aria-pressed=true],.ed-k .blau{background:var(--act);color:#fff}
-.ed-w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ed-w button{background:#dfe8fb;border:4px solid transparent;border-radius:18px;padding:12px 4px 4px;display:grid;place-items:center}.ed-w .av{width:min(84px,100%);height:auto;aspect-ratio:1}.ed-w [aria-pressed=true]{border-color:var(--act);background:#c9dafd}
-.ed-f{display:flex;gap:10px;justify-content:space-between;padding:3px}.ed-f.fehlt{visibility:hidden}.ed-f button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--f);border:4px solid #fff;box-shadow:0 0 0 2px #b9cbf0}.ed-f [aria-pressed=true]{box-shadow:0 0 0 4px var(--act)}
+.ed-r{display:grid;gap:14px;align-content:space-between}.ed-t{display:grid;grid-template-columns:repeat(5,auto);gap:6px}.ed-t button{padding:8px 6px;font-size:18px}.ed-t button,.ed-k button{background:#e3ecff;color:#0c2459}.ed-t [aria-pressed=true],.ed-k .blau{background:var(--act);color:#fff}
+.ed-w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:center;height:246px}.ed-w.n12{grid-template-columns:repeat(6,minmax(0,1fr))}.ed-w.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.ed-w button{background:none;border-radius:50%;min-height:0;padding:0;width:112px;max-width:100%;aspect-ratio:1;justify-self:center;border:5px solid transparent}.ed-w.n12 button{width:auto}.ed-w .av{width:100%;height:100%;display:block}.ed-w [aria-pressed=true]{border-color:var(--act)}
+.ed-f{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:3px;min-height:50px}.ed-f span{font-weight:700}.ed-f.wort button{flex:1;padding:6px 8px;min-height:44px;background:#e3ecff;color:#0c2459;font-size:16px;line-height:1.1}.ed-f.wort [aria-pressed=true]{background:var(--act);color:#fff}.ed-f:not(.wort) button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--f);border:4px solid #fff;box-shadow:0 0 0 2px #b9cbf0}.ed-f:not(.wort) [aria-pressed=true]{box-shadow:0 0 0 4px var(--act)}
 .ed-k{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
-@media(min-width:801px) and (max-height:700px){.figur{height:104px}.figur .av{width:72px;height:72px}}
-@media(max-width:800px){#editor{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px;border-radius:22px}.ed-b{height:150px}.ed-b .av{width:112px;height:112px;margin-top:10px}.ed-l{gap:8px}.ed-w{gap:7px}.ed-w button{padding:9px 2px 2px;border-width:3px;border-radius:14px}.ed-f{gap:4px}.ed-f button{width:34px;height:34px}.ed-k button{padding:8px 4px;font-size:15px}}
+@media(min-width:801px) and (max-height:700px){.figur{height:104px}.figur .av{width:84px;height:84px}}
+@media(max-width:800px){#editor{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px;border-radius:22px}.ed-l{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.ed-b .av{width:min(116px,19vh)}.ed-t{gap:4px}.ed-t button{padding:6px 2px;font-size:14.5px;min-height:42px;border-radius:12px}.ed-w{gap:6px;height:auto;min-height:min(252px,34vh)}.ed-w.n12{grid-template-columns:repeat(4,minmax(0,1fr))}.ed-w button,.ed-w.n12 button{width:min(78px,11vh);border-width:4px}.ed-f{gap:4px}.ed-f span{display:none}.ed-f.wort button{font-size:14.5px}.ed-f:not(.wort) button{width:33px;height:33px}.ed-k button{padding:8px 4px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){button.spiel-k{transition:none}}
 /* Spielerzahl auf der Kachel, Erklärung rechts */
 .spiel-k .kz{display:flex;justify-content:space-between;align-items:center;gap:2px 6px;flex:1;white-space:nowrap}.wahl .spiel-k{font-size:clamp(14px,1.12vw,19px)}.wahl .kz{padding:9px 11px 11px}.kz b{display:inline-flex;align-items:center;gap:3px;color:#a9c3f7;font-weight:700;font-size:.8em}.spiel-k .pz{width:.95em;height:.95em;fill:currentColor}.spiel-k.an .kz b{color:#fff}
@@ -103,7 +103,7 @@ ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:
 @media(max-width:800px){.wahl .zeile h2{flex-basis:100%}.nr{min-width:30px;height:30px;font-size:17px;left:5px;top:5px}.atab .sp{display:none}.atab{font-size:16px}.los:has(#b-ueber,#b-planweg) .go{width:auto;flex:1}.los:has(#b-planweg) p{flex-basis:100%}.los:has(#b-planweg) p span{display:block;font-size:14px}}
 /* Startseite am PC: Die Box rechts ist nur so hoch wie ihr Inhalt und schließt unten mit den Kacheln ab */
 @media(min-width:1200px){.anfang:has(>.rechts){grid-template:1fr auto auto auto 1fr/minmax(0,1fr) 370px;gap:0 44px;align-items:stretch}.anfang:has(>.rechts)>section{display:contents}.anfang:has(>.rechts) h1{grid-area:2/1}.anfang h1{font-size:clamp(56px,20vh - 62px,124px)}.anfang:has(>.rechts) .lead{grid-area:3/1}.anfang:has(>.rechts) .spiele{grid-area:4/1;align-content:stretch}.anfang:has(>.rechts) .kz{justify-content:center}
-.anfang>.rechts{grid-area:2/2/5/3;align-self:end;display:flex;margin-top:clamp(6px,1.4vh,14px)}.rechts>.rein:not(.erkl){flex:1;display:flex;flex-direction:column;gap:clamp(10px,2.1vh,20px);padding:clamp(16px,2.8vh,28px) 26px}.rechts .wer{gap:clamp(10px,2.2vh,22px)}.rechts .figur{height:clamp(84px,14vh,128px);padding-top:8px}.rechts .figur .av{width:auto;height:clamp(64px,10.5vh,96px);aspect-ratio:1}
+.anfang>.rechts{grid-area:2/2/5/3;align-self:end;display:flex;margin-top:clamp(6px,1.4vh,14px)}.rechts>.rein:not(.erkl){flex:1;display:flex;flex-direction:column;gap:clamp(10px,2.1vh,20px);padding:clamp(16px,2.8vh,28px) 26px}.rechts .wer{gap:clamp(10px,2.2vh,22px)}.rechts .figur{height:clamp(84px,14vh,128px);padding-top:0}.rechts .figur .av{width:auto;height:clamp(64px,10.5vh,96px);aspect-ratio:1}
 .rechts>.rein:not(.erkl) :is(input,.go,.zweik button,.or button){min-height:clamp(44px,6.4vh,58px)}}
 @media(min-width:1200px) and (max-height:820px){.anfang>.rechts{margin-top:52px}}
 </style>
@@ -111,11 +111,11 @@ ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:
 <body>
 <script src="gemeinsam/huelle.js?v=21"></script>
 <script src="gemeinsam/anleitung.js?v=13"></script>
-<script src="gemeinsam/figuren.js?v=1"></script>
+<script src="gemeinsam/figuren.js?v=2"></script>
 <script src="gemeinsam/ton.js?v=9"></script>
 <script src="gemeinsam/kern.js?v=26"></script>
 <script src="spiele.js?v=27"></script>
 <script src="gemeinsam/qr.js?v=1"></script>
-<script src="lobby.js?v=30"></script>
+<script src="lobby.js?v=31"></script>
 </body>
 </html>
