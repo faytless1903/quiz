@@ -1,5 +1,6 @@
 // Fünf Spuren: Hinweise von schwer nach leicht. Je früher die Lösung, desto mehr Punkte (5 bis 1).
 const LISTE=BEGRIFFE.trim().split('\n').map(l=>{const[art,loes,...sp]=l.split('|');return{art,loes:loes.split(';'),sp}});
+let spurDa='';
 starte({
  key:'spuren',titel:'Fünf Spuren',min:1,
  text:'Fünf Hinweise führen zum gesuchten Begriff, vom schwersten zum leichtesten.',
@@ -32,7 +33,9 @@ starte({
   <div class="tipps">${tips.length?`<span class="note">Falsche Tipps:</span>${tips.map(t=>`<span class="chip">${e(S.pl.find(p=>p.id===t.id)?.name||'?')}: ${e(t.t)}${t.ok?' ✓':a&&host&&!g.geloest[t.id]?` <button data-gilt="${g.tips.indexOf(t)}">Gelten lassen</button>`:''}</span>`).join('')}`:''}</div>
   ${leiste(p=>g.geloest[p.id]?[`gelöst: +${g.geloest[p.id]}`,1]:a?['nicht gelöst']:g.da[p.id]===2?['lag daneben']:g.da[p.id]?['passt']:['rät noch'])}${host||a?fuss(a?weiterText():g.auf<5?'Nächste Spur':'Auflösen'):''}`;
  },
- nach(){const x=$('rate'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
+ nach(){const x=$('rate'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}
+  // Am Handy liegt das Eingabefeld unten fest: Eine neue Spur darf nicht dahinter verschwinden
+  const g=S.g,k=S.code+S.rd+'.'+g.n+'.'+g.auf;if(g.ph!=='aufl'&&k!==spurDa){spurDa=k;if(matchMedia('(max-width:800px)').matches)g.auf<2?scrollTo({top:0,behavior:'smooth'}):document.querySelector('.spur.jetzt')?.scrollIntoView({block:'nearest',behavior:'smooth'})}},
  melde(){const g=S.g;return g.ph==='aufl'&&{titel:g.art,f:g.art+': '+g.sp.join(' / '),l:g.loes}},
  klick(b,d){if(b.id==='b-pass')sende({pass:1});else if(d.gilt)sende({gilt:+d.gilt})},
  absenden(f){if(f==='f-rate'){const t=clip($('rate'+S.z).value,40);if(t)sende({t})}},

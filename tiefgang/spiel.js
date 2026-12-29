@@ -78,8 +78,8 @@ starte({
   return kopf('Nenne '+e(g.q),`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+
   `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
-  ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Abtauchen</button></form>`:''}
-  <p class="sub ${i?.hint&&!a?'bad':''}" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':i?.hint?e(i.hint):(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
+  ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Abtauchen</button><p class="hin bad" role="status">${i?.hint?e(i.hint):''}</p></form>`:''}
+  <p class="sub" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
   ${leiste(p=>a?[p.plus?`+${p.plus} Punkte`:'keine Punkte',p.plus>0]:p.ok?['abgetaucht',1]:['überlegt noch'])}${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
  },
  blase(){
@@ -88,8 +88,8 @@ starte({
    return `<div class="sitz ${an?'an':''} ${l<1||!p?.on||p.weg?'raus':''} ${p0&&g.opfer===id?'opfer':''}" style="--x:${(50+39*Math.cos(w)).toFixed(1)}%;--y:${(50+(n>6?41:38)*Math.sin(w)).toFixed(1)}%">${face(p?.f||0)}<span><b>${e(nm(id))}</b>${l>0?herzen(l):'<small>raus</small>'}<small class="w">${an?'überlegt …':x?`${e(x.t)} <em>+${x.x}</em>`:'–'}</small><i style="--l:${Math.min(100,(g.luft[id]||0)/EXTRA*100)}%"></i></span></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Runde ${g.n}</span>`)+
   `<div class="becken">${DEKO}<div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein&&!LOKAL?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
-  ${mein?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button></form>`:''}
-  <p class="sub ${i?.hint&&!p0?'bad':''}" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):mein&&i.hint?e(i.hint):g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
+  ${mein?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button><p class="hin bad" role="status">${i?.hint?e(i.hint):''}</p></form>`:''}
+  <p class="sub" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
   ${host&&p0?fuss('Weiter'):''}`;
  },
  // Damit die Fische bei neuer Frage weiterschwimmen statt neu zu starten, beginnt die Bewegung an der laufenden Uhrzeit.

@@ -16,7 +16,8 @@
 .spur.jetzt{outline:4px solid var(--hi)}.spur.jetzt i{background:var(--hi);color:#3a0d05}
 .spur.zu{background:var(--bg);color:#a9c3f7;font-weight:600}.spur.zu i{background:var(--deep);color:var(--soft)}
 .tipps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:38px}.tipps .chip{display:flex;gap:8px;align-items:center;font-weight:600}.tipps button{min-height:34px;padding:2px 12px;background:var(--act);font-size:14px}
-@media(max-width:800px){.spur{padding:8px 10px;gap:10px;font-size:16px}.spur i{width:74px;font-size:13px;padding:9px 0}}
+@media(max-width:800px){.spuren{height:auto;grid-template-rows:none}.spur{scroll-margin:12px 0 calc(140px + env(safe-area-inset-bottom));padding:8px 10px;gap:10px;font-size:16px}.spur i{width:74px;font-size:13px;padding:9px 0}}
+@media(max-width:800px){#f-rate{position:sticky;bottom:0;z-index:5;margin:0 -12px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:var(--bg)}}
 </style>
 </head>
 <body>
@@ -28,6 +29,6 @@
 <script src="../gemeinsam/ton.js?v=8"></script>
 <script src="../gemeinsam/kern.js?v=26"></script>
 <script src="begriffe.js?v=3"></script>
-<script src="spiel.js?v=11"></script>
+<script src="spiel.js?v=12"></script>
 </body>
 </html>
