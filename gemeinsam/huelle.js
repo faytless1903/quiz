@@ -63,8 +63,9 @@ function siegMelden(H,leute,wert){
   const best=Math.max(...leute.map(wert)),w=leute.filter(p=>wert(p)===best);
   if(leute.length>1&&w.length<leute.length)Q.sieg(w.map(p=>p.id),Q.lauf+'-'+H.rd);
 }
-// Gleiche Figur wie in der Lobby
-const figur=(id,pl)=>Q?.figur(id)??[0,1,2,3,4,5,6,7,8,9].find(f=>!pl.some(p=>p.f===f))??0;
+// Gleiche Figur wie in der Lobby, sonst eine fertige in einer Farbe, die noch niemand hat
+const freieFarbe=pl=>[0,1,2,3,4,5,6,7,8,9].find(c=>!pl.some(p=>FIG.nr(p.f)===c))??0;
+const figur=(id,pl)=>Q?.figur(id)??freieFarbe(pl);
 
 /* ---------- Restzeit ---------- */
 // Balken unter der Kopfzeile. In den letzten 5 Sekunden werden er und die Zeitangabe rot (Klasse knapp am html-Element).

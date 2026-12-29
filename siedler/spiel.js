@@ -55,7 +55,7 @@ starte({
 
  /* ---------- Anzeige ---------- */
  zeige(){
-  const g=S.g;R.nutze(g);if(ui.z!==S.z)ui={z:S.z};
+  const g=S.g;R.nutze(g);spielerfarben(g.reihe.map(id=>S.pl.find(p=>p.id===id)?.f||0));if(ui.z!==S.z)ui={z:S.z};
   const i=g.sp[me],mein=!!i&&ich()?.in,dran=mein&&g.am===me,frei=!!mein&&!offen;
   if(ui.nr!==g.an?.nr){ui.nr=g.an?.nr;ui.nochmal=0;if(g.an||ui.sicht==='gegen')ui.sicht=null}
   const wurf=S.rd+'-'+g.wnr;if(gesehen&&gesehen.wurf!==wurf&&g.ertr?.[me]){noch={...g.ertr[me]};nochBis=Date.now()+5000;setTimeout(()=>{if(Date.now()>=nochBis&&R.summe({...R.leer(),...noch})){noch={};draw()}},5050)}
@@ -82,7 +82,7 @@ starte({
  spieler(g,id,c){
   const p=S.pl.find(x=>x.id===id)||{name:'?',f:0},s=g.sp[id],v=id===me?s.dev.concat(s.neu).filter(x=>x==='sieg').length:0,d=g.sr?s.fk.length:s.dev.length+s.neu.length;
   const extra=[g.strasse===id?`Längste ${g.see?'Route':'Straße'} (${s.lang})`:'',g.armee===id?`Größte Rittermacht (${s.ritter})`:s.ritter?s.ritter+' Ritter':'',s.held?`${s.held}× Retter`:''].filter(Boolean).join(', ');
-  return `<div data-sp="${id}" class="sp ${g.am===id?'dran':''} ${id===me?'selbst':''} ${p.on&&p.in?'':'fehlt'}">${gesicht(p.f,c)}<b>${e(p.name)}${id===me?' (du)':''}</b><em aria-label="Siegpunkte">${g.ph==='ende'?p.pts:(p.pts||0)+v}<s>/${g.ziel}</s></em>
+  return `<div data-sp="${id}" class="sp ${g.am===id?'dran':''} ${id===me?'selbst':''} ${p.on&&p.in?'':'fehlt'}">${face(p.f)}<b>${e(p.name)}${id===me?' (du)':''}</b><em aria-label="Siegpunkte">${g.ph==='ende'?p.pts:(p.pts||0)+v}<s>/${g.ziel}</s></em>
   <small>${!p.on?'offline, ':!p.in?'pausiert, ':''}<span class="${anz(id)>R.limit(g,id)?'zuviel':''}">${anz(id)}<span class="lw"> ${anz(id)===1?'Karte':'Karten'}</span></span>${d?`<i class="dk" title="${g.sr?'Fortschrittskarten':'Entwicklungskarten'}" aria-label="${d} ${g.sr?'Fortschrittskarten':'Entwicklungskarten'}">+${d}</i>`:''}</small>${g.sr?`<span class="mini">${R.BER.map(b=>`<i style="background:${FKF[b]}" title="${R.BNAME[b]}">${s.stufe[b]}</i>`).join('')}<small>Ritter ${kraft(g,id)}</small></span>`:''}${extra?`<small class="ehre">${extra}</small>`:''}${v&&g.ph!=='ende'?`<small class="verd">${v===1?'1 Siegpunkt':v+' Siegpunkte'} verdeckt</small>`:''}</div>`},
  verlauf(g){return `<div class="log ${logAuf?'auf':''}" aria-label="Verlauf">${[...g.log].reverse().map(l=>`<p>${l.id?`<b>${sname(l.id)}</b> `:''}${e(l.t)}${l.k?' '+chips(l.k):''}${l.wen?` ${l.k?'von ':''}<b>${sname(l.wen)}</b>`:''}</p>`).join('')}</div>`},
  barbaren(g){const st=g.eck.filter(b=>b?.s===2).length,r=g.reihe.reduce((n,id)=>n+kraft(g,id),0);
@@ -114,9 +114,9 @@ starte({
   const B=R.nutze(g),{ECKE,FELD}=B,eigen=farbe(me),n=g.wurf?g.wurf[0]+g.wurf[1]:0,mb=g.see?48:98,mh=g.see?46:86;let ort='';
   if(w)ort=w.l.map(o=>{const a=`class="ort" data-ort="${o}" tabindex="0" role="button"`;
    if(w.art==='k'){if(w.was==='schiff'){const[x,y]=mitteK(o);return `<g ${a} aria-label="Schiff hier"><path d="${strecke(o,.05)}" stroke="transparent" stroke-width="46"/><circle class="puls" cx="${x}" cy="${y}" r="20" fill="#fff" stroke="${SPF[eigen]}" stroke-width="7"/></g>`}
-    return `<g ${a} aria-label="Diese Kante"><path d="${strecke(o,.05)}" stroke="transparent" stroke-width="46"/><path class="puls" d="${strecke(o,.24)}" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="${strecke(o,.24)}" stroke="${SPF[eigen]===`#ffffff`?DUNKEL:SPF[eigen]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 15"/></g>`}
+    return `<g ${a} aria-label="Diese Kante"><path d="${strecke(o,.05)}" stroke="transparent" stroke-width="46"/><path class="puls" d="${strecke(o,.24)}" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="${strecke(o,.24)}" stroke="${HELL[eigen]?DUNKEL:SPF[eigen]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 15"/></g>`}
    if(w.art==='f'){const f=FELD[o],see=g.land[o]==='s';return `<g ${a} aria-label="${see?'Meerfeld':g.land[o]==='x'?'Wüste':g.land[o]==='o'?'Goldfluss '+g.zahl[o]:R.NAME[g.land[o]]+' '+g.zahl[o]}"><polygon points="${f.e.map(x=>ECKE[x].x+','+ECKE[x].y).join(' ')}" fill="transparent"/><circle class="puls" cx="${f.x}" cy="${f.y+(see?0:ZAHLY)}" r="${see?24:41}" fill="none" stroke="${see?'#fff':DUNKEL}" stroke-width="8"/></g>`}
-   const gr=g.eck[o]||g.rit?.[o];return `<g ${a} aria-label="Diese Kreuzung"><circle cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="36" fill="transparent"/><circle class="puls" cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="${gr?41:20}" fill="${gr?'none':'#fff'}" stroke="${gr?'#fff':SPF[eigen]==='#ffffff'?DUNKEL:SPF[eigen]}" stroke-width="8"/></g>`}).join('');
+   const gr=g.eck[o]||g.rit?.[o];return `<g ${a} aria-label="Diese Kreuzung"><circle cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="36" fill="transparent"/><circle class="puls" cx="${ECKE[o].x}" cy="${ECKE[o].y}" r="${gr?41:20}" fill="${gr?'none':'#fff'}" stroke="${gr?'#fff':HELL[eigen]?DUNKEL:SPF[eigen]}" stroke-width="8"/></g>`}).join('');
   const r=FELD[g.raeuber],p=FELD[g.pirat],h=g.haendler&&FELD[g.haendler.o];
   return `<svg viewBox="${-B.w-mb} ${-B.h-mh} ${2*(B.w+mb)} ${2*(B.h+mh)}" role="group" aria-label="Spielbrett"><g data-fest id="feld${S.rd}-${g.zahl.join('')}">${festB}</g>
   <g>${n&&g.ph==='zug'?FELD.map((f,o)=>g.zahl[o]===n&&o!==g.raeuber?`<circle cx="${f.x}" cy="${f.y+ZAHLY}" r="41" fill="none" stroke="#ff2f6d" stroke-width="9"/>`:'').join(''):''}</g>
@@ -223,7 +223,7 @@ starte({
  nach(){
   const g=S.g,inf=g.sp[me]?.info,zug=S.rd+'-'+(g.ph==='gruenden'?'g'+g.runde+(g.letzte===null):g.runde),wurf=S.rd+'-'+g.wnr,alt=gesehen;gesehen={zug,wurf,inf:S.rd+'-'+(inf?.n||0)};this.absagen(g);if(!alt||g.ph==='ende')return;
   const ich=g.am===me,p=S.pl.find(x=>x.id===g.am);
-  if(alt.zug!==zug&&(g.ph!=='gruenden'||ich&&g.letzte===null))Einblendung.zug(ich?'Du bist dran!':sname(g.am)+' ist dran',ich,gesicht(p?.f||0,farbe(g.am)),g.ph==='gruenden'?'Setze eine '+(g.sr&&g.runde>=g.reihe.length?'Stadt':'Siedlung'):'');
+  if(alt.zug!==zug&&(g.ph!=='gruenden'||ich&&g.letzte===null))Einblendung.zug(ich?'Du bist dran!':sname(g.am)+' ist dran',ich,face(p?.f||0),g.ph==='gruenden'?'Setze eine '+(g.sr&&g.runde>=g.reihe.length?'Stadt':'Siedlung'):'');
   if(alt.wurf!==wurf&&g.wurf)Einblendung.wurf(g,ich?'Du würfelst':sname(g.am)+' würfelt',this.ertrag(g),()=>this.ernte(g));
   if(inf?.t&&alt.inf!==gesehen.inf){const zu=mitteVon(`[data-sp="${CSS.escape(inf.wen)}"]`),hand=r=>()=>mitteVon(`[data-geb="${r}"]`),l=(k,f)=>K8.flatMap(r=>Array(k?.[r]||0).fill(r)).map(f);
    Einblendung.hinweis(this.meldung(inf),inf.w&&!inf.k?'schlecht':'');window.Klang?.spiel(inf.w&&!inf.k?'neutral':'karten');Einblendung.flug([...l(inf.k,r=>({von:zu,zu:hand(r),bild:chip(r)})),...l(inf.w,r=>({von:hand(r)(),zu:()=>zu,bild:chip(r)}))])}},

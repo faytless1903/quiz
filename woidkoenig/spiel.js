@@ -1,7 +1,7 @@
 // Woidkönig: Oberfläche. Die Regeln stehen in regeln.js, Felder und Karten in felder.js, die Computergegner in bot.js.
 // Das Brett ist ein fertiges Bild (bild/brett.webp), darüber liegen Schilder, Häuser und Figuren. Alles ist für 1920 × 1080 gezeichnet und wird passend verkleinert.
 const W=WOID,B=n=>`bild/${n}.webp?v=6`,eu=n=>zahl(n)+' €';
-const SF=['#ffd23f','#4fbcff','#ff6f5e','#5fe39a','#c08bff','#ff9ad5'];                     // Farben der Spieler nach Zugreihenfolge
+const sf=id=>FIG.farbe(S.pl.find(p=>p.id===id)?.f);                     // Spielerfarbe aus der Lobby
 const GF={br:['#8a5636','#5e3620'],hb:['#8fd6f5','#4aa6d6'],ro:['#ef6fae','#c23f86'],or:['#fb9a3c','#d86f12'],rt:['#ee4b40','#b8211c'],ge:['#ffd83f','#e0aa0c'],gr:['#2fae66','#157a42'],db:['#3a6bf0','#1c3fb4'],b:['#39435c','#1f2638'],w:['#cfd9ea','#9caccb'],g:['#4fb0e6','#2682bd'],e:['#ff9a3a','#e06a10'],s:['#6f83b0','#465a88'],x:['#22375f','#14234a']};
 const HELL=['hb','ge','w'],GN={br:'Braun',hb:'Hellblau',ro:'Rosa',or:'Orange',rt:'Rot',ge:'Gelb',gr:'Grün',db:'Dunkelblau',b:'Bahnhöfe',w:'Werke'},grund=a=>`background:linear-gradient(${GF[a]});color:${HELL.includes(a)?'#14264f':'#fff'}`;
 const UMBRUCH={Gemeinschaft:'Gemein-<br>schaft',Stadtgalerie:'Stadt-<br>galerie',Luxussteuer:'Luxus-<br>steuer',Einkommensteuer:'Einkommen-<br>steuer',Dreiländerhalle:'Dreiländer-<br>halle','Erlauzwieseler See':'Erlauzwie-<br>seler See','Gehe ins Gefängnis':'Gehe ins<br>Gefängnis'};
@@ -33,7 +33,7 @@ function gruppen(g){
  const n=new Set();for(const a of[...W.GRUPPEN,'b','w'])for(const id of W.lebt(g))if(W.inG[a].every(i=>W.hat(g,id,i)))n.add(a+':'+id);
  const alt=vollR===S.rd?vollK:null;vollK=n;vollR=S.rd;if(!alt||document.hidden)return;
  for(const k of n)if(!alt.has(k)){const[a,id]=[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)],el=$('blasen');if(!el)return;
-  const d=document.createElement('div');d.className='ganz';d.style.cssText=`${grund(a)};--f:${SF[g.reihe.indexOf(id)]}`;
+  const d=document.createElement('div');d.className='ganz';d.style.cssText=`${grund(a)};--f:${sf(id)}`;
   d.innerHTML=`<div>${W.inG[a].map(i=>`<img src="${B(FELDER[i].bild)}" alt="">`).join('')}</div><b>${a==='b'?'Alle vier Bahnhöfe':a==='w'?'Beide Werke':`Alle Felder in ${GN[a]}`}</b><span>${id===me&&!LOKAL?'gehören jetzt dir':`gehören jetzt ${spn(id)}`}${W.GRUPPEN.includes(a)?'. Hier darf gebaut werden!':'.'}</span>`;
   el.querySelector('.ganz')?.remove();el.append(d);setTimeout(()=>d.remove(),3600);Klang?.spiel('siedlung');
   for(const i of W.inG[a])document.querySelectorAll(`[data-pl="${i}"]`).forEach(p=>{p.classList.remove('glanz');void p.offsetWidth;p.classList.add('glanz');setTimeout(()=>p.classList.remove('glanz'),3600)})}
@@ -41,7 +41,7 @@ function gruppen(g){
 function brettNeu(g){
  const el=$('brett');if(!el)return;if(gebaut!==el){gebaut=el;brettK='';brettFest(el);Zug.leer()}
  const k=JSON.stringify([g.feld,g.reihe]);if(k===brettK)return;brettK=k;let h='';
- el.querySelectorAll('[data-pl]').forEach(p=>{const f=g.feld[p.dataset.pl];p.classList.toggle('hat',!!f);p.classList.toggle('hyp',!!f?.hyp);p.style.setProperty('--b',f?SF[g.reihe.indexOf(f.o)]:'')});
+ el.querySelectorAll('[data-pl]').forEach(p=>{const f=g.feld[p.dataset.pl];p.classList.toggle('hat',!!f);p.classList.toggle('hyp',!!f?.hyp);p.style.setProperty('--b',f?sf(f.o):'')});
  for(const[i,f]of Object.entries(g.feld)){if(!f.h)continue;const{c,r,f:v}=FELDP[i],hot=f.h===5,n=hot?1:f.h,w=hot?56:30;for(let j=0;j<n;j++){const q=hot?.5:(j+.5)/n,[x,y]=v==='r'?XY(c+q,r+.98):XY(c+.98,r+q);h+=`<img src="${B(hot?'hotel':'haus')}" alt="" style="left:${x-w/2}px;top:${y-w*.8}px;width:${w}px;z-index:${y|0}">`}}
  $('haeuser').innerHTML=h;gruppen(g);
 }
@@ -57,7 +57,7 @@ const Zug={
  stelle(g,ausser){
   const el=$('figuren');if(!el)return;const da={};
   for(const id of g.reihe){const s=g.sp[id];if(s.tot){this.fig[id]?.remove();delete this.fig[id];continue}(da[s.pos+(s.knast?'k':'')]??=[]).push(id);
-   if(!this.fig[id]?.isConnected){const p=S.pl.find(p=>p.id===id),d=document.createElement('div');d.className='fg';d.innerHTML=`<svg class="fuss2" viewBox="0 0 50 24"><ellipse cx="25" cy="15" rx="27" ry="12" fill="#0007"/><path d="M1 7v5a24 11 0 0 0 48 0V7Z" fill="${SF[g.reihe.indexOf(id)]}" style="filter:brightness(.7)"/><ellipse cx="25" cy="7" rx="24" ry="10.500" fill="${SF[g.reihe.indexOf(id)]}"/><ellipse cx="25" cy="7" rx="18" ry="7.500" fill="#fff" opacity=".3"/></svg>${face(p?.f||0)}`;el.append(d);this.fig[id]=d}}
+   if(!this.fig[id]?.isConnected){const p=S.pl.find(p=>p.id===id),d=document.createElement('div');d.className='fg';d.innerHTML=`<svg class="fuss2" viewBox="0 0 50 24" aria-hidden="true"><ellipse cx="29" cy="13" rx="25" ry="10" fill="#0007"/></svg><img src="${B('figur'+FIG.nr(p?.f))}" alt="">`;el.append(d);this.fig[id]=d}}
   for(const[k,l]of Object.entries(da))l.forEach((id,j)=>{if(id===ausser)return;const d=this.fig[id],m=l.length,gr=FIGG(m),[x,y]=platz(parseInt(k),j,m,k.endsWith('k'));this.setz(d,x,y,gr)});
   for(const id in this.fig)this.fig[id].classList.toggle('dran',id===(g.am??W.jetzt(g)))},
  setz(d,x,y,gr){d.style.width=d.style.height=gr+'px';d.style.transform=`translate(${(x-gr/2).toFixed(1)}px,${(y-gr*1.04).toFixed(1)}px)`;d.style.zIndex=y|0;d.xy=[x,y,gr]},
@@ -150,7 +150,7 @@ starte({
  darfHandeln:g=>g.am===me&&['wurf','zug','kauf','schuld'].includes(g.ph)&&g.angebote<5&&W.lebt(g).length>1,
  spieler(g,id,konto){
   const p=S.pl.find(x=>x.id===id)||{name:'?',f:0,on:false},s=g.sp[id],l=W.besitz(g,id).sort((a,b)=>a-b),an=(g.am??W.jetzt(g))===id;
-  return `<button class="spk ${an&&g.ph!=='ende'?'an':''} ${s.tot?'tot':''}" data-dlg="spieler" data-wer="${id}" style="--f:${SF[g.reihe.indexOf(id)]}">${face(p.f)}<b>${e(p.name)}</b><em data-geld="${id}">${s.tot?'pleite':eu(konto?.[id]??s.geld)}</em><span class="bes">${!p.on||!p.in?'<small>nicht da</small>':''}${s.knast?'<small>im Gefängnis</small>':''}${l.map(i=>`<i class="${g.feld[i].hyp?'h':''}" style="background:linear-gradient(${GF[FELDER[i].a]})"></i>`).join('')}</span></button>`},
+  return `<button class="spk ${an&&g.ph!=='ende'?'an':''} ${s.tot?'tot':''}" data-dlg="spieler" data-wer="${id}" style="--f:${sf(id)}">${face(p.f)}<b>${e(p.name)}</b><em data-geld="${id}">${s.tot?'pleite':eu(konto?.[id]??s.geld)}</em><span class="bes">${!p.on||!p.in?'<small>nicht da</small>':''}${s.knast?'<small>im Gefängnis</small>':''}${l.map(i=>`<i class="${g.feld[i].hyp?'h':''}" style="background:linear-gradient(${GF[FELDER[i].a]})"></i>`).join('')}</span></button>`},
  // Beim Rollen verdeckt, danach springt die Summe über den Würfeln auf und bleibt, bis die Figur angekommen ist
  unterwegs(g){const a=g.an,w=a.w;return `${w?`<div class="summe ${Zug.wuerfel?'':'da'}"><b>${Zug.wuerfel?'':w[0]+w[1]}</b></div><div id="wurf" class="wurf"><img src="${B('w0'+w[0])}" alt="${w[0]}"><img src="${B('w1'+w[1])}" alt="${w[1]}"></div>`:''}<h2>${!w?spn(a.id):Zug.wuerfel?duo(a.id,'würfelst','würfelt'):`${duo(a.id,'hast','hat')} ${w[0]+w[1]} gewürfelt${w[0]===w[1]?', Pasch!':''}`}</h2>`},
  // Bleibt auch nach dem Laufen stehen, solange derselbe Zug läuft
@@ -234,8 +234,8 @@ function rueckblick(r){
  const w=r.wer,V=r.v,n=V.length,hoch=Math.max(1000,...V.flatMap(z=>z.slice(1))),st=[200,250,500,1000,2000,2500,5000,10000].find(s=>hoch/s<=5)||20000,oben=Math.ceil(hoch/st)*st,X=i=>96+i*(664/(n-1)),Y=v=>250-v/oben*225,nm=id=>e(w.find(p=>p.id===id)?.n||'Jemand'),ort=(f,t,b,z)=>`<div class="rk"><img src="${B(FELDER[f].bild)}" alt=""><small>${t}</small><b>${b}</b><span>${z}</span></div>`,a=r.top[0],m=r.max;
  return `<div class="rh" data-rzu></div><div class="rw" role="dialog" aria-label="Rückblick"><div class="dk"><h2>Rückblick</h2><button data-rzu aria-label="Schließen">✕</button></div>
  <div class="rz">${a?ort(a.f,'Bestes Feld',e(FELDER[a.f].n),`brachte ${eu(a.b)} Miete`):''}${m?ort(m.f,'Höchste Miete',eu(m.b),`${nm(m.von)} an ${nm(m.an)}, ${e(FELDER[m.f].n)}${m.h===5?' mit Hotel':m.h?` mit ${m.h===1?'1 Haus':m.h+' Häusern'}`:''}`):''}<div class="rk ohne"><small>Gespielt</small><b>${r.r===1?'1 Runde':r.r+' Runden'}</b>${r.top.slice(1).map(q=>`<span>${e(FELDER[q.f].n)}: ${eu(q.b)} Miete</span>`).join('')}</div></div>
- <h3>Vermögen im Lauf der Partie</h3><svg class="rv" viewBox="0 0 780 285" role="img" aria-label="Vermögen je Runde">${Array.from({length:Math.round(oben/st)+1},(_,k)=>`<path d="M96 ${Y(k*st)}H760" class="gl"/><text x="86" y="${Y(k*st)+5}" text-anchor="end">${zahl(k*st)}</text>`).join('')}<text x="96" y="277">Runde ${V[0][0]}</text><text x="760" y="277" text-anchor="end">Runde ${V[n-1][0]}</text>${w.map((p,j)=>{const tot=V.findIndex((z,i)=>i&&!z[j+1]),l=tot<0?V:V.slice(0,tot+1);return `<polyline points="${l.map((z,i)=>X(i).toFixed(1)+','+Y(z[j+1]).toFixed(1)).join(' ')}" stroke="${SF[j]}"/><circle cx="${X(l.length-1)}" cy="${Y(l.at(-1)[j+1])}" r="6" fill="${SF[j]}"/>`}).join('')}</svg>
- <ul class="rl">${w.map((p,j)=>`<li style="--f:${SF[j]}">${face(p.f)}<b>${e(p.n)}</b><span>${V[n-1][j+1]?eu(Math.round(V[n-1][j+1])):'pleite'}</span></li>`).join('')}</ul></div>`}
+ <h3>Vermögen im Lauf der Partie</h3><svg class="rv" viewBox="0 0 780 285" role="img" aria-label="Vermögen je Runde">${Array.from({length:Math.round(oben/st)+1},(_,k)=>`<path d="M96 ${Y(k*st)}H760" class="gl"/><text x="86" y="${Y(k*st)+5}" text-anchor="end">${zahl(k*st)}</text>`).join('')}<text x="96" y="277">Runde ${V[0][0]}</text><text x="760" y="277" text-anchor="end">Runde ${V[n-1][0]}</text>${w.map((p,j)=>{const tot=V.findIndex((z,i)=>i&&!z[j+1]),l=tot<0?V:V.slice(0,tot+1);return `<polyline points="${l.map((z,i)=>X(i).toFixed(1)+','+Y(z[j+1]).toFixed(1)).join(' ')}" stroke="${FIG.farbe(p.f)}"/><circle cx="${X(l.length-1)}" cy="${Y(l.at(-1)[j+1])}" r="6" fill="${FIG.farbe(p.f)}"/>`}).join('')}</svg>
+ <ul class="rl">${w.map((p,j)=>`<li style="--f:${FIG.farbe(p.f)}">${face(p.f)}<b>${e(p.n)}</b><span>${V[n-1][j+1]?eu(Math.round(V[n-1][j+1])):'pleite'}</span></li>`).join('')}</ul></div>`}
 const KRONE='<svg viewBox="0 0 120 90"><path d="M8 24l26 22L60 8l26 38 26-22-10 52H18Z" fill="#ffd23f"/><path d="M60 8l26 38 26-22-10 52H60Z" fill="#f5a916"/><path d="M18 80h84v8H18Z" fill="#ffd23f"/><circle cx="60" cy="58" r="8" fill="#e5483f"/><circle cx="34" cy="60" r="5" fill="#4fbcff"/><circle cx="86" cy="60" r="5" fill="#4fbcff"/></svg>';
 // Bühne in den Bildschirm einpassen
 function passend(){const b=document.querySelector('.buehne');if(!b)return;const n=eng();

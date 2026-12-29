@@ -95,31 +95,29 @@ function qrBild(c){
 document.body.insertAdjacentHTML('beforeend','<dialog id="qr" aria-label="QR-Code"></dialog>');
 $('qr').addEventListener('click',ev=>{if(ev.target.id==='qr'||ev.target.closest('button'))$('qr').close()});
 const KRONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18L22 7l-5.500 4L12 4.500 7.500 11 2 7z"/></svg>';
-// Reiter im Editor: Teil, Beschriftung und darunter eine zweite Auswahl, als Farben oder als Wörter
-const REITER=[['ha','Haut','bg'],['fr','Haare','hf'],['ge','Gesicht','ba'],['kl','Kleidung','kf'],['ko','Kopf','br']];
+const PFEILE=[['fr','Haare'],['ge','Gesicht'],['ex','Extra']],PFEIL=x=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let ed=null;
 document.body.insertAdjacentHTML('beforeend','<dialog id="editor" aria-label="Figur bearbeiten"></dialog>');
-function editor(){const f=ich()?.f;ed={t:FIG.teile(f>9?f:FIG.eigene()),r:'fr',n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
+function editor(){const f=ich()?.f;ed={t:FIG.teile(f!=null?f:FIG.eigene()),n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
 function edZeige(){
- const t=ed.t,d=$('editor'),zwei=REITER.find(x=>x[0]===ed.r)[2],feld=(k,i,x='')=>`<button data-k="${k}" data-i="${i}" aria-pressed="${t[k]===i}" aria-label="${FIG.NAMEN[k][i]}"${x}>`;
- d.innerHTML=`<div class="ed-l"><div class="ed-b">${face(FIG.code(t))}</div><label>Name<input id="ed-n" maxlength="16" autocomplete="off" value="${e(ed.n)}"></label></div>
- <div class="ed-r"><div class="ed-t" role="group" aria-label="Was ändern?">${REITER.map(([k,x])=>`<button data-r="${k}" aria-pressed="${ed.r===k}">${x}</button>`).join('')}</div>
- <div class="ed-w n${FIG.NAMEN[ed.r].length}">${FIG.NAMEN[ed.r].map((_,i)=>`${feld(ed.r,i)}${face(FIG.code({...t,[ed.r]:i}))}</button>`).join('')}</div>
- <div class="ed-f ${FIG.FARBEN[zwei]?'':'wort'}" role="group" aria-label="${{bg:'Hintergrund',hf:'Haarfarbe',ba:'Bart',kf:'Farbe',br:'Brille'}[zwei]}">${zwei==='bg'?'<span>Hintergrund</span>':''}${FIG.NAMEN[zwei].map((n,i)=>FIG.FARBEN[zwei]?`${feld(zwei,i,` style="--f:${FIG.FARBEN[zwei][i]}"`)}</button>`:`${feld(zwei,i)}${n}</button>`).join('')}</div>
- <div class="ed-k"><button data-z>Zufall</button><button data-ab>Abbrechen</button><button data-ok class="blau">Speichern</button></div></div>`;
+ const t=ed.t,punkte=(k,x)=>`<div class="ed-f" role="group" aria-label="${x}"><b>${x}</b>${FIG.NAMEN[k].map((n,i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${t[k]===i}" aria-label="${n}" style="--f:${FIG.FARBEN[k][i]}"></button>`).join('')}</div>`;
+ $('editor').innerHTML=`<div class="ed-b">${face(FIG.code(t))}</div><div class="ed-r">${role?`<label>Name<input id="ed-n" maxlength="16" autocomplete="off" value="${e(ed.n)}"></label>`:''}
+ ${PFEILE.map(([k,x])=>`<div class="ed-z"><button data-k="${k}" data-s="-1" aria-label="${x} zurück">${PFEIL(-1)}</button><span aria-live="polite"><small>${x}</small>${FIG.NAMEN[k][t[k]]}</span><button data-k="${k}" data-s="1" aria-label="${x} weiter">${PFEIL(1)}</button></div>`).join('')}
+ ${punkte('ha','Haut')}${punkte('hf','Haarfarbe')}
+ <div class="ed-k"><button data-z>Zufall</button><button data-ok class="blau">Speichern</button></div></div>`;
 }
 $('editor').addEventListener('input',ev=>{if(ev.target.id==='ed-n')ed.n=ev.target.value});
 $('editor').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='ed-n'){ev.preventDefault();edFertig()}});
 $('editor').addEventListener('click',ev=>{
  if(ev.target.id==='editor')return $('editor').close();
  const b=ev.target.closest('button'),d=b?.dataset;if(!b)return;
- if('ok'in d)return edFertig();if('ab'in d)return $('editor').close();
- if('z'in d)ed.t=FIG.teile(FIG.zufall());else if(d.r)ed.r=d.r;else ed.t[d.k]=+d.i;
- const w='z'in d?'[data-z]':d.r?`[data-r="${d.r}"]`:`[data-k="${d.k}"][data-i="${d.i}"]`;edZeige();$('editor').querySelector(w)?.focus({preventScroll:true});
+ if('ok'in d)return edFertig();
+ if('z'in d)ed.t=FIG.teile(FIG.zufall(ed.t.fa));else if(d.s){const n=FIG.MASS[d.k];ed.t[d.k]=(ed.t[d.k]+ +d.s+n)%n}else ed.t[d.k]=+d.i;
+ const w='z'in d?'[data-z]':d.s?`[data-k="${d.k}"][data-s="${d.s}"]`:`[data-k="${d.k}"][data-i="${d.i}"]`;edZeige();$('editor').querySelector(w)?.focus({preventScroll:true});
 });
 function edFertig(){
- const f=FIG.eigene(FIG.code(ed.t)),v=clip(ed.n,16);if(v)store.set('name',v);$('editor').close();
- if(H){const p=P(me);if(p){p.f=f;if(v)rename(p,v);push()}}else if(role)hello();else{const x=$('name');if(x&&v)x.value=v}
+ const f=FIG.eigene(FIG.code(ed.t)),v=role?clip(ed.n,16):'';if(v)store.set('name',v);$('editor').close();
+ if(H){const p=P(me);if(p){p.f=FIG.mit(f,FIG.nr(p.f));if(v)rename(p,v);push()}}else if(role)hello();else{const x=$('name');if(x&&v)x.value=v}
  draw();
 }
 starte({

@@ -5,7 +5,7 @@
 - Bots kommen in der Lobby dazu. Ein Spiel nimmt sie auf, wenn es in `spiele.js` `bots:true` hat und in `spiel.js` eine Funktion `bot()`, die jede Sekunde beim Admin läuft.
 - `gemeinsam/huelle.js`: Verbindung zwischen Lobby und Spiel, muss in jedem Spiel zuerst geladen werden.
 - `gemeinsam/lokal.js`: Spiel an einem Gerät (`?lokal`), ohne Verbindung. Ein Spiel macht mit, wenn es in `spiele.js` `lokal:true` hat und in `spiel.js` eine Funktion `lokal(g)`, die sagt, wer gerade dran ist.
-- `gemeinsam/figuren.js`: Figuren der Spieler, flache Porträts aus zehn Teilen (Haut, Frisur, Haarfarbe, Gesicht, Bart, Brille, Kleidung, Farbe, Kopfbedeckung, Hintergrund). Bearbeitet werden sie im Editor der Lobby (`lobby.js`).
+- `gemeinsam/figuren.js`: Figuren der Spieler (Haare, Gesicht, Extra, Haut, Haarfarbe) und die zehn Spielerfarben. In der Lobby hat jeder eine eigene Farbe, sie steckt in `p.f`. Bearbeitet werden Figuren im Editor der Lobby (`lobby.js`).
 - `gemeinsam/kern.js`, `gemeinsam/stil.css`: Grundgerüst für Lobby und Spiele. Higher or Lower und Song-Quiz haben ein eigenes.
 - Nach Änderungen die Versionsnummer `?v=` in den HTML-Dateien erhöhen, sonst zeigt der Browser bis zu 10 Minuten den alten Stand.
 

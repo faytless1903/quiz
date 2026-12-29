@@ -77,7 +77,9 @@ function connect(room,on){
 /* ---------- Spielleitung (nur beim Admin) ---------- */
 const free=(name,id)=>{let n=name,i=2;while(H.pl.some(p=>p.id!==id&&p.name===n))n=name.slice(0,13)+' '+i++;return n};
 function rename(p,name){name=clip(name,16);if(!name||name===p.raw)return false;p.raw=name;p.name=free(name,p.id);return true}
-function addPlayer(id,name,f){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,plus:0,in:false,on:true,weg:false,n:0,at:Date.now(),f:FIG.gut(f)>9?f:figur(id,H.pl)})}
+function addPlayer(id,name,f){name=clip(name,16)||'Gast';H.pl.push({id,raw:name,name:free(name,id),pts:0,plus:0,in:false,on:true,weg:false,n:0,at:Date.now(),f:FIG.gut(f)>9?eigenFarbe(f,H.pl):figur(id,H.pl)})}
+// Jeder in der Lobby hat eine eigene Spielerfarbe: die gewohnte, wenn sie frei ist, sonst die nächste freie
+const eigenFarbe=(f,pl)=>pl.some(p=>FIG.nr(p.f)===FIG.nr(f))?FIG.mit(f,freieFarbe(pl)):f;
 function loadCfg(){const o=store.get('cfg')||{},c={};for(const f of G.opts)c[f.k]=f.a.some(x=>x[0]===o[f.k])?o[f.k]:f.d;c.cat=G.cats?.some(x=>x.id===o.cat)?o.cat:'*';return c}
 function newRoom(name,cfg){role='host';code=Q?Q.code:rid(5);H={code,lauf:Q?.lauf,phase:'lobby',cfg,pl:[],rd:0,z:0,g:null,end:0};addPlayer(me,name,IST_LOBBY?FIG.eigene():null);if(Q&&G.bot)for(const b of Q.bots(G.max||10)){addPlayer(b.id,b.name);H.pl.at(-1).bot=true}setHash(code);claim();link();push()}
 // Neue Frage: Wer inzwischen dazugekommen ist, spielt ab jetzt mit
@@ -126,7 +128,7 @@ function hostMsg(m){
  if(m.t==='hi'&&m.id){let p=P(m.id);
   if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
    if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name,IST_LOBBY?m.f:null);push();return}
-  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9&&m.f!==p.f){p.f=m.f;ren=true}if(IST_LOBBY&&G.hi(p,m))ren=true;if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
+  p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9){const f=FIG.mit(m.f,FIG.nr(p.f));if(f!==p.f){p.f=f;ren=true}}if(IST_LOBBY&&G.hi(p,m))ren=true;if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
  else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
