@@ -24,7 +24,9 @@ function strahl(f,v,l,wer,weg){
  const n=l.length,ab=Math.min(13,88/Math.max(1,n-1)),p=l.map(x=>({...x,x:X(x.v)})).sort((q,r)=>q.x-r.x);p.forEach((q,i)=>q.lx=i?Math.max(q.x,p[i-1].lx+ab):q.x);
  for(let i=n-1;i>=0;i--)p[i].lx=Math.min(p[i].lx,i===n-1?94:p[i+1].lx-ab);
  const reihe=[...l].sort((q,r)=>r.d-q.d),st=Math.min(.4,2/Math.max(1,n)),ende=n*st+.35,ton=x=>`animation-delay:${x.toFixed(2)}s`;
- return `<div class="strahl" style="--ende:${ende.toFixed(2)}s"><div class="oben"><div class="flagge" style="left:${X(v)}%;${ton(ende)}"><div><small>Richtig ist</small><b>${f.ca?'ca. ':''}${e(wert(f,v))}</b></div></div></div>
+ // Nah am Rand rückt das Schild zur Mitte, sonst ragen lange Zahlen aus dem Bild
+ const xv=X(v),rand=xv>75?(75-xv)*1.9:xv<25?(25-xv)*1.9:0;
+ return `<div class="strahl" style="--ende:${ende.toFixed(2)}s"><div class="oben"><div class="flagge" style="left:${X(v)}%;${ton(ende)}"><div${rand?` style="transform:translateX(${rand.toFixed(1)}%)"`:''}><small>Richtig ist</small><b>${f.ca?'ca. ':''}${e(wert(f,v))}</b></div></div></div>
  <div class="linie"><i class="band" style="left:${X(band[0])}%;width:${X(band[1])-X(band[0])}%;${ton(ende)}"></i></div>
  <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">${p.map(q=>`<path d="M${q.x} 0L${q.lx} 20" style="${ton(reihe.findIndex(r=>r.v===q.v)*st)}"/>`).join('')}</svg>
  <div class="tipps">${p.map(q=>`<div class="tp ${q.platz===1?'sieg':''}" style="left:${q.lx}%;width:${Math.max(ab,9)}%;${ton(reihe.findIndex(r=>r.v===q.v)*st)}"><span class="koepfe">${wer(q).map(m=>face(m.f)).join('')}</span><b>${e(wert(f,q.v))}</b><small>${e(wer(q).map(m=>m.name).join(', '))}</small><em>${q.pkt?'+'+q.pkt:'0'}</em></div>`).join('')}</div></div>`;
