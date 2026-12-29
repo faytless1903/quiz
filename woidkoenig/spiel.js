@@ -140,13 +140,13 @@ starte({
   if(altNr!==g.nr+'-'+S.rd){altNr=g.nr+'-'+S.rd;if(['aukt','handel','ende'].includes(g.ph)||LOKAL)ui.dlg=null;ui.sure=ui.rueck=0;if(dran)ui.gross=null}
   const zieht=Zug.laeuft,frei=dran&&!zieht&&!offen,konto=zieht&&Zug.konto?Zug.konto:null;
   const leute=(a,b)=>g.reihe.slice(a,b).map(id=>this.spieler(g,id,konto)).join(''),halb=eng()?6:3;
-  return `<div class="wk ${eng()?'eng':''}"><div class="buehne"><div class="kz">${eng()?zurueck():zurueck(undefined,'')}</div><div class="sz">${S.left&&!zieht?ZEITBALKEN+chipZeit():''}</div>
+  return `<div class="wk ${eng()?'eng':''}"><div class="buehne"><div class="kz">${eng()?zurueck():''}</div><div class="sz">${S.left&&!zieht?ZEITBALKEN+chipZeit():''}</div>
   <div class="fenster" id="fenster"><div class="bk"><div id="brett" data-fest></div></div></div>
   <div class="leute li n${g.reihe.length}">${leute(0,halb)}</div><div class="leute re">${leute(halb,6)}</div>
   <div class="mitte ${zieht?'zieht':''}">${zieht?this.unterwegs(g):this.mitte(g,mein,dran,frei)}</div>
   <div class="log" aria-label="Verlauf"><b>Zuletzt</b>${(zieht?g.log.filter(l=>l.z<g.zug):g.log).slice(-4).map(l=>`<p>${l.id?`<b>${spn(l.id)}</b> `:''}${e(l.t)}${l.wen?` <b>${spn(l.wen)}</b>`:''}</p>`).join('')}${g.jackpot?`<p class="topf">Topf bei Frei Parken: <b>${eu(g.topf)}</b></p>`:''}</div>
   <div class="tun">${mein?`<button class="kn d" data-dlg="karten">Karten & Bauen</button><button class="kn d" data-dlg="handel" ${this.darfHandeln(g)&&frei?'':'disabled'}>Handeln</button>`:''}${role==='host'&&!LOKAL&&!dran&&g.am&&!zieht&&!S.pl.find(p=>p.id===g.am)?.bot?'<button id="b-weiter" class="kn k">Zug überspringen</button>':''}</div>
-  ${ui.dlg?this.dialog(g,mein,frei):''}<div id="blasen" data-fest></div></div>${eng()?'':ecke()}${ui.gross!=null?this.gross():''}</div>`},
+  ${ui.dlg?this.dialog(g,mein,frei):''}<div id="blasen" data-fest></div></div>${eng()?'':zurueck().replace('class="zur"','class="zur fest"')}${ui.gross!=null?this.gross():''}</div>`},
  darfHandeln:g=>g.am===me&&['wurf','zug','kauf','schuld'].includes(g.ph)&&g.angebote<5&&W.lebt(g).length>1,
  spieler(g,id,konto){
   const p=S.pl.find(x=>x.id===id)||{name:'?',f:0,on:false},s=g.sp[id],l=W.besitz(g,id).sort((a,b)=>a-b),an=(g.am??W.jetzt(g))===id;

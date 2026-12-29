@@ -92,16 +92,25 @@ ul.kurz{margin:0;padding:12px 0 0 20px;border-top:2px solid var(--line);display:
 @media(max-aspect-ratio:1/1){.tvl{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.tvcode{grid-row:auto;height:60vh}}
 @media(max-width:800px){.raum>section:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.raum>section:first-child>*{grid-column:1/-1}.raum>section:first-child:has(>#b-bot)>.zeile{grid-column:1}.raum>section:first-child>.who{order:1}.raum>section:first-child>.wechsel{order:2}.raum>section:first-child>#b-bot{grid-column:2;width:auto;min-height:42px;margin:14px 0 4px;padding:6px 16px;font-size:16px}.raum>section:first-child:has(>#b-bot)>.zeile{margin-top:14px}}
 .kurzt{display:none}@media(max-width:800px){.lang{display:none}.kurzt{display:inline}.bar:has(.ecke){gap:8px 6px!important}.bar .ecke>button{width:42px;margin:0!important}.bar:has(.ecke) h1{font-size:26px}.bar:has(.ecke) #b-quit{padding:8px 10px;font-size:15px}}
+/* Spieleabend und passende Spiele */
+.wahl .zeile{margin:0;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}.wahl .zeile h2{flex:1 1 auto}.wahl .zeile button{min-height:42px;padding:6px 16px}
+.unpass{opacity:.42}.unpass .kz b{color:#ffd76a}.unpass:hover,.unpass.an{opacity:1}
+.nr{position:absolute;z-index:1;left:7px;top:7px;min-width:36px;height:36px;border-radius:50%;background:#fff;color:#12357f;display:grid;place-items:center;font:800 20px/1 Outfit,sans-serif;box-shadow:0 2px 8px #0007}
+.astr .spiel-k small{color:#a9c3f7;font-size:.82em;font-weight:700;overflow-wrap:anywhere;white-space:normal}.astr .an small{color:#fff}.astr .war{opacity:.62}
+.atab{width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:700;font-size:18px}.atab th{color:var(--soft);font-size:15px;text-align:center;padding:0 8px}.atab th:first-child{text-align:left;font:800 22px/1.2 Outfit,sans-serif;color:#fff;padding-left:2px}
+.atab td{background:var(--deep);padding:5px 8px;text-align:center}.atab td:first-child{border-radius:12px 0 0 12px;width:52px;padding-left:14px}.atab td:last-child{border-radius:0 12px 12px 0}.atab td:nth-child(2){width:48px;padding:5px 0}.atab .av{width:36px;height:36px;display:block}.atab .nm{text-align:left;overflow-wrap:anywhere}.atab .sp{width:46px;color:var(--soft)}.atab .su{width:86px;font:800 24px/1 Outfit,sans-serif;color:#ffd76a}.atab .ich td{background:#17408f}.atab .aus{opacity:.5}
+.los #b-ueber,.los #b-planweg{background:var(--bg)}
+@media(max-width:800px){.wahl .zeile h2{flex-basis:100%}.nr{min-width:30px;height:30px;font-size:17px;left:5px;top:5px}.atab .sp{display:none}.atab{font-size:16px}.los:has(#b-ueber,#b-planweg) .go{width:auto;flex:1}.los:has(#b-planweg) p{flex-basis:100%}.los:has(#b-planweg) p span{display:block;font-size:14px}}
 </style>
 </head>
 <body>
-<script src="gemeinsam/huelle.js?v=20"></script>
+<script src="gemeinsam/huelle.js?v=21"></script>
 <script src="gemeinsam/anleitung.js?v=13"></script>
 <script src="gemeinsam/figuren.js?v=1"></script>
 <script src="gemeinsam/ton.js?v=9"></script>
 <script src="gemeinsam/kern.js?v=26"></script>
 <script src="spiele.js?v=27"></script>
 <script src="gemeinsam/qr.js?v=1"></script>
-<script src="lobby.js?v=29"></script>
+<script src="lobby.js?v=30"></script>
 </body>
 </html>

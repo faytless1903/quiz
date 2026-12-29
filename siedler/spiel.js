@@ -60,7 +60,7 @@ starte({
   if(ui.nr!==g.an?.nr){ui.nr=g.an?.nr;ui.nochmal=0;if(g.an||ui.sicht==='gegen')ui.sicht=null}
   const wurf=S.rd+'-'+g.wnr;if(gesehen&&gesehen.wurf!==wurf&&g.ertr?.[me]){noch={...g.ertr[me]};nochBis=Date.now()+5000;setTimeout(()=>{if(Date.now()>=nochBis&&R.summe({...R.leer(),...noch})){noch={};draw()}},5050)}
   this.frisch(g);const w=this.wahl(g,frei),t=this.tisch(g,i,mein,dran,frei&&dran,frei);
-  return `<div class="sied ${g.sr?'sr':''} ${g.see?'see':''}"><div class="links"><div class="oben">${zurueck('Lobby')}${S.left?`<div class="sz">${ZEITBALKEN}${chipZeit()}</div>`:''}<h1 class="stand ${dran||g.soll[me]?'ich':''}">${this.stand(g,mein,dran)}</h1></div>
+  return `<div class="sied ${g.sr?'sr':''} ${g.see?'see':''}"><div class="links"><div class="oben">${zurueck()}${S.left?`<div class="sz">${ZEITBALKEN}${chipZeit()}</div>`:''}<h1 class="stand ${dran||g.soll[me]?'ich':''}">${this.stand(g,mein,dran)}</h1></div>
   <div class="leute" style="--l:${g.reihe.length}">${g.reihe.map((id,c)=>this.spieler(g,id,c)).join('')}</div>${i?.info?.t?`<p class="info">${this.meldung(i.info)}</p>`:''}${this.verlauf(g)}</div>
   <div class="mitte">${g.sr?this.barbaren(g):''}<div class="brett">${this.brett(g,w)}${this.wurf(g)}${i&&ui.karte?this.spielen(g,i,frei&&dran):i&&ui.fk?this.fkFenster(g,i,frei&&dran):dran&&g.ph==='spion'?this.spion(g,frei):t?`<div class="tisch">${t}</div>`:''}</div>${i?this.hand(g,i,dran):TV?'':'<p class="note">Diese Partie läuft schon. Du kannst zuschauen.</p>'}</div>
   <div class="rechts">${this.rechts(g,i,dran,frei&&dran)}</div></div>`},

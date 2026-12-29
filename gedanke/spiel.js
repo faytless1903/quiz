@@ -29,9 +29,9 @@ starte({
   const g=H.g;g.res=g.teams.map(t=>{
    const w=t.map(i=>g.wort[i]).filter(Boolean),m=Math.max(0,...w.map(a=>w.filter(b=>gleich(a,b)).length));
    return m===t.length?100:m>1?50:0});
-  g.teams.forEach((t,k)=>t.forEach(i=>punkte(P(i),g.res[k])));phase('aufl',0)},
+  g.echt=[...g.res];g.teams.forEach((t,k)=>t.forEach(i=>punkte(P(i),g.res[k])));phase('aufl',0)},
  // Der Admin kann ein Ergebnis umdrehen, etwa bei zwei Schreibweisen oder einem Wort, das nicht passt
- dreh(k){const g=H.g;if(g?.ph!=='aufl'||!g.teams[k])return;const neu=g.res[k]?0:100,d=neu-g.res[k];g.res[k]=neu;g.teams[k].forEach(i=>punkte(P(i),d));push()},
+ dreh(k){const g=H.g;if(g?.ph!=='aufl'||!g.teams[k])return;const neu=g.res[k]?0:g.echt[k]||100,d=neu-g.res[k];g.res[k]=neu;g.teams[k].forEach(i=>punkte(P(i),d));push()},
  act(p,a){
   const g=H.g;
   if(g.ph==='team'){const z=a.team;delete g.wahl[p.id];if(Number.isInteger(z)&&z>=0&&z<this.zahlTeams()&&Object.values(g.wahl).filter(x=>x===z).length<2)g.wahl[p.id]=z;return}

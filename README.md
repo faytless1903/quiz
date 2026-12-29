@@ -9,6 +9,14 @@
 - `gemeinsam/kern.js`, `gemeinsam/stil.css`: Grundgerüst für Lobby und Spiele. Higher or Lower und Song-Quiz haben ein eigenes.
 - Nach Änderungen die Versionsnummer `?v=` in den HTML-Dateien erhöhen, sonst zeigt der Browser bis zu 10 Minuten den alten Stand.
 
+## Prüfen und veröffentlichen
+
+`sh pruefung/veroeffentlichen.sh "Was sich geändert hat"` holt den neuesten Stand, startet alle Spiele mit vier simulierten Leuten und veröffentlicht nur, wenn die Prüfung keine Fehler findet. Nur prüfen: `python3 pruefung/pruefen.py`, einzelne Spiele: `python3 pruefung/pruefen.py siedler,schach`.
+
+## Spieleabend
+
+Der Admin stellt in der Lobby 2 bis 8 Spiele zusammen (`H.abend` in `lobby.js`). Jedes Spiel meldet die Plätze über `siegMelden()` in `gemeinsam/huelle.js`, es zählt die erste Runde. Platz 1 bringt 5 Punkte, 2 bringt 3, 3 bringt 2, alle anderen 1 (`PLATZ`).
+
 ## Keine Wiederholungen
 
 Was schon gespielt wurde, merkt sich jeder Browser unter `seen` (`ziehe()` in `kern.js`). Neues kommt immer zuerst, danach das, was am längsten her ist. Am Ende einer Partie schickt der Admin die gespielten Fragen als `sn` mit, damit auch alle Mitspieler sie sich merken.

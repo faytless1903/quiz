@@ -30,12 +30,13 @@ html{background:#000}#app.app,#app{min-height:100dvh}
 @media(max-width:899px){.neu{place-items:end center;padding:0 0 calc(72px + var(--safe-b))}.neu .dlg{animation:none;max-height:calc(100dvh - 90px)}.hinten{place-items:start center;padding-top:16px}.acts button{font-size:12px}.ingame #nav{display:none}#ng .chips button{padding:0 3px;font-size:13px}}
 /* Regeln und Vollbild stehen am PC oben rechts wie in allen Spielen, sonst in der Leiste */
 .mbox{display:none}
-@media(min-width:900px) and (min-height:501px){.mbox{position:fixed}#nav #b-regeln,#nav .fs.can{display:none}.mbox>button{background:var(--up);border-radius:14px}.right{padding-top:calc(var(--et) + 50px)}}
+@media(min-width:900px) and (min-height:501px){.mbox{position:fixed}#nav #b-regeln,#nav .fs.can{display:none}.mbox>.frag.frag{margin-right:58px!important}.mbox>button{background:var(--up);border-radius:14px}.right{padding-top:calc(var(--et) + 50px)}}
+@media(min-width:1181px) and (min-height:501px){#nav,.ingame #nav{padding-top:calc(var(--et) + 70px)}#nav #b-exit{position:fixed;left:clamp(14px,2.6vw,48px);top:var(--et);height:50px;background:#fff;color:#12357f;border-radius:14px;font-size:18px;gap:10px;width:150px;padding:6px 0;justify-content:center;z-index:30}#nav #b-exit:hover{background:#fff}}
 @media(max-width:899px),(max-height:500px){.mbox{display:none!important}}
 </style>
 </head>
 <body>
-<script src="../gemeinsam/huelle.js?v=20"></script>
+<script src="../gemeinsam/huelle.js?v=21"></script>
 <script src="../spiele.js?v=27"></script>
 <script src="../gemeinsam/anleitung.js?v=13"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>

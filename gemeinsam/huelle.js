@@ -4,7 +4,7 @@ const IST_LOBBY=document.documentElement.hasAttribute('data-lobby'),LOKAL=!IST_L
 const Q=IST_LOBBY?null:(()=>{try{return parent!==window&&parent.LOBBY||null}catch{return null}})();
 // TV: Fernseher-Ansicht (?tv). Schaut nur zu, belegt keinen Platz, sendet keine Eingaben und speichert nichts.
 const TV=IST_LOBBY?location.search==='?tv':!!Q?.tv;
-if(TV)document.documentElement.classList.add('tv');
+if(TV)document.documentElement.classList.add('tv');if(LOKAL)document.documentElement.classList.add('ort-lokal');
 const tvText=h=>h.replace(/Du bist ab (?:der|dem) nächsten [^.<"]*dabei\.?/g,'');       // Hinweise an Mitspieler, die am Fernseher keinen Sinn ergeben
 if(!IST_LOBBY&&!Q&&!LOKAL)location.replace('../');       // Spiele gibt es nur noch über die Lobby
 let fort=false;                                          // fort: Dieser Mitspieler ist gerade auf dem Weg zurück in die Lobby
@@ -55,9 +55,11 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:800px){#endbox{padding:22px;border-radius:22px;font-size:17px}#endbox h2{font-size:27px}}</style>`);
 // Warteraum für Mitspieler, während der Admin das Spiel einstellt
 const warteraum=(titel,regeln,liste,extra='')=>`<div class="wrap"><div class="bar">${zurueck()}<h1>${titel}</h1></div><div class="lobby"><section><h2>So geht’s</h2>${regeln}</section><section>${extra}<p class="bad">Gleich geht’s los. Der Admin stellt das Spiel gerade ein.</p>${liste}</section></div></div>`;
-// Sieger an die Lobby melden, einmal pro Runde. Allein oder bei komplettem Gleichstand gewinnt niemand.
+// Sieger und Plätze an die Lobby melden, einmal pro Runde. Die Plätze zählen beim Spieleabend.
+// Allein oder bei komplettem Gleichstand gewinnt niemand.
 function siegMelden(H,leute,wert){
   if(!Q||H.siegRd===H.rd)return;H.siegRd=H.rd;
+  Q.rang?.(leute.map(p=>({id:p.id,platz:1+leute.filter(q=>wert(q)>wert(p)).length})),Q.lauf);
   const best=Math.max(...leute.map(wert)),w=leute.filter(p=>wert(p)===best);
   if(leute.length>1&&w.length<leute.length)Q.sieg(w.map(p=>p.id),Q.lauf+'-'+H.rd);
 }
@@ -77,6 +79,8 @@ function zeitZeig(da,ganz){           // Restzeit und Gesamtdauer in Millisekund
 /* ---------- Siegerehrung ---------- */
 // liste: nach Platz sortiert, je {bild,name,platz,text}. titel, name und text müssen schon sicheres HTML sein, bild kommt aus face(). knopf: Neue Runde oder Hinweis auf den Admin.
 function siegerehrung({kopf,titel,liste,knopf,mehr=''}){
+  // Beim Spieleabend geht es nach jedem Spiel mit dem Zwischenstand weiter
+  if(Q?.abend)knopf=knopf.replace(/<button id="b-(lobby|again)".*?<\/button>/,`<button id="b-abend" class="main">${Q.abend.letztes?'Zum Gesamtsieger':'Zum Zwischenstand'}</button>`).replace('Der Admin kann eine neue Runde starten.','Der Admin macht gleich weiter.');
   const top=[1,0,2].filter(i=>liste[i]),bunt=['#ffd23f','#ff7a66','#5bc0ff','#7ff0b0','#fff','#b69cff'];
   return `<div class="wrap ende ${mehr?'mitmehr':''}"><div class="bar">${kopf}</div><section class="ehrung ${liste.length>7?'voll':''}">
   <div class="konf" aria-hidden="true">${liste.length>1?Array.from({length:44},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${bunt[i%6]};animation-delay:${((i*13)%23/10).toFixed(1)}s;animation-duration:${(2.6+(i*7)%10/6).toFixed(2)}s;--d:${(i%2?1:-1)*(200+(i*53)%400)}deg"></i>`).join(''):''}</div>
@@ -85,7 +89,8 @@ function siegerehrung({kopf,titel,liste,knopf,mehr=''}){
   ${liste.length>3?`<ul class="rest">${liste.slice(3).map(p=>`<li><span>${p.platz}.</span>${p.bild}<b>${p.name}</b><small>${p.text}</small></li>`).join('')}</ul>`:''}
   <div class="nochmal">${knopf}</div></section>${mehr}</div>`;
 }
-if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
+document.addEventListener('click',ev=>{if(ev.target.closest?.('#b-abend')&&Q?.host){ev.stopPropagation();Q.zurLobby()}},true);
+document.head.insertAdjacentHTML('beforeend',`<style>
 .zl{flex:0 0 100%;order:100;height:12px;border-radius:9px;background:#0a2158;overflow:hidden}.zl.aus{visibility:hidden}
 .zl i{display:block;height:100%;border-radius:9px;background:#ffd76a;transform-origin:0 50%;transition:transform .2s linear}
 .sz{display:flex;gap:9px;align-items:center;order:0}.sz .zl{flex:1 1 0;order:0}@media(min-width:801px) and (max-height:800px){.zl{height:9px}.bar:has(.zl){row-gap:7px!important}}.knapp .zl i{background:#ff5c47}.knapp .zl{box-shadow:0 0 0 2px #ff5c4766}
@@ -157,7 +162,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px);width:166px}
 .mbox>button,.ecke>button{width:50px!important;height:50px;min-height:50px!important;padding:0!important;margin:0!important;order:0!important;flex:none}
 .wrap:has(>.bar .mbox,>.bar .ecke){padding-top:var(--et)!important}
-.bar:has(.mbox,.ecke){padding-right:clamp(0px,202px - (100vw - 100%)/2,202px);min-height:50px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + clamp(0px,404px - (100vw - 100%),202px));margin-right:calc(-1*clamp(0px,404px - (100vw - 100%),202px))}.tv .bar:has(.mbox)::before{content:'';height:50px;margin-right:-18px}
+.bar:has(.mbox,.ecke){padding-right:clamp(0px,202px - (100vw - 100%)/2,202px);min-height:50px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + clamp(0px,404px - (100vw - 100%),202px));margin-right:calc(-1*clamp(0px,404px - (100vw - 100%),202px))}
+/* „Zur Lobby“ steht ebenso überall an derselben Stelle oben links, ::before hält ihm in der Kopfzeile den Platz frei */
+.bar>.zur,.zur.fest{position:absolute;z-index:45;top:var(--et);left:clamp(14px,2.6vw,48px);height:50px;min-height:50px!important;margin:0!important}html:not(.ort-lokal) :is(.bar>.zur,.zur.fest,.oben .zur){width:150px;padding:6px 0!important;justify-content:center}
+.bar:has(>.zur)::before{content:'';height:50px;flex:0 0 clamp(0px,clamp(14px,2.6vw,48px) + 156px - (100vw - 100% - clamp(0px,404px - (100vw - 100%),202px))/2,204px)}.ort-lokal .bar:has(>.zur)::before{flex-basis:clamp(0px,clamp(14px,2.6vw,48px) + 170px - (100vw - 100% - clamp(0px,404px - (100vw - 100%),202px))/2,218px)}
+.tv .bar:has(.mbox)::before{flex-basis:0px;margin-right:-18px}
 }
 @media(min-width:801px) and (min-height:501px) and (max-height:800px){:root{--et:9px}}
 </style>`);
