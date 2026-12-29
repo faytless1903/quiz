@@ -14,7 +14,8 @@ function F40(){return FELDER.map((_,i)=>{const s=i/10|0,k=i%10;return s===0?(k?[
 function platz(i,j=0,m=1,haft){
  const{c,r,f}=FELDP[i];if(haft)return XY(c+.73+(m>1?.5*j/(m-1)-.25:0),r+1.12-(m>1?.5*j/(m-1)-.25:0));
  const rh=m>3?2:1,pr=Math.ceil(m/rh),z=m>3?j/pr|0:0,l=((j-z*pr)+.5)/pr,ti=1+D*(rh===1?.5:z?.76:.26);
- if(f==='rc'){const q=(j-(m-1)/2)*.24;return i===10?XY(c+1.75,r+1.38-q):i===30?XY(c+1.38+q,r+1.75):XY(c+1.79-q,r+1.79+q)}
+ if(f==='rc'){if(i%20===0&&m>3){const a=(j-(m-1)/2)*.34;return XY(c+1.8-Math.max(0,a),r+1.8-Math.max(0,-a))}   // Los und Frei Parken: um die Ecke herum am Gehweg entlang
+  const q=(j-(m-1)/2)*.24;return i===10?XY(c+1.75,r+1.38-q):i===30?XY(c+1.38+q,r+1.75):XY(c+1.79-q,r+1.79+q)}
  return f==='r'?XY(c+l,r+ti):XY(c+ti,r+l)}
 const FIGG=m=>m===1?50:m<=3?42:36;
 
@@ -57,7 +58,7 @@ const Zug={
  stelle(g,ausser){
   const el=$('figuren');if(!el)return;const da={};
   for(const id of g.reihe){const s=g.sp[id];if(s.tot){this.fig[id]?.remove();delete this.fig[id];continue}(da[s.pos+(s.knast?'k':'')]??=[]).push(id);
-   if(!this.fig[id]?.isConnected){const p=S.pl.find(p=>p.id===id),d=document.createElement('div');d.className='fg';d.innerHTML=`<svg class="fuss2" viewBox="0 0 50 24" aria-hidden="true"><ellipse cx="29" cy="13" rx="25" ry="10" fill="#0007"/></svg><img src="${B('figur'+FIG.nr(p?.f))}" alt="">`;el.append(d);this.fig[id]=d}}
+   if(!this.fig[id]?.isConnected){const p=S.pl.find(p=>p.id===id),d=document.createElement('div');d.className='fg';d.innerHTML=`<svg class="fuss2" viewBox="0 0 50 24" aria-hidden="true"><ellipse cx="29" cy="13" rx="25" ry="10" fill="#0007"/></svg><img src="bild/figur${FIG.nr(p?.f)}.webp?v=7" alt="">`;el.append(d);this.fig[id]=d}}
   for(const[k,l]of Object.entries(da))l.forEach((id,j)=>{if(id===ausser)return;const d=this.fig[id],m=l.length,gr=FIGG(m),[x,y]=platz(parseInt(k),j,m,k.endsWith('k'));this.setz(d,x,y,gr)});
   for(const id in this.fig)this.fig[id].classList.toggle('dran',id===(g.am??W.jetzt(g)))},
  setz(d,x,y,gr){d.style.width=d.style.height=gr+'px';d.style.transform=`translate(${(x-gr/2).toFixed(1)}px,${(y-gr*1.04).toFixed(1)}px)`;d.style.zIndex=y|0;d.xy=[x,y,gr]},
