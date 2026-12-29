@@ -151,13 +151,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .ecke{display:contents}.ecke.frei{display:flex;gap:8px;position:absolute;z-index:5;top:8px;right:12px}
 @media(max-width:800px){.ecke.frei~.anfang{padding-top:62px}}
+/* Die Kopfzeile lässt rechts Platz für die drei Knöpfe. 100% ist in padding die Breite der umgebenden Seite, daraus folgt ihr Abstand zum Fensterrand. Beim Zeitbalken ist 100% die Zeile ohne diesen Platz. */
 @media(min-width:801px) and (min-height:501px){
 :root{--et:14px}
 .mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px);width:166px}
-.einst,.ende{--max:1760px}
 .mbox>button,.ecke>button{width:50px!important;height:50px;min-height:50px!important;padding:0!important;margin:0!important;order:0!important;flex:none}
 .wrap:has(>.bar .mbox,>.bar .ecke){padding-top:var(--et)!important}
-.bar:has(.mbox,.ecke){--pr:clamp(0px,176px - (100vw - var(--max,1760px))/2,176px);padding-right:var(--pr);min-height:50px}.tv .bar:has(.mbox)::before{content:'';height:50px;margin-right:-18px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + var(--pr));margin-right:calc(-1*var(--pr))}
+.bar:has(.mbox,.ecke){padding-right:clamp(0px,202px - (100vw - 100%)/2,202px);min-height:50px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + clamp(0px,404px - (100vw - 100%),202px));margin-right:calc(-1*clamp(0px,404px - (100vw - 100%),202px))}.tv .bar:has(.mbox)::before{content:'';height:50px;margin-right:-18px}
 }
 @media(min-width:801px) and (min-height:501px) and (max-height:800px){:root{--et:9px}}
 </style>`);

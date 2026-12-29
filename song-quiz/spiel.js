@@ -232,8 +232,8 @@ addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me
 
 /* ---------- Ton ---------- */
 const STILL='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
-// Der gemeinsame Lautstärke-Knopf regelt hier auch die Musik
-window.tonNeu=()=>{const s=Klang.stand();au.volume=s.v;au.muted=s.aus||!s.v};tonNeu();
+// Der gemeinsame Lautstärke-Knopf regelt hier auch die Musik. Songs sind viel lauter als die Spieltöne: quadratisch und höchstens halb so laut, damit die unteren Stufen wirklich leise sind.
+window.tonNeu=()=>{const s=Klang.stand();au.volume=.5*s.v**2;au.muted=s.aus||!s.v};tonNeu();
 // Browser erlauben Ton erst nach einem Klick: der erste Klick gibt das Audio-Element frei
 function unlock(){
   if(ton)return;
