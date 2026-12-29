@@ -44,8 +44,8 @@ starte({
   g.tiefer=mix(frageZu(g.q).a.filter(x=>x.x>=60&&!da.has(x.t))).slice(0,4).map(x=>x.t);phase('plopp',6);
  },
  vorbei(){return H.g.reihe.filter(lebt).length<2},
- // Endstand: ein Punkt für jeden, den man überlebt hat
- ende(){const g=H.g;g.raus.forEach((id,i)=>{const p=P(id);if(p)p.pts=i});for(const id of g.reihe)if(g.leben[id]>0){const p=P(id);if(p)p.pts=lebt(id)?g.reihe.length-1:g.raus.length}schluss()},
+ // Endstand: ein Punkt für jeden, den man überlebt hat. Wer erst später dazukam, zählt nicht mit
+ ende(){const g=H.g;for(const p of H.pl)if(!g.reihe.includes(p.id))p.in=false;g.raus.forEach((id,i)=>{const p=P(id);if(p)p.pts=i});for(const id of g.reihe)if(g.leben[id]>0){const p=P(id);if(p)p.pts=lebt(id)?g.reihe.length-1:g.raus.length}schluss()},
  // ----------
  act(p,a){
   const g=H.g,f=frageZu(g.q);
