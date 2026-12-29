@@ -88,8 +88,8 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 .zl i{display:block;height:100%;border-radius:9px;background:#ffd76a;transform-origin:0 50%;transition:transform .2s linear}
 .sz{display:flex;gap:9px;align-items:center;order:0}.sz .zl{flex:1 1 0;order:0}@media(min-width:801px) and (max-height:800px){.zl{height:9px}.bar:has(.zl){row-gap:7px!important}}.knapp .zl i{background:#ff5c47}.knapp .zl{box-shadow:0 0 0 2px #ff5c4766}
 .bar .chip#time,.sz .chip#time{font-size:clamp(20px,1.7vw,32px);font-weight:800;line-height:1.1;padding:7px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.knapp .chip#time{background:#ff5c47!important;color:#0c2459;animation:puls 1s infinite}
-@keyframes puls{0%,100%{scale:1}30%{scale:1.1}}
+.knapp .chip#time{background:#ff5c47!important;color:#0c2459;animation:zeitpuls 1s infinite}
+@keyframes zeitpuls{0%,100%{scale:1}30%{scale:1.1}}
 .ende{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:1760px;padding:14px clamp(14px,2.6vw,48px) 20px}.ende.mitmehr{min-height:0}
 .ende .bar{margin:0}.ende .bar .vbk{margin-left:auto}
 .ehrung{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,28px);text-align:center}.mitmehr .ehrung{min-height:calc(100vh - 150px)}
