@@ -97,8 +97,10 @@ $('qr').addEventListener('click',ev=>{if(ev.target.id==='qr'||ev.target.closest(
 const KRONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18L22 7l-5.500 4L12 4.500 7.500 11 2 7z"/></svg>';
 const PFEILE=[['fr','Haare'],['ge','Gesicht'],['ex','Extra']],PFEIL=x=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let ed=null;
+const BLAU=1;   // Vor der Lobby ist die eigene Figur immer blau. Die Spielerfarbe zeigt sich erst in der Lobby.
+
 document.body.insertAdjacentHTML('beforeend','<dialog id="editor" aria-label="Figur bearbeiten"></dialog>');
-function editor(){const f=ich()?.f;ed={t:FIG.teile(f!=null?f:FIG.eigene()),n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
+function editor(){const f=ich()?.f;ed={t:FIG.teile(f!=null?f:FIG.mit(FIG.eigene(),BLAU)),n:role?name():clip($('name')?.value,16)||name()};edZeige();$('editor').showModal()}
 function edZeige(){
  const t=ed.t,punkte=(k,x)=>`<div class="ed-f" role="group" aria-label="${x}"><b>${x}</b>${FIG.NAMEN[k].map((n,i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${t[k]===i}" aria-label="${n}" style="--f:${FIG.FARBEN[k][i]}"></button>`).join('')}</div>`;
  $('editor').innerHTML=`<div class="ed-b">${face(FIG.code(t))}</div><div class="ed-r">${role?`<label>Name<input id="ed-n" maxlength="16" autocomplete="off" value="${e(ed.n)}"></label>`:''}
@@ -116,7 +118,7 @@ $('editor').addEventListener('click',ev=>{
  const w='z'in d?'[data-z]':d.s?`[data-k="${d.k}"][data-s="${d.s}"]`:`[data-k="${d.k}"][data-i="${d.i}"]`;edZeige();$('editor').querySelector(w)?.focus({preventScroll:true});
 });
 function edFertig(){
- const f=FIG.eigene(FIG.code(ed.t)),v=role?clip(ed.n,16):'';if(v)store.set('name',v);$('editor').close();
+ const f=FIG.eigene(role?FIG.code(ed.t):FIG.mit(FIG.code(ed.t),FIG.nr(FIG.eigene()))),v=role?clip(ed.n,16):'';if(v)store.set('name',v);$('editor').close();
  if(H){const p=P(me);if(p){p.f=FIG.mit(f,FIG.nr(p.f));if(v)rename(p,v);push()}}else if(role)hello();else{const x=$('name');if(x&&v)x.value=v}
  draw();
 }
@@ -131,7 +133,7 @@ starte({
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;
   return `${ecke('','ecke frei')}<div class="wrap anfang"><section><h1>Quizless</h1><p class="lead">Erstell eine Lobby, lade deine Freunde ein und wechselt zwischen den Spielen.</p><div class="spiele">${GAMES.map(g=>kachel(g,g.ordner===info,'button').replace('data-spiel','data-info').replace('class="spiel-k"',`class="spiel-k ${g.ordner===info?'an':''}"`)).join('')}</div></section>
-  <div class="rechts">${info?infoSeite(spiel(info)):''}<section class="rein" ${info?'style="visibility:hidden"':''}><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.eigene())}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
+  <div class="rechts">${info?infoSeite(spiel(info)):''}<section class="rein" ${info?'style="visibility:hidden"':''}><div class="wer"><button id="b-figur" class="figur" aria-label="Figur bearbeiten">${face(FIG.mit(FIG.eigene(),BLAU))}${STIFT}</button><label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${e(name())}"></label></div>
   <button id="b-new" class="main go">Lobby erstellen</button>${msg?`<p class="bad" role="alert">${e(msg)}</p>`:''}
   <form id="f-join" class="or"><label for="code">Du hast einen Code?</label><div class="join"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button class="blau">Beitreten</button></div></form>
   <div class="or">${re?`<button id="b-re">Zurück in den Raum ${e(sv.code)}</button>`:''}<div class="zweik"><button id="b-lokal">Lokales Spiel</button><button id="b-tv">Als Fernseher öffnen</button></div></div></section></div></div>`},
