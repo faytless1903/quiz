@@ -62,7 +62,7 @@ starte({
    ${t.map(i=>{const p=pl(i);return `<div class="pl">${face(p?.f||0)}<b>${e(nm(i))}${i===me?' (du)':''}<small>${!p||!p.on?'offline':p.weg?'pausiert':a?zahl(p.pts)+' Punkte':p.ok?'fertig':'schreibt …'}</small></b>${a?`<strong>${g.wort[i]?e(g.wort[i]):'–'}</strong>`:p?.ok?'<i class="ok">✓</i>':''}</div>`}).join('')}
    ${a&&host?`<button data-dreh="${k}">${r?'Zählt nicht':'Zählt doch'}</button>`:''}</section>`};
   const r=mein<0?null:g.res[mein];
-  const titel=a?(r==null?'Auflösung':r===100?'Ein Gedanke!':r?'Zwei von drei':'Leider verschieden'):mein<0?'Du bist ab der nächsten Kategorie dabei':`Denk wie ${e(wer)}`;
+  const titel=a?(r==null?'Auflösung':r===100?'Ein Gedanke!':r?'Zwei von drei':'Leider verschieden'):mein<0?TV?'Ein Gedanke':'Du bist ab der nächsten Kategorie dabei':`Denk wie ${e(wer)}`;
   return kopf(titel,`<span class="chip">${g.n}/${g.total}</span>`)+
   `<div class="kat"><small>Kategorie</small><b>${e(g.q)}</b></div>
   ${!a&&mein>=0?`<form id="f-w" class="eing"><input id="u${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Dein Wort" placeholder="Dein Wort"><button class="main">${meins?'Ändern':'Abgeben'}</button></form>
