@@ -261,6 +261,7 @@ function draw(){const app=$('app');
  if(v==='g')G.nach?.();G.immer?.();window.Klang?.schau(G.key,S,me,LOKAL||TV);
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
+let weiterAb=0;                                 // ein Doppelklick auf „Weiter“ soll nicht gleich die nächste Frage überspringen
 function klick(ev){
  const b=ev.target.closest('button');if(!b||b.disabled)return;const i=b.id,d=b.dataset;if(LOKAL&&lokalKlick(b,d))return;
  if(i==='b-new'){if(nameOk())newRoom(store.get('name'),loadCfg())}
@@ -272,7 +273,7 @@ function klick(ev){
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
- else if(i==='b-weiter'){if(H?.phase==='play'){if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
+ else if(i==='b-weiter'){if(H?.phase==='play'&&Date.now()-weiterAb>600){weiterAb=Date.now();if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
  else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play',raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
  else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
