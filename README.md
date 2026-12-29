@@ -83,6 +83,10 @@ Aussehen und Bausteine stammen aus dem Repo `Schach` (Chess Arc) und sind unver�
 
 Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beiden Figuren auf der Kachel in `spiele.js`. Quellen: Stockfish.js (GPL v3, https://github.com/niklasf/stockfish.js), Eröffnungsliste von Lichess (CC0), Figurensätze: mpchess von Maxime Chupin (GPL v3), Celtic von Maurizio Monge (MIT), Cburnett von Colin M.L. Burnett (GPL v2+), Merida von Armando Hernandez Marroquin (GPL v2+), RhosGFX (CC0).
 
+## Knöpfe oben rechts
+
+Regeln, Lautstärke und Vollbild stehen am PC auf jeder Seite an derselben Stelle (`ecke()` in `gemeinsam/huelle.js`). Neue Spiele bekommen sie über `zurueck()` automatisch. Am Handy stecken sie in den Spielen hinter ⋯. Ausnahmen: Schach hat keine Töne und am Handy eine eigene Leiste unten. Der Lautstärke-Knopf regelt im Song-Quiz auch die Musik.
+
 ## Spieltöne
 
 `gemeinsam/ton.js` spielt kurze Töne und zeigt den Lautstärkeregler neben „Zur Lobby“. Jeder stellt ihn nur für sich ein. Welcher Ton wann kommt, steht dort unter `REGEL` nach dem `key` des Spiels, ein neues Spiel bekommt also einfach einen eigenen Eintrag. Die Tondateien in `gemeinsam/toene/` sind selbst erzeugt. Schach hat keine Töne, das Song-Quiz nur einen bei der Auflösung.

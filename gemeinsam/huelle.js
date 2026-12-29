@@ -22,8 +22,8 @@ const Vollbild=(()=>{
   const bild=(k,p)=>`<svg class="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   document.head.insertAdjacentHTML('beforeend',`<style>
 .vbk{flex:none;order:99;width:50px;min-height:50px;padding:0;border:0;display:inline-grid;place-items:center;border-radius:14px;background:var(--deep,#0c2766);color:#fff;cursor:pointer}.vbk svg{width:26px;height:26px}
-.vbk .vbk-aus,.vollbild .vbk .vbk-an{display:none}.vollbild .vbk .vbk-aus{display:inline}.vbk.frei{position:fixed;top:8px;right:12px;z-index:5}
-@media(max-width:800px){.wrap .bar{column-gap:8px}.vbk{width:44px;min-height:44px}.bar .vbk{order:1;margin-left:auto!important}.vbk.frei{position:absolute}.vbk.frei~.anfang{padding-top:62px}}
+.vbk .vbk-aus,.vollbild .vbk .vbk-an{display:none}.vollbild .vbk .vbk-aus{display:inline}
+@media(max-width:800px){.wrap .bar{column-gap:8px}.vbk{width:44px;min-height:44px}.bar .vbk{order:1;margin-left:auto!important}}
 </style>`);
   const zeig=()=>document.documentElement.classList.toggle('vollbild',an());zeig();
   for(const t of['fullscreenchange','webkitfullscreenchange']){d.addEventListener(t,zeig);addEventListener('pagehide',()=>d.removeEventListener(t,zeig))}
@@ -31,7 +31,9 @@ const Vollbild=(()=>{
   const um=()=>{const r=an()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(w.requestFullscreen||w.webkitRequestFullscreen).call(w);r?.catch?.(()=>{})};
   return{um,knopf:`<button type="button" class="vbk" aria-label="Vollbild ein oder aus" title="Vollbild">${bild('vbk-an','M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5')}${bild('vbk-aus','M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5')}</button>`};
 })();
-const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby')=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button><button type="button" class="mehr" aria-label="Ton, Spielregeln und mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button><span class="mbox">${window.Klang?.knopf||''}${window.Anleitung?.knopf||''}${Vollbild.knopf}</span>${window.Melden?.knopf()||''}`;
+// Regeln, Ton und Vollbild stehen am PC auf jeder Seite an genau derselben Stelle oben rechts (Klassen mbox und ecke). regeln: anderer Fragezeichen-Knopf, etwa in der Lobby
+const ecke=(regeln=window.Anleitung?.knopf||'',art='mbox')=>`<span class="${art}">${regeln}${window.Klang?.knopf||''}${Vollbild.knopf}</span>`;
+const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby',extra=ecke())=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button><button type="button" class="mehr" aria-label="Ton, Spielregeln und mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button>${extra}${window.Melden?.knopf()||''}`;
 // Der Admin beendet mit „Zur Lobby“ das Spiel für alle, deshalb fragt vorher ein Fenster nach. Ein Mitspieler geht nur selbst.
 function zurKlick(b,{host,frage,raus,ziel}){
   const los=()=>{if(ziel)return ziel();if(host)return Q.zurLobby();if(!fort){fort=true;raus();setTimeout(()=>Q.raus(),150)}};
@@ -145,4 +147,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dabei{margin-top:auto}.ewahl .dabei{margin-top:0}.dabei>div{display:flex;flex-wrap:wrap;gap:7px}.dabei span{display:flex;align-items:center;gap:7px;background:var(--bg);border-radius:12px;padding:3px 12px 3px 6px;font-weight:700;font-size:16px;overflow-wrap:anywhere}.dabei .av{width:34px;height:34px}
 .estart{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:10px;z-index:2;background:var(--deep);box-shadow:0 0 0 10px var(--deep)}.mitkat .estart{margin-top:0}.estart .main{width:100%;min-height:clamp(58px,8.8vh,84px);font-size:clamp(21px,1.8vw,32px);font-weight:800;border-radius:20px}
 @media(max-width:800px){.einst{padding:10px 12px 14px;gap:10px}.eblatt,.mitkat .eblatt,.ort .eblatt{grid-template-columns:minmax(0,1fr);gap:10px}.espiel,.ewahl{padding:14px;border-radius:22px}.espiel .ebild{flex:none;aspect-ratio:auto;height:150px}.einst .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dabei{margin-top:0}.eopts,.mitkat .eopts,.wenigkat .eopts{grid-template-columns:minmax(0,1fr)}}
+</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ecke{display:contents}.ecke.frei{display:flex;gap:8px;position:absolute;z-index:5;top:8px;right:12px}
+@media(max-width:800px){.ecke.frei~.anfang{padding-top:62px}}
+@media(min-width:801px) and (min-height:501px){
+:root{--et:14px}
+.mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px);width:166px}
+.einst,.ende{--max:1760px}
+.mbox>button,.ecke>button{width:50px!important;height:50px;min-height:50px!important;padding:0!important;margin:0!important;order:0!important;flex:none}
+.wrap:has(>.bar .mbox,>.bar .ecke){padding-top:var(--et)!important}
+.bar:has(.mbox,.ecke){--pr:clamp(0px,176px - (100vw - var(--max,1760px))/2,176px);padding-right:var(--pr);min-height:50px}.tv .bar:has(.mbox)::before{content:'';height:50px;margin-right:-18px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + var(--pr));margin-right:calc(-1*var(--pr))}
+}
+@media(min-width:801px) and (min-height:501px) and (max-height:800px){:root{--et:9px}}
 </style>`);

@@ -1,10 +1,10 @@
-// Spieltöne mit Lautstärkeregler. Braucht vorher huelle.js. Schach hat keine Töne, das Song-Quiz regelt sie mit seinem eigenen Regler.
+// Spieltöne mit Lautstärkeregler. Braucht vorher huelle.js. Schach hat keine Töne. Im Song-Quiz regelt derselbe Knopf auch die Musik, siehe tonNeu dort.
 // Alle Töne kommen aus der Lobby-Seite, die Spiele im Rahmen reichen nur weiter. So reicht ein Klick, damit der Browser Ton erlaubt.
 // Einen Ton für ein neues Spiel ergänzen: unten bei REGEL einen Eintrag mit dem key des Spiels anlegen.
 const Klang=(()=>{
  const oben=typeof Q!=='undefined'&&Q&&parent.Klang||null,ORT=new URL('toene/',document.currentScript.src).href;
  const NAMEN='richtig falsch abgabe karten buzzer nadel aufl rein enth neutral erraten flip tauch wuerfel ertrag strasse siedlung spur eigen hoch tiefe wurf1 wurf2 wurf3'.split(' ');
- const ohne=/\/(schach|song-quiz)\//.test(location.pathname);
+ const ohne=/\/schach\//.test(location.pathname);
  let ctx=null,puffer={},st={v:.6,aus:false};
  try{const x=JSON.parse(localStorage.getItem('quiz-ton'));if(x&&x.v>=0&&x.v<=1)st={v:+x.v,aus:!!x.aus}}catch{}
  // Browser erlauben Ton erst nach einem Klick oder Tastendruck
@@ -23,11 +23,11 @@ const Klang=(()=>{
  }
  const stand=()=>oben?oben.stand():{...st};
  function setze(x){if(oben)oben.setze(x);else{Object.assign(st,x);try{localStorage.setItem('quiz-ton',JSON.stringify(st))}catch{}}zeig()}
- const zeig=()=>{const s=stand(),stumm=s.aus||!s.v;document.documentElement.classList.toggle('stumm',stumm);
+ const zeig=()=>{const s=stand(),stumm=s.aus||!s.v;document.documentElement.classList.toggle('stumm',stumm);window.tonNeu?.();
   const f=document.getElementById('lautfeld');if(f){f.querySelector('input').value=s.aus?0:s.v;f.querySelector('button').textContent=stumm?'Ton einschalten':'Stummschalten'}};
 
  /* ---------- Regler ---------- */
- const knopf=ohne?'':'<button id="b-laut" class="laut" aria-label="Lautstärke der Spieltöne" title="Lautstärke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="weg" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>';
+ const knopf=ohne?'':'<button id="b-laut" class="laut" aria-label="Lautstärke" title="Lautstärke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="weg" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>';
  document.head.insertAdjacentHTML('beforeend',`<style>
 .laut{flex:none;width:50px;min-height:50px;padding:0;display:inline-grid;place-items:center;border-radius:14px;background:var(--deep,#0c2766);color:#fff}.laut svg{width:28px;height:28px}
 .laut .weg,.stumm .laut .an{display:none}.stumm .laut .weg{display:inline}.stumm .laut{color:#ffd76a}
@@ -36,11 +36,11 @@ const Klang=(()=>{
 @media(max-width:800px){.laut{width:44px;min-height:44px}}</style>`);
  const zu=()=>document.getElementById('lautfeld')?.remove();
  function auf(b){
-  const r=(b.offsetParent?b:document.querySelector('.mehr')||b).getBoundingClientRect(),d=document.createElement('div');d.id='lautfeld';d.setAttribute('role','group');d.setAttribute('aria-label','Spieltöne');
-  d.innerHTML='<label>Spieltöne<input type="range" min="0" max="1" step=".05"></label><button type="button"></button>';
+  const r=(b.offsetParent?b:document.querySelector('.mehr')||b).getBoundingClientRect(),d=document.createElement('div');d.id='lautfeld';d.setAttribute('role','group');d.setAttribute('aria-label','Lautstärke');
+  d.innerHTML='<label>Lautstärke<input type="range" min="0" max="1" step=".05"></label><button type="button"></button>';
   d.style.left=Math.max(8,Math.min(r.left,innerWidth-258))+'px';d.style.top=Math.min(r.bottom+8,innerHeight-150)+'px';document.body.append(d);zeig();
-  const i=d.querySelector('input');i.oninput=()=>setze({v:+i.value,aus:false});i.onchange=()=>spiel('richtig');
-  d.querySelector('button').onclick=()=>{const s=stand(),stumm=s.aus||!s.v;setze(stumm?{aus:false,v:s.v||.6}:{aus:true});if(stumm)spiel('richtig')};i.focus({preventScroll:true});
+  const i=d.querySelector('input');i.oninput=()=>setze({v:+i.value,aus:false});i.onchange=()=>window.tonNeu||spiel('richtig');
+  d.querySelector('button').onclick=()=>{const s=stand(),stumm=s.aus||!s.v;setze(stumm?{aus:false,v:s.v||.6}:{aus:true});if(stumm&&!window.tonNeu)spiel('richtig')};i.focus({preventScroll:true});
  }
  for(const t of['pointerdown','keydown'])addEventListener(t,wach,{capture:true,passive:true});
  document.addEventListener('click',ev=>{const b=ev.target.closest?.('#b-laut');if(b){ev.stopPropagation();const da=document.getElementById('lautfeld');zu();if(!da)auf(b)}else if(!ev.target.closest?.('#lautfeld'))zu()},true);

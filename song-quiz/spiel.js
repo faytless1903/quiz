@@ -232,7 +232,8 @@ addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me
 
 /* ---------- Ton ---------- */
 const STILL='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
-const laut=()=>{const v=store.get('vol');return v==null?.7:+v};au.volume=laut();
+// Der gemeinsame Lautstärke-Knopf regelt hier auch die Musik
+window.tonNeu=()=>{const s=Klang.stand();au.volume=s.v;au.muted=s.aus||!s.v};tonNeu();
 // Browser erlauben Ton erst nach einem Klick: der erste Klick gibt das Audio-Element frei
 function unlock(){
   if(ton)return;
@@ -256,7 +257,6 @@ au.onerror=()=>{if(au.dataset.u&&$('tonerr'))$('tonerr').hidden=false};
 /* ---------- Darstellung ---------- */
 const disc=(spin,ring)=>`<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="#061334"/><g class="${spin?'spin':''}"><g fill="none" stroke="#1d3a7d" stroke-width="2"><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="66"/></g><path d="M120 26a94 94 0 0 1 66 28l-34 34a46 46 0 0 0-32-14zM120 214a94 94 0 0 1-66-28l34-34a46 46 0 0 0 32 14z" fill="#fff" opacity=".1"/><circle cx="120" cy="120" r="44" fill="#ffd23f"/><path d="M120 76a44 44 0 0 1 44 44h-8a36 36 0 0 0-36-36z" fill="#ff7a66"/></g>${ring?'<circle cx="120" cy="120" r="114" fill="none" stroke="#12357f" stroke-width="9"/><circle id="ring" cx="120" cy="120" r="114" fill="none" stroke="#5bc0ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="716" transform="rotate(-90 120 120)"/>':'<circle cx="120" cy="120" r="6" fill="#0c2459"/>'}</svg>`;
 const shop=x=>x.link?`<a href="${e(x.link)}" target="_blank" rel="noopener">Bei Deezer anhören</a>`:'';
-const vol=()=>`<label class="vol">Lautstärke<input type="range" id="vol" min="0" max="1" step=".05" value="${laut()}"></label>`;
 const running=()=>S&&['load','play','reveal'].includes(S.phase);
 
 const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="g-${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
@@ -274,11 +274,11 @@ function create(){
    start:`<button id="b-make" class="main" ${n?'':'disabled'}>Spiel starten</button>`});
 }
 const lobby=()=>warteraum('Song-Quiz',Anleitung.liste(),`<h2>${S.pl.length===1?'1 Spieler':S.pl.length+' Spieler'}</h2><ul class="who">${S.pl.map(p=>`<li>${face(p.f)}<span>${e(p.name)}${p.id===me?' (du)':''}${p.id===S.adm?', Admin':''}${p.on?'':' – offline'}</span></li>`).join('')}</ul>`,
-  ton?`<div class="ton">${vol()}</div>`:`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`);
+  ton?'':`<div class="ton need"><b>Dein Ton ist noch aus. Der Browser spielt Songs erst nach einem Klick ab.</b><button id="b-ton">Ton einschalten</button></div>`);
 // Das Spielfeld bleibt stehen, nur geänderte Teile werden ersetzt. So behält das Eingabefeld Text und Fokus.
 const put=(id,h)=>{const x=$(id);if(x&&x._h!==h){x._h=h;x.innerHTML=h;return true}};
 function game(){
-  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar">${zurueck()}<h1 id="head"></h1><span class="chip cat" id="cat"></span>${vol()}<span id="flg" style="order:98;display:contents"></span></div>
+  if(!$('stage')){app.innerHTML=`<div class="wrap play"><div class="bar">${zurueck()}<h1 id="head"></h1><span class="chip cat" id="cat"></span><span id="flg" style="order:98;display:contents"></span></div>
   <p id="lag" class="bad" hidden>Der Admin ist gerade nicht erreichbar. Es geht weiter, sobald er zurück ist.</p>
   <div class="g"><section id="stage"></section><section id="ppl"></section><section id="chat"><div id="log" role="log"></div><p class="say" id="hint" role="status"></p><form id="f-say"><input id="say" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Titel und Interpret" aria-label="Titel und Interpret"><button class="main">Senden</button></form></section></div></div>`;$('say').focus({preventScroll:true})}
   const m=S.pl.find(p=>p.id===me)||{},err='<p id="tonerr" class="bad" hidden>Der Song lädt bei dir nicht.</p>',need=stumm?'<button class="main" id="b-ton">Ton einschalten</button>':'';
@@ -302,8 +302,8 @@ function final(){
 window.meldeFrage=()=>S?.phase==='reveal'&&S.cur?{k:S.rd+'-'+S.nr,titel:'Song',f:'Song: '+S.cur.link,l:S.cur.t+' – '+S.cur.a}:null;
 let tonPh='';
 function draw(){
-  // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt. Es gilt der Regler für die Musik.
-  if(S?.phase==='reveal'&&tonPh==='play'){const m=S.pl.find(p=>p.id===me);if(m&&(m.ti||m.ar))Klang.spiel('richtig',{laut:laut()})}tonPh=S?.phase;
+  // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt.
+  if(S?.phase==='reveal'&&tonPh==='play'){const m=S.pl.find(p=>p.id===me);if(m&&(m.ti||m.ar))Klang.spiel('richtig')}tonPh=S?.phase;
   sync();
   if(H?.phase==='lobby')setup??={cfg:{...H.cfg}};
   if(!setup&&running())return game();
@@ -322,7 +322,6 @@ app.addEventListener('click',ev=>{
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);for(const c of [setup.cfg,H.cfg])c.cats=c.cats.filter(x=>x!==d.del);draw()}
 });
-app.addEventListener('input',ev=>{if(ev.target.id==='vol'){au.volume=+ev.target.value;store.set('vol',+ev.target.value)}});
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
   if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';window.Melden?.merke(S.rd+'-'+S.nr,v);if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
 });

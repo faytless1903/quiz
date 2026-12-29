@@ -80,6 +80,9 @@ body{background:radial-gradient(circle at 50% 46%,#2f9fd6,#15649c 58%,#0e4a7c) f
 .aws{display:grid;gap:6px}.aws>div{background:var(--bg);border-radius:12px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}.aws>.da{background:var(--act)}.aws span:not(.ch,.chs){color:var(--soft)}.aws p{flex-basis:100%}.aws .ch{width:26px;height:26px}.aws .main{min-height:40px;flex:0 1 auto;padding:4px 14px}.aws .da .main{background:#fff;color:#0c2459}
 .dlg{position:absolute;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(600px,100%);background:#fff;color:#0c2459;border-radius:22px;padding:18px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;box-shadow:0 14px 40px #000a}.dlg.breit{grid-template-columns:1fr}.dlg .kt{width:110px;--b:110px}.dlg>div:last-child{display:grid;gap:10px;align-content:center}.dlg .bad{color:#b3261e}.dlg .row button{background:#dfe8f7;color:#0c2459}.dlg .row [aria-pressed=true]{background:#0c2459;color:#fff}.dlg .row .main{background:var(--act);color:#fff}.reihe{display:flex;gap:14px;flex-wrap:wrap}.reihe .kt{--b:92px;width:92px}
 .wahl5{display:flex;gap:7px;flex-wrap:wrap}.wahl5 button{position:relative;padding:4px;min-height:0;background:none;border:4px solid transparent;border-radius:16px}.wahl5 [aria-pressed=true]{border-color:var(--act)}.wahl5 .ch{width:44px;height:44px}.wahl5 b{position:absolute;right:-8px;top:-8px;background:#0c2459;color:#fff;border-radius:12px;min-width:24px;font-size:15px}.zahlen button{width:44px;height:44px;font-size:20px;font-weight:800;border-radius:12px}.zahlen .rot{background:#e8304f;color:#fff}.zahlen .gelb{background:#ffd23f;color:#0c2459}.zahlen [aria-pressed=true]{border-color:#0c2459}
+@media(min-width:801px) and (min-height:501px){.oben .mbox button:not(.zur){width:50px!important;min-height:50px!important}}
+@media(min-width:901px) and (min-height:501px){.rechts{padding-top:calc(var(--et) + 48px)}}
+@media(max-width:1100px){.eopts .seg button{font-size:14px;padding:4px 2px;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}}
 /* Statistik am Ende */
 .sth{position:fixed;inset:0;z-index:70;background:#051433cc;display:grid;place-items:center;padding:14px}.stw{background:#fff;color:#0c2459;border-radius:24px;padding:20px 24px;width:min(760px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;text-align:left}.stk{display:flex;justify-content:space-between;align-items:center}.stk button{background:#dfe8f7;color:#0c2459;min-height:42px;min-width:42px;padding:0}.stw h3{font-size:18px}
 .stb{display:grid;grid-template-columns:repeat(11,1fr);gap:7px}.stb>div{display:grid;justify-items:stretch;text-align:center;gap:3px}.stb b{font-size:15px}.stb span{position:relative;height:130px;border-bottom:2px solid #b9c9ea;display:block}.stb i{position:absolute;left:8%;right:8%;bottom:0;background:#2f6bff;border-radius:5px 5px 0 0}.stb span u,.stl u{border-top:3px dashed #0c2459}.stb span u{position:absolute;left:-2px;right:-2px;height:0}.stb em{font:800 18px/1.2 Outfit,sans-serif}.stb .rot{color:#c81d3c}.stl{display:flex;align-items:center;gap:8px;font-size:14px;color:#51689c}.stl u{width:26px;height:0}
@@ -114,11 +117,11 @@ body{background:radial-gradient(circle at 50% 46%,#2f9fd6,#15649c 58%,#0e4a7c) f
 </style>
 </head>
 <body>
-<script src="../gemeinsam/huelle.js?v=18"></script>
+<script src="../gemeinsam/huelle.js?v=19"></script>
 <script src="../spiele.js?v=27"></script>
 <script src="../gemeinsam/anleitung.js?v=13"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
-<script src="../gemeinsam/ton.js?v=8"></script>
+<script src="../gemeinsam/ton.js?v=9"></script>
 <script src="../gemeinsam/kern.js?v=26"></script>
 <script src="karten.js?v=1"></script>
 <script src="regeln.js?v=6"></script>

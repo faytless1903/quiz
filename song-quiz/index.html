@@ -22,7 +22,7 @@ button:disabled{opacity:.45;cursor:default}
 input,textarea{width:100%;min-height:46px;font-size:16px;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#a9c3f7}
 :focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
-.wrap{max-width:1240px;margin:auto;padding:18px clamp(16px,3vw,36px) 28px}
+.wrap{--max:1240px;max-width:1240px;margin:auto;padding:18px clamp(16px,3vw,36px) 28px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .note{color:var(--soft);font-size:15px}.bad{color:#ffd76a;font-weight:600}
 [hidden]{display:none!important}
@@ -43,7 +43,6 @@ input::placeholder,textarea::placeholder{color:#a9c3f7}
 .av{width:42px;height:42px;flex:none}
 .ton{background:var(--deep);border-radius:16px;padding:16px 18px;display:grid;gap:10px;margin-bottom:24px}
 .ton.need{background:var(--gold);color:#0c2459}.ton.need button{background:#0c2459}
-.vol{display:flex;align-items:center;gap:12px;font-weight:600}
 input[type=range]{min-height:28px;padding:0;border:0;background:none;accent-color:var(--gold);width:150px;flex:1}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));padding:22px;max-height:92vh;overflow:auto}
 dialog::backdrop{background:#061334cc}
@@ -100,7 +99,7 @@ textarea{min-height:190px;resize:vertical}
 @media(max-width:800px){
  .lobby{grid-template-columns:minmax(0,1fr)}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
- .play{padding:10px 10px 8px}.play .bar{gap:8px;margin-bottom:8px}.play .bar h1{font-size:18px}.play .bar .vol,.chip.cat{display:none}
+ .play{padding:10px 10px 8px}.play .bar{gap:8px;margin-bottom:8px}.play .bar h1{font-size:18px}.chip.cat{display:none}
  .g{gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"st" "pl" "ch"}
  #stage{border-radius:18px;padding:10px;gap:4px}.disc{width:min(20dvh,150px)}.cover{width:min(14dvh,110px);border-radius:12px}#sec{font-size:26px}.big{font-size:21px}.by{font-size:17px}
  #ppl{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.pp{flex:0 0 138px;padding:5px 8px}.pp .av{width:28px;height:28px}.pill{font-size:12px}
@@ -121,13 +120,13 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=18"></script>
+<script src="../gemeinsam/huelle.js?v=19"></script>
 <script src="../spiele.js?v=27"></script>
 <script src="../gemeinsam/anleitung.js?v=13"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
-<script src="../gemeinsam/ton.js?v=8"></script>
+<script src="../gemeinsam/ton.js?v=9"></script>
 <script src="songs.js?v=6"></script>
-<script src="spiel.js?v=20"></script>
+<script src="spiel.js?v=21"></script>
 </body>
 </html>

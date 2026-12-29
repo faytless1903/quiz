@@ -25,7 +25,7 @@ button:disabled{opacity:.45;cursor:default}
 input,select,textarea{width:100%;min-height:46px;font-size:16px;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#a9c3f7}
 :focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
-.wrap{max-width:1240px;margin:auto;padding:18px clamp(16px,3vw,36px) 28px}
+.wrap{--max:1240px;max-width:1240px;margin:auto;padding:18px clamp(16px,3vw,36px) 28px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .note{color:var(--soft);font-size:15px}
 .bad{color:#ffd76a;font-weight:600}
@@ -102,7 +102,7 @@ textarea{min-height:190px;resize:vertical}
 @media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}}
 /* große Bildschirme: fast volle Breite, größere Karten und Schrift */
 @media(min-width:1680px) and (min-height:860px){
- .wrap:has(.board){max-width:1760px}
+ .wrap:has(.board){--max:1760px;max-width:1760px}
  .board{min-height:clamp(380px,49vh,520px)}.dir{font-size:22px}
  .kc{width:min(210px,calc(400% - 10px));height:clamp(116px,14.3vh,150px);font-size:clamp(17px,1vw,20px);border-radius:18px}.kc b{font-size:clamp(21px,1.3vw,26px)}
  .gap i{width:38px;height:38px;font-size:26px;line-height:30px}
@@ -178,12 +178,12 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=18"></script>
+<script src="../gemeinsam/huelle.js?v=19"></script>
 <script src="../spiele.js?v=27"></script>
 <script src="../gemeinsam/anleitung.js?v=13"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=1"></script>
-<script src="../gemeinsam/ton.js?v=8"></script>
+<script src="../gemeinsam/ton.js?v=9"></script>
 <script src="../daten/kategorien.js?v=2"></script>
 <script src="../daten/symbole.js"></script>
 <script src="../daten/google.js?v=2"></script>
