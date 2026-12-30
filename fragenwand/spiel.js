@@ -4,6 +4,8 @@ const SAMMELN=400,VORSPRUNG=800,BUZZZEIT=12;   // ms warten auf weitere Buzzer, 
 const wertVon=f=>(Math.floor(f/6)+1)*100*(H||S).g.r;
 const pz=n=>zahl(n).replace('-','−'),pm=n=>(n>0?'+':'')+pz(n);
 const stimmt=(t,a)=>passt(String(t).replace(/^\s*(was|wer|wo) (ist|sind|war|waren) /i,''),a);
+// Gleiche Antwort heißt meist gleiche Frage in anderen Worten. Bei Zahlen nicht.
+const gleich=y=>/^\d/.test(y.a[0])?null:'a:'+y.a[0].toLowerCase();
 const wer=id=>S.pl.find(p=>p.id===id)?.name||'?';
 let bzZ='',bzAb=0,bzFrei=0,bzWar=true;          // Buzzer auf diesem Gerät: Phase, Freigabe, eigene Freigabe nach Frühstart
 const zAn=()=>code+S.z,frei=()=>Date.now()>=bzFrei;
@@ -20,11 +22,12 @@ starte({
  lokalBuzz(id){if(H.g?.ph==='buzz'&&frei())lokalFuer(id,{b:Date.now()-bzAb})},
  lokalText:'Alle schauen gemeinsam auf die Wand. Zum Buzzern hat jeder einen eigenen Knopf, am PC auch die Zifferntasten. Nur im Finale gebt ihr das Gerät weiter.',
  // ---------- Ablauf (nur beim Admin)
+ gesehen:g=>[...(g.k||[]).map(t=>'k:'+t),...(['aufl','faufl'].includes(g.ph)?[g.q,...(gleich({a:[g.a]})?[gleich({a:[g.a]})]:[])]:[])],
  ph(p,s){H.g.dauer=s;phase(p,s)},
  neu(){const n=H.cfg.r,l=ziehe(KAT,k=>'k:'+k.t,n*6+1).map(k=>k.t);H.g={r:0,rn:n,kat:l,dran:mix(H.pl.filter(p=>p.on))[0].id};this.runde()},
  runde(){
   const g=H.g;g.k=g.kat.splice(0,6);g.r++;g.weg=Array(30).fill(0);
-  g.fr=g.k.map(t=>KAT.find(k=>k.t===t).s.map(x=>ziehe(x,y=>y.q,1)[0]));
+  g.fr=g.k.map(t=>KAT.find(k=>k.t===t).s.map(x=>ziehe(x,y=>y.q,1,gleich)[0]));
   // Risikofelder liegen in den drei unteren Reihen, in Runde 2 in verschiedenen Spalten
   g.risk=mix([0,1,2,3,4,5]).slice(0,g.r).map(c=>c+6*(2+Math.floor(Math.random()*3)));
   this.wand();
@@ -58,7 +61,7 @@ starte({
  // ---------- Finale
  finale(){
   const g=H.g;rein();g.fin=aktiv().filter(p=>p.pts>0).map(p=>p.id);if(!g.fin.length)return schluss();
-  g.fk=g.kat[0];g.q=ziehe(KAT.find(k=>k.t===g.fk).f,y=>y.q,1)[0];g.set={};g.ft={};this.ph('fsetz',45);
+  g.fk=g.kat[0];g.q=ziehe(KAT.find(k=>k.t===g.fk).f,y=>y.q,1,gleich)[0];g.set={};g.ft={};this.ph('fsetz',45);
  },
  fda(){return aktiv().filter(p=>H.g.fin.includes(p.id))},
  faufl(){

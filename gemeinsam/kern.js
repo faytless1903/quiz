@@ -98,17 +98,27 @@ const botsDa=()=>H.pl.filter(p=>p.bot&&p.in);
 function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=false});H.rd++;H.phase='play';H.g=null;H.sn=[];G.neu();push()}
 function schluss(){H.phase='end';H.g=null;H.end=0;H.z++}
 function toLobby(){H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
-// Noch nie gespielte Inhalte zuerst, danach die, die am längsten her sind. Gilt auch über neue Lobbys hinweg.
-function ziehe(liste,id,anz){
- const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1,l=mix(liste).sort((a,b)=>(was[id(a)]||0)-(was[id(b)]||0)).slice(0,anz);
- for(const x of l)was[id(x)]=nr;store.set('seen',was);(H.sn??=[]).push(...l.map(id));return mix(l);
+// Was noch niemand aus der Runde kennt, kommt zuerst, danach das, was am längsten her ist. Gilt auch über neue Lobbys hinweg.
+// gleich(x) nennt eine zweite Kennung, etwa die Antwort: Zwei Fragen mit derselben Antwort kommen nicht in einer Partie und auch sonst möglichst weit auseinander.
+function ziehe(liste,id,anz,gleich=()=>null){
+ const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1,da=H.pl.filter(p=>p.id!==me&&kennt[p.id]).map(p=>kennt[p.id]),
+  zahlB=k=>{if(!da.length)return was[k]?1:0;const c=kurz(k);return(was[k]?1:0)+da.filter(s=>s.has(c)).length},
+  l=mix(liste).map(x=>{const g=gleich(x);return{x,g,jetzt:g&&H.sn?.includes(g)?1:0,n:zahlB(id(x)),a:g&&zahlB(g)?1:0,w:was[id(x)]||0}}).sort((a,b)=>a.jetzt-b.jetzt||a.n-b.n||a.a-b.a||a.w-b.w).slice(0,anz),k=l.flatMap(o=>o.g?[id(o.x),o.g]:[id(o.x)]);
+ for(const x of k)was[x]=nr;store.set('seen',was);(H.sn??=[]).push(...k);return mix(l.map(o=>o.x));
 }
-// Am Ende einer Partie merken sich alle Mitspieler, was dran war. So wiederholt sich auch dann nichts, wenn beim nächsten Mal jemand anderes die Lobby öffnet.
-let snZ='';
+// Alle Mitspieler merken sich, was dran war: am Ende die ganze Partie, vorher schon das, was sie gesehen haben (G.gesehen), falls sie abgebrochen wird.
+let snZ='',snNr=0,snDa=new Set();
 function merkeGesehen(s){
- if(TV||s.phase!=='end'||!Array.isArray(s.sn)||snZ===s.code+s.rd)return;snZ=s.code+s.rd;
- const was=store.get('seen')||{},nr=Math.max(0,...Object.values(was))+1;for(const x of s.sn.slice(0,400))if(typeof x==='string'&&x.length<300)was[x]=nr;store.set('seen',was);
+ if(TV)return;const z=s.code+s.rd;let l=s.phase==='end'&&Array.isArray(s.sn)?s.sn.slice(0,400):s.phase==='play'&&s.g&&G.gesehen?.(s.g)||[];
+ if(snZ!==z){if(!l.length)return;snZ=z;snDa=new Set();snNr=0}
+ l=l.filter(x=>typeof x==='string'&&x.length<300&&!snDa.has(x));if(!l.length)return;
+ const was=store.get('seen')||{};snNr||=Math.max(0,...Object.values(was))+1;for(const x of l){was[x]=snNr;snDa.add(x)}store.set('seen',was);
 }
+// Einmal je Partie schickt jeder dem Admin, was er schon kennt, als kurze Prüfsummen mit drei Zeichen je Eintrag
+const kennt={},ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let keZ='';
+function kurz(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h^=h>>>15;return ABC[h&63]+ABC[h>>>6&63]+ABC[h>>>12&63]}
+function sagKennt(s){const z=s.code+s.rd+s.phase+s.adm;if(TV||IST_LOBBY||s.phase!=='lobby'&&s.phase!=='end'||keZ===z)return;keZ=z;
+ const l=Object.entries(store.get('seen')||{}).sort((a,b)=>b[1]-a[1]).slice(0,4000);if(l.length)net?.send({t:'kennt',id:me,k:l.map(x=>kurz(x[0])).join('')})}
 // Phasen, die nur kurz etwas zeigen und dann von selbst weitergehen: dort läuft kein Zeitbalken
 const KURZ=['laden','aufl','faufl','raus','plopp','sieger'];
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
@@ -181,14 +191,14 @@ function wache(){
 function link(){
  net?.close();net=null;linked=false;lostAt=Date.now();
  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
-  msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(role==='host')return hostMsg(m);
+  msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(m.t==='kennt'){if(role==='host'&&typeof m.k==='string'&&m.k.length<=12000)kennt[m.id]=new Set(m.k.match(/.{3}/g));return}if(role==='host')return hostMsg(m);
    if(m.t==='tot'){if(m.id===S?.adm)tot=Date.now();return}
    if(m.t==='amt'&&IST_LOBBY&&Array.isArray(m.s?.pl)){if(S&&m.s.adm!==S.adm)return;if(m.id===me)uebernimm(m.s,clip(m.info,120));return}
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
     if(IST_LOBBY){if(m.s.adm===me||(S&&m.s.adm!==S.adm&&!zaehlt(m.s,S)))return;tot=0}
     m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.plus=+p.plus||0;p.f=FIG.gut(p.f)});
     if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-    S=m.s;merkeGesehen(S);seen=Date.now();dead=seen+(S.left||0);msg='';
+    S=m.s;merkeGesehen(S);sagKennt(S);seen=Date.now();dead=seen+(S.left||0);msg='';
     const i=ich();if(TV);else if(!i)hello();else{if(i.weg&&!fort)net?.send({t:'da',id:me});if(offen&&(offen.nr<=i.n||offen.z!==S.z))offen=null;const o=store.get('save');if(!(o?.role==='host'&&o.code===code))store.set('save',{role,code,me,at:Date.now()})}
     draw()}
    else if(m.t==='voll'&&m.id===me&&!ich()){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}

@@ -19,7 +19,7 @@ Der Admin stellt in der Lobby 2 bis 8 Spiele zusammen (`H.abend` in `lobby.js`).
 
 ## Keine Wiederholungen
 
-Was schon gespielt wurde, merkt sich jeder Browser unter `seen` (`ziehe()` in `kern.js`). Neues kommt immer zuerst, danach das, was am längsten her ist. Am Ende einer Partie schickt der Admin die gespielten Fragen als `sn` mit, damit auch alle Mitspieler sie sich merken.
+Was schon gespielt wurde, merkt sich jeder Browser unter `seen` (`ziehe()` in `kern.js`). In der Lobby und nach jeder Partie schickt jeder dem Admin seine Liste als kurze Prüfsummen (`kennt`). Zuerst kommt, was niemand aus der Runde kennt, danach das, was am längsten her ist. Am Ende einer Partie schickt der Admin die gespielten Fragen als `sn` mit, damit auch alle Mitspieler sie sich merken. Mit `gesehen(g)` kann ein Spiel aufgedeckte Fragen schon während der Partie melden, dann zählen auch abgebrochene Partien (Fragenwand).
 
 ## Fernseher-Ansicht
 
@@ -49,7 +49,7 @@ Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle 
 
 ## Fragenwand
 
-`fragenwand/fragen.js`: 82 Kategorien mit Hinweisen in fünf Schwierigkeiten und je zwei Finalfragen. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich.
+`fragenwand/fragen.js`: 82 Kategorien mit Hinweisen in fünf Schwierigkeiten und je zwei Finalfragen. Pro Zeile Stufe, Hinweis und Antwort, weitere Schreibweisen mit Schrägstrich. Eine Antwort kommt pro Partie möglichst nur einmal vor, auch über Kategorien hinweg.
 
 ## Millionenleiter
 
