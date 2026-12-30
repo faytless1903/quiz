@@ -37,7 +37,7 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 ## Scribble und Undercover
 
-`scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/woerter.js` und `undercover/hinweise.js` die geheimen Wörter mit Tipps für den Imposter. Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`).
+`scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/woerter.js` und `undercover/hinweise.js` die geheimen Wörter mit Tipps für den Imposter. Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`). In Undercover zählen Stimmen ab der ersten Runde, eine Mehrheit löst sofort auf, und der Imposter darf einmal raten. Damit solche Eingaben beim Phasenwechsel nicht verloren gehen, lässt ein Spiel sie über `spaet(a)` auch danach noch zu.
 
 ## Higher or Lower: Modus Klassisch
 

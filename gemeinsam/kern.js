@@ -127,7 +127,8 @@ function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,c
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);if(LOKAL)lokalStand();S=pub();dead=Date.now()+S.left;gesendet=Date.now();net?.send({t:'state',s:S});store.set(LOKAL?'save-lokal':'save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
- if(H.phase==='play'&&p.in&&z===H.z){G.act(p,a);G.weiter()}
+ // spaet(a): Eingaben, die auch noch zählen, wenn inzwischen die nächste Phase läuft
+ if(H.phase==='play'&&p.in&&(z===H.z||G.spaet?.(a))){G.act(p,a);G.weiter()}
  push();
 }
 function hostMsg(m){
