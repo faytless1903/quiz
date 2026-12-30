@@ -232,12 +232,38 @@ addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me
 
 /* ---------- Ton ---------- */
 const STILL='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
-// Der gemeinsame Lautstärke-Knopf regelt hier auch die Musik. Songs sind viel lauter als die Spieltöne: quadratisch und höchstens halb so laut, damit die unteren Stufen wirklich leise sind.
-window.tonNeu=()=>{const s=Klang.stand();au.volume=.5*s.v**2;au.muted=s.aus||!s.v};tonNeu();
+// Alle Songs gleich laut: Jedes Gerät misst die Hörprobe wie im Rundfunk (LUFS nach ITU BS.1770) und rechnet sie auf ZIEL um. Das steckt im Ton selbst, denn iPhones ignorieren au.volume.
+const ZIEL=-17,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+async function lautheit(b){
+  const c=new OAC(b.numberOfChannels,b.length,b.sampleRate),q=c.createBufferSource(),h=c.createBiquadFilter(),t=c.createBiquadFilter();
+  q.buffer=b;h.type='highshelf';h.frequency.value=1500;h.gain.value=4;t.type='highpass';t.frequency.value=38;t.Q.value=-6;q.connect(h);h.connect(t);t.connect(c.destination);q.start();
+  const r=await c.startRendering(),n=Math.round(r.sampleRate/10),z=Array(Math.floor(r.length/n)).fill(0);
+  for(let k=0;k<r.numberOfChannels;k++){const d=r.getChannelData(k);z.forEach((_,i)=>{let x=0;for(let j=i*n,e=j+n;j<e;j++)x+=d[j]*d[j];z[i]+=x/n})}
+  const db=x=>-.691+10*Math.log10(x),m=l=>l.reduce((x,y)=>x+y,0)/l.length;
+  let l=z.slice(3).map((_,i)=>m(z.slice(i,i+4))).filter(x=>db(x)>-70);if(!l.length)return ZIEL;const g=db(m(l))-10;return db(m(l.filter(x=>db(x)>g)));
+}
+async function gleichLaut(url){
+  const a=await fetch(url,{signal:AbortSignal.timeout?.(8000)});if(!a.ok)throw 0;
+  const roh=await a.arrayBuffer(),b=await new Promise((ok,no)=>new OAC(2,44100,44100).decodeAudioData(roh,ok,no)),f=10**(Math.min(18,ZIEL-await lautheit(b))/20),k=b.numberOfChannels,n=b.length,
+    v=new DataView(new ArrayBuffer(44+n*k*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0))),pcm=new Int16Array(v.buffer,44);
+  w(0,'RIFF');v.setUint32(4,36+n*k*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,k,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*k*2,true);v.setUint16(32,k*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*k*2,true);
+  // Spitzen über 0,8 werden weich begrenzt, damit angehobene leise Songs nicht knacken
+  for(let c=0;c<k;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){let x=d[i]*f;const y=Math.abs(x);if(y>.8)x=Math.sign(x)*(.8+.19*Math.tanh((y-.8)/.19));pcm[i*k+c]=x*32767}}
+  return URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}));
+}
+// Lädt den Song ins Audio-Element. Klappt das Angleichen nicht, läuft die Hörprobe unverändert.
+let bereit=false,blob='',roh=false,ladung=0;
+function lade(url){
+  const nr=++ladung;au.dataset.u=url;bereit=false;au.pause();$('tonerr')&&($('tonerr').hidden=true);
+  const da=(src,r)=>{if(nr!==ladung||au.dataset.u!==url){if(!r)URL.revokeObjectURL(src);return}if(blob)URL.revokeObjectURL(blob);blob=r?'':src;roh=r;bereit=true;au.src=src;au.load();tonNeu();sync()};
+  gleichLaut(url).then(x=>da(x,false),()=>da(url,true));
+}
+// Der gemeinsame Lautstärke-Knopf regelt hier auch die Musik, quadratisch, damit die unteren Stufen wirklich leise sind. Nicht angeglichene Songs sind meist gut doppelt so laut, deshalb nur halb.
+window.tonNeu=()=>{const s=Klang.stand();au.volume=(roh?.5:1)*s.v**2;au.muted=s.aus||!s.v};tonNeu();
 // Browser erlauben Ton erst nach einem Klick: der erste Klick gibt das Audio-Element frei
 function unlock(){
   if(ton)return;
-  if(S?.phase==='play'&&S.url){stumm=false;spielt='';sync();return draw()}
+  if(S?.phase==='play'&&S.url&&bereit&&au.dataset.u===S.url){stumm=false;spielt='';sync();return draw()}
   delete au.dataset.u;au.src=STILL;
   au.play().then(()=>{ton=true;stumm=false;sync();draw()}).catch(()=>{});
 }
@@ -247,12 +273,12 @@ function sync(){
   if(!on){if(au.dataset.u||spielt){au.pause();spielt='';delete au.dataset.u;au.src=STILL}return}
   const key=S.rd+'-'+S.nr;
   if(S.phase==='load'&&spielt){au.pause();spielt=''}
-  if(au.dataset.u!==S.url){au.dataset.u=S.url;au.src=S.url;au.load();$('tonerr')&&($('tonerr').hidden=true)}
-  if(S.phase!=='play'||spielt===key||stumm)return;
+  if(au.dataset.u!==S.url)lade(S.url);
+  if(S.phase!=='play'||spielt===key||stumm||!bereit)return;
   spielt=key;const late=S.cfg.sec-(dead-Date.now())/1000;if(late>1)try{au.currentTime=late}catch{}
-  au.play().then(()=>{ton=true;if(stumm){stumm=false;draw()}}).catch(x=>{if(x.name==='NotAllowedError'){ton=false;stumm=true;spielt='';delete au.dataset.u;draw()}});
+  au.play().then(()=>{ton=true;if(stumm){stumm=false;draw()}}).catch(x=>{if(x.name==='NotAllowedError'){ton=false;stumm=true;spielt='';draw()}});
 }
-au.onerror=()=>{if(au.dataset.u&&$('tonerr'))$('tonerr').hidden=false};
+au.onerror=()=>{if(au.dataset.u&&blob&&!roh){roh=true;spielt='';URL.revokeObjectURL(blob);blob='';au.src=au.dataset.u;tonNeu();return sync()}if(au.dataset.u&&$('tonerr'))$('tonerr').hidden=false};
 
 /* ---------- Darstellung ---------- */
 const disc=(spin,ring)=>`<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="#061334"/><g class="${spin?'spin':''}"><g fill="none" stroke="#1d3a7d" stroke-width="2"><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="66"/></g><path d="M120 26a94 94 0 0 1 66 28l-34 34a46 46 0 0 0-32-14zM120 214a94 94 0 0 1-66-28l34-34a46 46 0 0 0 32 14z" fill="#fff" opacity=".1"/><circle cx="120" cy="120" r="44" fill="#ffd23f"/><path d="M120 76a44 44 0 0 1 44 44h-8a36 36 0 0 0-36-36z" fill="#ff7a66"/></g>${ring?'<circle cx="120" cy="120" r="114" fill="none" stroke="#12357f" stroke-width="9"/><circle id="ring" cx="120" cy="120" r="114" fill="none" stroke="#5bc0ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="716" transform="rotate(-90 120 120)"/>':'<circle cx="120" cy="120" r="6" fill="#0c2459"/>'}</svg>`;

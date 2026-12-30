@@ -93,7 +93,7 @@ Der Ordner `schach/` steht unter der GPL v3 (`schach/LICENSE`), ebenso die beide
 
 ## Knöpfe oben rechts
 
-Regeln, Lautstärke und Vollbild stehen am PC auf jeder Seite an derselben Stelle (`ecke()` in `gemeinsam/huelle.js`). Neue Spiele bekommen sie über `zurueck()` automatisch. Am Handy stecken sie in den Spielen hinter ⋯. Ausnahmen: Schach hat keine Töne und am Handy eine eigene Leiste unten. Der Lautstärke-Knopf regelt im Song-Quiz auch die Musik.
+Regeln, Lautstärke und Vollbild stehen am PC auf jeder Seite an derselben Stelle (`ecke()` in `gemeinsam/huelle.js`). Neue Spiele bekommen sie über `zurueck()` automatisch. Am Handy stecken sie in den Spielen hinter ⋯. Ausnahmen: Schach hat keine Töne und am Handy eine eigene Leiste unten. Der Lautstärke-Knopf regelt im Song-Quiz auch die Musik. Alle Songs werden dort vor dem Abspielen auf dieselbe Lautheit umgerechnet (`gleichLaut()` in `song-quiz/spiel.js`).
 
 ## Spieltöne
 
