@@ -141,7 +141,8 @@ starte({
   }else if(p==='aufl'){
    k=karte(`<p class="fr klein">${e(g.q)}</p><p class="loes">${e(g.a)}</p>${g.vers.length?`<ul class="vers">${g.vers.map((v,j)=>this.zeile(v,j,host)).join('')}</ul>`:'<p class="sub">Niemand hat gebuzzert.</p>'}`);
   }else{
-   k=karte(`<p class="fr">${e(g.q)}</p>`);
+   // Falsche Antworten sehen alle sofort. Die Zeile steht schon vorher da, damit die Frage nicht springt.
+   k=karte(`<p class="fr">${e(g.q)}</p>${g.risiko?'':`<ul class="bisher" aria-label="Bisherige Antworten" aria-live="polite">${g.vers.map(v=>`<li><b>${e(wer(v.id))}</b> ${v.t?`<s>${e(v.t)}</s>`:v.frei?'war weg':'keine Antwort'}</li>`).join('')}</ul>`}`);
    if(p==='buzz'){
     const raus=!i?.in?'Du bist ab der nächsten Frage dabei':g.aus.includes(me)?'Du hast schon geantwortet':'';const meins=offen||g.bz.includes(me);
     u=LOKAL?(frei()?lokalKnoepfe(S.pl.filter(p=>p.in&&!g.aus.includes(p.id)).map(p=>p.id)):'<p class="wart">Gleich dürft ihr buzzern …</p>'):TV?'<p class="wart">Wer es weiß, buzzert!</p>':`<button id="b-buzz" class="buzz" ${raus||meins||!frei()?'disabled':''}>${raus||(meins?'Gebuzzert!':frei()?'Buzzern (Leertaste)':'Gleich …')}</button>`;
