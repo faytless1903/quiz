@@ -111,4 +111,4 @@ Beides steht in `gemeinsam/huelle.js`. `kopf()` in `kern.js` setzt den Zeitbalke
 
 ## Admin geht
 
-Verlässt der Admin die Lobby oder schließt er die Seite länger als 15 Sekunden, ist die Lobby für alle geschlossen (`zu()` in `kern.js`). Nur wenn seine Verbindung ausfällt, übernimmt der Nächste. Von Hand abgeben geht mit der Krone.
+Verlässt der Admin die Lobby oder schließt er die Seite länger als 15 Sekunden, ist die Lobby für alle geschlossen (`zu()` in `kern.js`). Nur wenn seine Verbindung ausfällt, übernimmt der Nächste. Von Hand abgeben geht mit der Krone. Mit dem ✕ entfernt der Admin jemanden (`entferne()`). `H.kick` merkt sich die Kennung, damit das Lebenszeichen eines schlafenden Handys ihn nicht zurückholt. Tritt er selbst wieder bei, kommt er rein.

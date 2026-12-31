@@ -137,6 +137,8 @@ function hostMsg(m){
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
  if(m.t==='hi'&&m.id){let p=P(m.id);
+  // Entfernt: Das nächste Lebenszeichen holt niemanden zurück, nur wer selbst wieder beitritt (m.j)
+  if(!p&&H.kick?.includes(m.id)){if(!m.j)return net?.send({t:'kick',id:m.id});H.kick=H.kick.filter(x=>x!==m.id)}
   if(!p){if(H.pl.length>=10&&H.phase==='lobby'){const b=H.pl.findLastIndex(x=>x.bot);if(b>0)H.pl.splice(b,1)} // Leute gehen vor Bots
    if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name,IST_LOBBY?m.f:null);push();return}
   p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9){const f=FIG.mit(m.f,FIG.nr(p.f));if(f!==p.f){p.f=f;ren=true}}if(IST_LOBBY&&G.hi(p,m))ren=true;if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
@@ -146,6 +148,8 @@ function hostMsg(m){
  else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.g&&p.frage===H.z0)p.in=true;push()}}
  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN()+8000);return}p.at=0;p.left=true;leaveCheck()}
 }
+// Der Admin entfernt jemanden aus der Lobby
+function entferne(id){const p=P(id);if(!p||id===me)return;if(!p.bot){(H.kick??=[]).push(id);net?.send({t:'kick',id})}H.pl=H.pl.filter(x=>x!==p);push()}
 function leaveCheck(){
  if(LOKAL)return;
  let ch=false;const now=Date.now();
@@ -193,6 +197,7 @@ function link(){
  net?.close();net=null;linked=false;lostAt=Date.now();
  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
   msg(m){if(!m||typeof m!=='object')return;if(m.t==='mal')return G.extra?.(m);if(m.t==='kennt'){if(role==='host'&&typeof m.k==='string'&&m.k.length<=12000)kennt[m.id]=new Set(m.k.match(/.{3}/g));return}if(role==='host')return hostMsg(m);
+   if(m.t==='kick'){if(IST_LOBBY&&m.id===me&&!TV){quit(true);store.set('save',null);msg='Der Admin hat dich aus der Lobby entfernt.';document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw()}return}
    if(m.t==='tot'){if(m.id===S?.adm)tot=Date.now();return}
    if(m.t==='amt'&&IST_LOBBY&&Array.isArray(m.s?.pl)){if(S&&m.s.adm!==S.adm)return;if(m.id===me)uebernimm(m.s,clip(m.info,120));return}
    if(m.t==='state'&&Array.isArray(m.s?.pl)){
@@ -207,7 +212,7 @@ function link(){
 }
 const tab=rid(8);let bc=null;
 const claim=()=>bc?.postMessage({code,tab});
-const hello=neu=>{gesendet=Date.now();if(TV)return net?.send({t:'tv'});net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,a:offen,...(IST_LOBBY?{f:FIG.eigene(),...G.hallo()}:{})})}; // neu: aktuellen Stand anfordern
+const hello=neu=>{gesendet=Date.now();if(TV)return net?.send({t:'tv'});net?.send({t:'hi',id:me,name:store.get('name')||'Gast',need:!S||!!neu,...(S?{}:{j:1}),a:offen,...(IST_LOBBY?{f:FIG.eigene(),...G.hallo()}:{})})}; // neu: aktuellen Stand anfordern
 const setHash=c=>{if(!Q)try{history.replaceState(null,'','#'+c)}catch{}};
 const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 // Für „Frage melden“: Welche Frage gerade läuft und was das Spiel dazu sagt
@@ -281,7 +286,7 @@ function klick(ev){
  else if(i==='b-re')resume();
  else if(i==='b-make'){H.cfg=setup.cfg;setup=null;store.set('cfg',H.cfg);startMatch()}
  else if(i==='b-bot'&&H)neuerBot();
- else if(d.botweg&&H){H.pl=H.pl.filter(p=>p.id!==d.botweg);push()}
+ else if(d.botweg&&H){entferne(d.botweg)}
  else if(d.cat){setup.cfg.cat=d.cat;draw()}
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
