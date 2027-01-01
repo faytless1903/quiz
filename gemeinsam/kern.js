@@ -96,8 +96,8 @@ function botDran(p,min,max,was=''){const m=(H.merk??={})[p.id]??={},k=H.z+was;if
 const botTut=(p,a)=>{G.act(p,a);G.weiter();push()};
 const botsDa=()=>H.pl.filter(p=>p.bot&&p.in);
 function startMatch(){if(H.pl.filter(p=>p.on).length>(G.max||10)){setup={cfg:{...H.cfg}};return draw()}H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.weg=!!p.afk});H.rd++;H.phase='play';H.g=null;H.sn=[];G.neu();push()}
-function schluss(){H.phase='end';H.g=null;H.end=0;H.z++}
-function toLobby(){H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
+function schluss(){delete H.halt;H.phase='end';H.g=null;H.end=0;H.z++}
+function toLobby(){delete H.halt;H.phase='lobby';H.g=null;H.end=0;H.z++;push()}
 // Was noch niemand aus der Runde kennt, kommt zuerst, danach das, was am längsten her ist. Gilt auch über neue Lobbys hinweg.
 // gleich(x) nennt eine zweite Kennung, etwa die Antwort: Zwei Fragen mit derselben Antwort kommen nicht in einer Partie und auch sonst möglichst weit auseinander.
 function ziehe(liste,id,anz,gleich=()=>null){
@@ -123,12 +123,12 @@ function sagKennt(s){const z=s.code+s.rd+s.phase+s.adm;if(TV||IST_LOBBY||s.phase
 const KURZ=['laden','aufl','faufl','raus','plopp','sieger'];
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
  pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,afk,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),...(afk?{afk}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
- g:H.g?G.sicht():null,...(H.phase==='end'&&H.sn?.length?{sn:H.sn}:{}),...G.mehr?.(),left:H.phase==='play'&&H.end?Math.max(1,H.end-Date.now()):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
+ g:H.g?G.sicht():null,...(H.phase==='end'&&H.sn?.length?{sn:H.sn}:{}),...G.mehr?.(),...(H.halt?{halt:H.halt.n}:{}),left:H.phase==='play'&&H.end?Math.max(1,H.end-(H.halt?.ab||Date.now())):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
 // Im Spiel reist eine Sicherung des ganzen Spielstands mit (b). Fällt der Admin aus, macht damit ein Mitspieler weiter, siehe erbe().
 const funk=(s=pub())=>net?.send({t:'state',s:IST_LOBBY||LOKAL?s:{...s,b:Sicher.zu({H:{...H,merk:undefined},t:Date.now()},code)}});
 function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p.pts);if(LOKAL)lokalStand();S=pub();dead=Date.now()+S.left;gesendet=Date.now();funk(S);store.set(LOKAL?'save-lokal':'save',{role,code,me,H,at:Date.now()});draw()}
 function handle(id,a,z,nr){
- const p=P(id);if(!p||!a)return;if(nr<=p.n)return;p.n=nr;p.at=Date.now();
+ const p=P(id);if(!p||!a)return;if(nr<=p.n||H.halt)return;p.n=nr;p.at=Date.now();
  // spaet(a): Eingaben, die auch noch zählen, wenn inzwischen die nächste Phase läuft
  if(H.phase==='play'&&p.in&&(z===H.z||G.spaet?.(a))){G.act(p,a);G.weiter()}
  push();
@@ -146,17 +146,23 @@ function hostMsg(m){
   p.at=Date.now();p.left=false;let ren=rename(p,m.name);if(IST_LOBBY&&FIG.gut(m.f)>9){const f=FIG.mit(m.f,FIG.nr(p.f));if(f!==p.f){p.f=f;ren=true}}if(IST_LOBBY&&G.hi(p,m))ren=true;if(!p.on||ren){if(!p.on)H.info='';p.on=true;push()}else if(m.need)funk();
   if(m.a&&m.a.nr>p.n)handle(m.id,m.a.a,m.a.z,m.a.nr);
  }else if(m.t==='act')handle(m.id,m.a,m.z,m.nr);
- else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play')G.weiter();push()}}
- else if(m.t==='da')wiederDa(m.id)
+ else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.weg=true;p.in=false;p.at=Date.now();if(H.phase==='play'&&!H.halt)G.weiter();push()}}
+ else if(m.t==='da')wiederDa(m.id);
+ else if(m.t==='pause')pausiere(m.id);
+ else if(m.t==='halt')halte(m.id,!!m.an)
  else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN()+8000);return}p.at=0;p.left=true;leaveCheck()}
 }
 function wiederDa(id){const p=P(id);if(p?.weg){p.weg=false;delete p.afk;p.at=Date.now();if(H.g&&p.frage===H.z0)p.in=true;push()}}
 // Der Admin pausiert jemanden, der gerade nicht da ist. Anders als bei weg meldet sich dessen Gerät nicht von selbst zurück.
-function pausiere(id){const p=P(id);if(!p||id===me||p.weg||H.phase!=='play')return;p.weg=p.afk=true;p.in=false;G.weiter();push()}
+// Jeder kann sich auch selbst pausieren.
+function pausiere(id){const p=P(id);if(!p||p.weg||H.halt||H.phase!=='play')return;p.weg=p.afk=true;p.in=false;G.weiter();push()}
+// Pause für alle: Solange H.halt gesetzt ist, läuft keine Zeit, kein Bot und keine Eingabe. Danach rücken alle Uhrzeiten um die Dauer der Pause weiter.
+function halte(id,an){const p=P(id);if(!p||H.phase!=='play'||!!H.halt===an)return;if(an)H.halt={n:p.name,ab:Date.now()};else{verschiebe(Date.now()-H.halt.ab);delete H.halt}push()}
+function verschiebe(d){if(H.end)H.end+=d;if(H.warte)H.warte+=d;for(const k of G.zeiten||[])if(H.g?.[k])H.g[k]+=d}
 // Der Admin entfernt jemanden aus der Lobby
 function entferne(id){const p=P(id);if(!p||id===me)return;if(!p.bot){(H.kick??=[]).push(id);net?.send({t:'kick',id})}H.pl=H.pl.filter(x=>x!==p);push()}
 function leaveCheck(){
- if(LOKAL)return;
+ if(LOKAL||H.halt)return;
  let ch=false;const now=Date.now();
  if(warRuhe!==ruhe()){warRuhe=ruhe();for(const p of H.pl)if(p.on)p.at=now}
  for(const p of H.pl)if(p.id!==me&&!p.bot&&p.on&&now-p.at>FERN()){p.on=false;ch=true}
@@ -171,11 +177,11 @@ function erbe(){
  const b=sich&&Sicher.auf(sich,code);if(!b?.H?.pl){return}
  const j=Date.now(),d=j-b.t,a=offen;role='host';setup=offen=null;msg='';H={...b.H,merk:{},code,lauf:Q.lauf};
  // Die Zeit stand still, solange niemand das Spiel geführt hat
- if(H.end)H.end=Math.max(H.end+d,j+8000);if(H.warte)H.warte+=d;for(const k of G.zeiten||[])if(H.g?.[k])H.g[k]+=d;
+ verschiebe(d);if(H.halt)H.halt.ab+=d;else if(H.end)H.end=Math.max(H.end,j+8000);
  for(const p of H.pl){p.at=j;delete p.um;if(p.id===S?.adm&&p.id!==me){p.on=false;p.at=0}}
  const i=P(me);if(i){i.on=true;if(i.weg){i.weg=false;delete i.afk;if(H.g&&i.frage===H.z0)i.in=true}}
- if(a&&i&&a.nr>i.n&&H.phase==='play'&&i.in&&(a.z===H.z||G.spaet?.(a.a))){i.n=a.nr;G.act(i,a.a)}
- if(H.phase==='play')G.weiter();push();
+ if(a&&i&&!H.halt&&a.nr>i.n&&H.phase==='play'&&i.in&&(a.z===H.z||G.spaet?.(a.a))){i.n=a.nr;G.act(i,a.a)}
+ if(H.phase==='play'&&!H.halt)G.weiter();push();
 }
 function gebAb(){role='guest';H=setup=offen=null;seen=Date.now();store.set('save',{role,code,me,at:seen});hello(true);draw()}
 
@@ -240,7 +246,7 @@ const clearHash=()=>{if(!Q)try{history.replaceState(null,'',location.pathname+lo
 const meldeK=()=>S.rd+'|'+(S.g.q??S.g.n);
 window.meldeFrage=()=>{const x=S?.phase==='play'&&S.g&&G.melde?.();return x?{k:meldeK(),...x}:null};
 // Eingabe senden. Geht sie unterwegs verloren, wird sie mit dem nächsten Lebenszeichen wiederholt.
-function sende(a){if(TV)return;if(typeof a.t==='string'&&S?.g)window.Melden?.merke(meldeK(),a.t);if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
+function sende(a){if(TV||S?.halt)return;if(typeof a.t==='string'&&S?.g)window.Melden?.merke(meldeK(),a.t);if(LOKAL&&!P(me)){if(H.phase==='play'){G.act({id:me,in:true,name:''},a);G.weiter()}return push()}const nr=Date.now();if(H)return handle(me,a,H.z,Math.max(nr,(P(me)?.n||0)+1));offen={a,z:S.z,nr};net?.send({t:'act',id:me,a,z:S.z,nr});draw()}
 function resume(){const s=store.get('save');me=s.me;store.set('id',me,sessionStorage);if(s.role==='guest')return join(s.code);role='host';H=s.H;code=s.code;H.pl.forEach(p=>p.at=Date.now());if(IST_LOBBY&&P(me))P(me).f=FIG.eigene();if(H.end)H.end=Math.max(H.end,Date.now()+15000);setHash(code);claim();link();push()}
 function join(c){code=clip(c,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Der Code hat 5 Zeichen.';return draw()}
  role='guest';S=H=setup=offen=null;seen=0;joinAt=Date.now();msg='';setHash(code);link();draw()}
@@ -297,7 +303,7 @@ function draw(){const app=$('app');
  if(TV)html=tvText(html);
  app.style.height=v==='h'?'100%':'';
  if(v!==letzte){letzte=v;app.innerHTML=html;scrollTo(0,0)}else{const t=document.createElement('template');t.innerHTML=html;abgleich(app,t.content)}
- if(Q)Leute.schau(role==='guest'&&!!ich()?.afk&&S.phase==='play',()=>net?.send({t:'da',id:me}));
+ if(Q)Leute.schau(!!ich()?.afk&&S.phase==='play',()=>H?wiederDa(me):net?.send({t:'da',id:me}),S?.phase==='play'&&S.halt);
  if(v==='g')G.nach?.();G.immer?.();window.Klang?.schau(G.key,S,me,LOKAL||TV);
 }
 const nameOk=()=>{const v=clip($('name').value,16);if(!v){msg='Gib zuerst deinen Namen ein.';draw();$('name').focus();return}store.set('name',v);msg='';return v};
@@ -313,7 +319,7 @@ function klick(ev){
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
- else if(i==='b-weiter'){if(H?.phase==='play'&&Date.now()-weiterAb>600){weiterAb=Date.now();if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
+ else if(i==='b-weiter'){if(H?.phase==='play'&&!H.halt&&Date.now()-weiterAb>600){weiterAb=Date.now();if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
  else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play',raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
  else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
@@ -322,9 +328,12 @@ function absenden(ev){ev.preventDefault();const f=ev.target.id;
  if(f==='f-name'){const v=clip($('myname').value,16);if(!v)return;store.set('name',v);$('myname').blur();if(H){if(rename(P(me),v))push()}else hello();G.benannt?.();draw()}
  else if(f==='f-join'){if(TV||nameOk())betritt($('code').value)}
  else G.absenden?.(f)}
+let afkZ=-1,afkAb=0;
 function takt(){n++;if(IST_LOBBY)wache();else if(Q&&role)adminSchau(role==='host',{erbe,geb:gebAb,neu:()=>hello(true),name:id=>S?.pl.find(p=>p.id===id)?.name,ich:()=>me});
- if(H){leaveCheck();if(H.phase==='play')G.bot?.();
-  if(H.phase==='play'&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
+ if(H){leaveCheck();if(H.phase==='play'&&!H.halt)G.bot?.();
+  // Hat sich der Admin selbst pausiert, geht es nach jeder Auflösung von allein weiter
+  if(H.phase==='play'&&!H.halt&&!H.end&&P(me)?.afk&&KURZ.includes(H.g?.ph)){if(afkZ!==H.z){afkZ=H.z;afkAb=Date.now()}else if(Date.now()-afkAb>9000){G.zeit();push()}}
+  if(H.phase==='play'&&!H.halt&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
   else if(Date.now()-gesendet>=TAKT()-500){gesendet=Date.now();S=pub();funk(S)}
  }else if(role==='guest'){
   const drin=!!ich();if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT()+8000:Date.now()-gesendet>=(offen?1000:drin?TAKT():Date.now()-joinAt>30000?10000:2000)-500)hello();
@@ -333,7 +342,7 @@ function takt(){n++;if(IST_LOBBY)wache();else if(Q&&role)adminSchau(role==='host
  $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
 }
 // Kurz vor Ablauf wird abgeschickt, was schon eingetippt ist
-function uhr(){const t=$('time');zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?(S.sek||0)*1000:0);if(t&&S?.left)t.textContent=rest()+' s';
+function uhr(){if(S?.halt)return;const t=$('time');zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?(S.sek||0)*1000:0);if(t&&S?.left)t.textContent=rest()+' s';
  if(S?.phase==='play'&&S.left&&dead-Date.now()<700&&ich()?.in&&autoZ!==code+S.z+me){autoZ=code+S.z+me;G.auto?.()}}
 
 function starte(spiel){
@@ -348,7 +357,7 @@ function starte(spiel){
  $('app').addEventListener('click',klick);$('app').addEventListener('submit',absenden);
  bc=!Q&&window.BroadcastChannel?new BroadcastChannel('quiz-'+G.key):null;
  if(bc)bc.onmessage=({data:m})=>{if(m?.frage){if(role==='host'&&m.frage===code)bc.postMessage({hier:code});return}if(role==='host'&&m?.code===code&&m.tab!==tab){net?.close();net=role=H=S=setup=null;msg='Du hast diese Lobby in einem anderen Tab geöffnet.';clearHash();draw()}};
- Leute.an({host:()=>role==='host',laeuft:()=>H?.phase==='play',liste:()=>H.pl.filter(p=>p.id!==me&&!p.bot).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.weg&&!p.afk?'in der Lobby':'',pause:p.afk})),pause:pausiere,da:wiederDa});
+ Leute.an({host:()=>role==='host',laeuft:()=>S?.phase==='play',dabei:()=>!!ich(),allein:()=>S.pl.filter(p=>p.on&&!p.weg).length<2,selbst:()=>H?pausiere(me):net?.send({t:'pause',id:me}),halt:an=>H?halte(me,an):net?.send({t:'halt',id:me,an}),liste:()=>H.pl.filter(p=>p.id!==me&&!p.bot).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.weg&&!p.afk?'in der Lobby':'',pause:p.afk})),pause:pausiere,da:wiederDa});
  setInterval(takt,1000);setInterval(uhr,200);
  addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
  addEventListener('pagehide',()=>{if(role==='host'&&IST_LOBBY)net?.send({t:'tot',id:me});if(role==='guest'&&!TV)net?.send({t:'bye',id:me,zu:1})}); // Tab zu: nach 8 s offline, wer nur neu lädt, ist vorher zurück

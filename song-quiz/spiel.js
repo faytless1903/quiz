@@ -123,6 +123,7 @@ async function nextSong(){
     if(H?.run!==run)return;
     if(fails>2)break;if(!fails)s?s.line=H.q.shift():H.q.shift();else await new Promise(r=>setTimeout(r,1500));if(H?.run!==run)return;
   }
+  while(H.halt){await new Promise(r=>setTimeout(r,300));if(H?.run!==run)return}
   if(!s){H.phase=H.nr?'end':'lobby';H.err=fails?'Deezer antwortet gerade nicht. Versuch es in einer Minute noch einmal.':'Zu dieser Playlist gibt es keine passenden Hörproben.';return push()}
   const was=store.get('seen')||{},[t,a]=s.line.split('|');was[flat(bare(t)+a)]=Date.now();store.set('seen',was);
   H.nr++;H.cur=s;H.end=Date.now()+COUNT;note({s:'Song '+H.nr});push();
@@ -140,7 +141,7 @@ const tsd=x=>x.toLocaleString('de-DE');
 const VOLL=100,MIN=20,BONUS=50,wert=(ms,sec)=>Math.round(MIN+(VOLL-MIN)*Math.max(0,Math.min(1,ms/(sec*1000))));
 // rest: Restzeit beim Absenden laut Gerät des Spielers. Gleicht die Übertragungszeit aus, höchstens 1,5 Sekunden.
 function say(id,text,rest){
-  const p=P(id);text=clip(text,80);if(!p||!text||!['load','play','reveal'].includes(H.phase))return;
+  const p=P(id);text=clip(text,80);if(!p||!text||H.halt||!['load','play','reveal'].includes(H.phase))return;
   const t=Date.now();if(t-(p.sp||0)<300)return;p.sp=t;p.left=p.afk=false;
   if(H.phase!=='play'){note({w:p.name,x:text});return push()}
   const c=H.cur,ti=hit(text,c.ts),ar=hit(text,c.as),nt=ti&&!p.ti,na=ar&&!p.ar;
@@ -157,7 +158,7 @@ function pub(){
   const c=H.cur,open=H.phase==='reveal';
   return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:listenname(H.cfg.cats),nr:H.nr,rd:H.rd,err:H.err||'',
     pl:H.pl.map(({id,name,pts,on,f,ti,ar,left,afk})=>({id,name,pts,on,f,ti,ar,left:!!left,afk:!!afk})),log:H.log,url:c?.url||'',
-    cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],left:H.end?Math.max(0,H.end-Date.now()):0};
+    cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],...(H.halt?{halt:H.halt.n}:{}),left:H.end?Math.max(0,H.end-(H.halt?.ab||Date.now())):0};
 }
 // Im Spiel reist eine Sicherung des Spielstands mit, siehe gemeinsam/kern.js. Von den Songs nur so viele, wie noch gebraucht werden.
 const funk=(s=pub())=>net?.send({t:'state',s:{...s,b:Sicher.zu({H:{...H,q:H.q.slice(0,Math.max(0,H.cfg.songs-H.nr)+12)},t:Date.now()},code)}});
@@ -171,22 +172,26 @@ function hostMsg(m){
     if(!p){if(H.pl.length>=MAX)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);return push()}
     p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)funk();
   }else if(m.t==='say'){const p=P(m.id);if(p){p.at=Date.now();p.on=true}say(m.id,m.x,m.r)}
-  else if(m.t==='raus'||m.t==='rein')weg(m.id,m.t==='raus')
+  else if(m.t==='raus'||m.t==='rein')weg(m.id,m.t==='raus');
+  else if(m.t==='pause')weg(m.id,true,true);
+  else if(m.t==='halt')halte(m.id,!!m.an)
   else if(m.t==='bye'){const p=P(m.id);if(p&&p.id!==me){if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;leaveCheck()}}
 }
-function weg(id,ja,afk=false){const p=P(id);if(!p)return;p.left=ja;p.afk=afk;if(ja&&H.phase==='play'&&allDone())reveal();else push()}
+// Pause für alle, siehe gemeinsam/kern.js
+function halte(id,an){const p=P(id);if(!p||!['load','play','reveal'].includes(H.phase)||!!H.halt===an)return;if(an)H.halt={n:p.name,ab:Date.now()};else{if(H.end)H.end+=Date.now()-H.halt.ab;delete H.halt}push()}
+function weg(id,ja,afk=false){const p=P(id);if(!p)return;p.left=ja;p.afk=afk;if(ja&&H.phase==='play'&&!H.halt&&allDone())reveal();else push()}
 // Übernahme, wenn der Admin ausfällt: Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
 let sich='';
 function erbe(){
   const b=sich&&Sicher.auf(sich,code);if(!b?.H?.pl)return;const j=Date.now();role='host';setup=null;msg='';H={...b.H,code,lauf:Q.lauf};
   for(const p of H.pl){p.at=j;delete p.um;if(p.id===S?.adm&&p.id!==me){p.on=false;p.at=0}if(p.id===me){p.on=true;p.left=p.afk=false}}
-  app.innerHTML='';app._h='';weiterSpielen();
+  app.innerHTML='';app._h='';delete H.halt;weiterSpielen();
 }
 function gebAb(){role='guest';H=setup=null;seen=Date.now();store.set('save',{role,code,me,at:seen});app.innerHTML='';app._h='';hello(true);draw()}
 function weiterSpielen(){if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}}
-function toLobby(){H.phase='lobby';H.run='';H.cur=null;H.err='';H.end=0;push()}
+function toLobby(){delete H.halt;H.phase='lobby';H.run='';H.cur=null;H.err='';H.end=0;push()}
 function leaveCheck(){
-  let ch=false;const t=Date.now();
+  if(H.halt)return;let ch=false;const t=Date.now();
   for(const p of H.pl)if(p.id!==me&&p.on&&t-p.at>FERN){p.on=false;ch=true}
   if(H.phase==='lobby'){const k=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&t-p.at<FERN+60000));ch=ch||k!==H.pl.length}
   if(ch)H.phase==='play'&&allDone()?reveal():push();
@@ -229,7 +234,7 @@ function join(c){
 const secs=()=>Math.max(0,Math.ceil((dead-Date.now())/1000));
 setInterval(()=>{
   n++;if(n%4===0&&role)adminSchau(role==='host',{erbe,geb:gebAb,neu:()=>hello(true),name:id=>S?.pl.find(p=>p.id===id)?.name,ich:()=>me});
-  if(H){if(H.end&&Date.now()>=H.end&&['load','play','reveal'].includes(H.phase))step();
+  if(H){if(!H.halt&&H.end&&Date.now()>=H.end&&['load','play','reveal'].includes(H.phase))step();
     if(n%4===0)leaveCheck();if(H&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
   else if(role==='guest'){
     if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT+8000:Date.now()-gesendet>=(S?.pl.some(p=>p.id===me)?TAKT:Date.now()-joinAt>30000?10000:2000)-200)hello();
@@ -238,7 +243,7 @@ setInterval(()=>{
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);tick();
 },250);
-function tick(){const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();knapp(S?.phase==='play'&&dead-Date.now()<=5000);if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
+function tick(){if(S?.halt)return;const w=$('wert');if(w&&S?.phase==='play')w.textContent=wert(dead-Date.now(),S.cfg.sec);const t=$('sec'),r=$('ring');if(t&&S?.url)t.textContent=secs();knapp(S?.phase==='play'&&dead-Date.now()<=5000);if(r&&S?.phase==='play')r.style.strokeDashoffset=716*(1-Math.max(0,dead-Date.now())/(S.cfg.sec*1000))}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='guest'&&Date.now()-seen>3000)hello(true)});
 addEventListener('pagehide',()=>{if(role==='guest'&&!TV)net?.send({t:'bye',id:me,zu:1})});
 
@@ -284,9 +289,9 @@ function sync(){
   const on=S&&S.url&&['load','play','reveal'].includes(S.phase);
   if(!on){if(au.dataset.u||spielt){au.pause();spielt='';delete au.dataset.u;au.src=STILL}return}
   const key=S.rd+'-'+S.nr;
-  if(S.phase==='load'&&spielt){au.pause();spielt=''}
+  if((S.phase==='load'||S.halt)&&spielt){au.pause();spielt=''}
   if(au.dataset.u!==S.url)lade(S.url);
-  if(S.phase!=='play'||spielt===key||stumm||!bereit)return;
+  if(S.phase!=='play'||S.halt||spielt===key||stumm||!bereit)return;
   spielt=key;const late=S.cfg.sec-(dead-Date.now())/1000;if(late>1)try{au.currentTime=late}catch{}
   au.play().then(()=>{ton=true;if(stumm){stumm=false;draw()}}).catch(x=>{if(x.name==='NotAllowedError'){ton=false;stumm=true;spielt='';draw()}});
 }
@@ -342,7 +347,7 @@ let tonPh='';
 function draw(){
   // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt.
   if(S?.phase==='reveal'&&tonPh==='play'){const m=S.pl.find(p=>p.id===me);if(m&&(m.ti||m.ar))Klang.spiel('richtig')}tonPh=S?.phase;
-  sync();Leute.schau(role==='guest'&&!!S?.pl.find(p=>p.id===me)?.afk&&running(),()=>net?.send({t:'rein',id:me}));
+  sync();Leute.schau(!!S?.pl.find(p=>p.id===me)?.afk&&running(),()=>H?weg(me,false):net?.send({t:'rein',id:me}),running()&&S.halt);
   if(H?.phase==='lobby')setup??={cfg:{...H.cfg}};
   if(!setup&&running())return game();
   const h=setup?create():!S?`<div class="wrap"><div class="bar">${zurueck()}<h1>Song-Quiz</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`:S.phase==='end'?final():lobby();
@@ -355,7 +360,7 @@ app.addEventListener('click',ev=>{
   else if(d.tile){const c=setup.cfg,t=d.tile;c.cats=c.cats.includes(t)?c.cats.filter(x=>x!==t):[...c.cats,t];draw()}
   else if(d.set){setup.cfg[d.set]=+d.v;draw()}
   else if(i==='b-exit')zurKlick(b,{host:!!H,frage:running(),raus:()=>net?.send({t:'raus',id:me})});
-  else if(i==='b-next'){if(H.phase==='reveal')nextSong()}
+  else if(i==='b-next'){if(H.phase==='reveal'&&!H.halt)nextSong()}
   else if(i==='b-again'){setup=null;toLobby();scrollTo(0,0)}
   else if(i==='b-own'){$('o-e').textContent='';$('dlg').showModal()}
   else if(d.del){own=own.filter(c=>c.id!==d.del);store.set('own',own);for(const c of [setup.cfg,H.cfg])c.cats=c.cats.filter(x=>x!==d.del);draw()}
@@ -363,7 +368,7 @@ app.addEventListener('click',ev=>{
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
   if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';window.Melden?.merke(S.rd+'-'+S.nr,v);if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
 });
-Leute.an({host:()=>role==='host',laeuft:()=>!!H&&['load','play','reveal'].includes(H.phase),liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.left&&!p.afk?'in der Lobby':'',pause:p.afk})),pause:id=>weg(id,true,true),da:id=>weg(id,false)});
+Leute.an({host:()=>role==='host',laeuft:()=>!!running(),dabei:()=>S.pl.some(p=>p.id===me),allein:()=>S.pl.filter(p=>p.on&&!p.left).length<2,selbst:()=>H?weg(me,true,true):net?.send({t:'pause',id:me}),halt:an=>H?halte(me,an):net?.send({t:'halt',id:me,an}),liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.left&&!p.afk?'in der Lobby':'',pause:p.afk})),pause:id=>weg(id,true,true),da:id=>weg(id,false)});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.replace(/\|/g,'/').split('\n')){if(!l.trim())continue;const m=l.match(/^(.+?)\s*(?:;|\t| [–-] )\s*(.+)$/);if(!m||!flat(m[1])||!flat(m[2]))bad.push(l.trim());else rows.push(clip(m[1],80)+'|'+clip(m[2],60))}

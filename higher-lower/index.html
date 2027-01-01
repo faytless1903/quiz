@@ -178,7 +178,7 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=23"></script>
+<script src="../gemeinsam/huelle.js?v=24"></script>
 <script src="../spiele.js?v=28"></script>
 <script src="../gemeinsam/anleitung.js?v=14"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
@@ -285,7 +285,7 @@ function merkeGesehen(s){
   const o=store.get('seen')||{},w=o[sn.c]||{},k=s.code+s.rd+s.gi;if(snK!==k){snK=k;snNr=Math.max(0,...Object.values(w))+1}for(const x of sn.n.slice(0,300))if(typeof x==='string')w[x]=snNr;store.set('seen',{...o,[sn.c]:w})}
 const dran=()=>alive().filter(p=>p.on&&!p.weg&&(!H.g.turn||p.id===H.g.turn));
 const kAus=()=>H.g.i+2>=H.g.l.length||!alive().some(p=>!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0);
-function tipp(id,w,z){const g=H.g;if(H.phase!=='play'||g.ph!=='tipp'||g.z!==z||(w!==1&&w!==-1)||g.tipps[id]||!dran().some(p=>p.id===id))return;g.tipps[id]=w;kPruef();push()}
+function tipp(id,w,z){const g=H.g;if(H.phase!=='play'||H.halt||g.ph!=='tipp'||g.z!==z||(w!==1&&w!==-1)||g.tipps[id]||!dran().some(p=>p.id===id))return;g.tipps[id]=w;kPruef();push()}
 function kPruef(){
   if(H.phase!=='play'||H.g.ph!=='tipp')return;
   if(!alive().some(p=>p.on&&!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0)){H.phase='end';return}
@@ -294,7 +294,7 @@ function kPruef(){
 function kAufl(){
   const g=H.g,auf=g.l[g.i+1].v>g.l[g.i].v?1:-1,n=H.pl.filter(p=>p.out).length+1;g.res={};
   for(const p of dran()){const ok=g.tipps[p.id]===auf;g.res[p.id]=ok?1:0;if(ok)p.pts++;else if(--p.lives<1)p.out=n}
-  g.ph='aufl';H.end=Date.now()+2500;const z=g.z;setTimeout(()=>{if(H?.g===g&&H.phase==='play'&&g.ph==='aufl'&&g.z===z){kNext();push()}},2500);
+  g.ph='aufl';H.end=Date.now()+2500;const z=g.z;setTimeout(()=>{if(H?.g===g&&!H.halt&&Date.now()>=H.end-60&&H.phase==='play'&&g.ph==='aufl'&&g.z===z){kNext();push()}},2500);
 }
 function kNext(){
   const g=H.g;if(kAus()){H.phase='end';return}
@@ -319,7 +319,7 @@ function turnOn(){
 const tried=x=>x?.no||[];
 // gap = Anzahl der liegenden Karten links von der gewählten Lücke
 function act(id,k,gap,z){
-  const g=H.g;if(H.phase!=='play'||g.turn!==id||g.z!==z||!Number.isInteger(k))return;const x=g.it[k],p=P(id);
+  const g=H.g;if(H.phase!=='play'||H.halt||g.turn!==id||g.z!==z||!Number.isInteger(k))return;const x=g.it[k],p=P(id);
   if(!x||x.s||!p||!Number.isInteger(gap)||tried(x).includes(gap))return;
   const lie=g.it.filter(y=>y.s);if(gap<0||gap>lie.length)return;
   const ok=lie.filter(y=>y.v<x.v).length===gap;
@@ -331,14 +331,14 @@ function pub(){
   const g=H.g;return{...(H.phase==='end'&&g?.cid?{sn:{c:g.cid,n:(g.art?g.l.slice(0,g.i+2):g.it).map(x=>x.n)}}:{}),code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,rd:H.rd,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
     pl:H.pl.map(({id,name,pts,lives,on,f,out,weg,afk,in:i})=>({id,name,pts,lives,on,f,out,weg:!!weg,afk:!!afk,in:i})),
-    g:g&&g.art?kPub():g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer&&g?.ph!=='aufl'?Math.max(0,H.end-Date.now()):0}
+    g:g&&g.art?kPub():g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},...(H.halt?{halt:H.halt.n}:{}),left:H.phase==='play'&&H.cfg.timer&&g?.ph!=='aufl'?Math.max(0,H.end-(H.halt?.ab||Date.now())):0}
 }
 // Im Spiel reist eine Sicherung des Spielstands mit, siehe gemeinsam/kern.js. Im Klassisch-Modus ohne die vielen Begriffe, die kaum noch drankommen.
 const funk=(s=pub())=>{if(!net)return;const g=H.g?.l?{...H.g,l:H.g.l.slice(0,H.g.i+60)}:H.g;net.send({t:'state',s:{...s,b:Sicher.zu({H:{...H,g},t:Date.now()},code)}})};
 let sich='';
 function erbe(){
   const b=sich&&Sicher.auf(sich,code);if(!b?.H?.pl)return;const j=Date.now();role='host';setup=null;sel=null;msg='';H={...b.H,code,lauf:Q.lauf};
-  if(H.end)H.end=Math.max(H.end+j-b.t,j+(H.g?.ph==='aufl'?2500:8000));
+  if(H.halt){H.end+=j-b.t;H.halt.ab+=j-b.t}else if(H.end)H.end=Math.max(H.end+j-b.t,j+(H.g?.ph==='aufl'?2500:8000));
   for(const p of H.pl){p.at=j;delete p.um;if(p.id===S?.adm&&p.id!==me){p.on=false;p.at=0}if(p.id===me){p.on=true;p.weg=p.afk=false}}
   push();
 }
@@ -360,20 +360,24 @@ function hostMsg(m){
   else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.at=Date.now();giveUp(p)}}
   else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;p.weg=true;leaveCheck()}
   else if(m.t==='da')wiederDa(m.id);
+  else if(m.t==='pause'){const p=P(m.id);if(p)giveUp(p,true)}
+  else if(m.t==='halt')halte(m.id,!!m.an);
 }
+// Pause für alle, siehe gemeinsam/kern.js
+function halte(id,an){const p=P(id);if(!p||H.phase!=='play'||!!H.halt===an)return;if(an)H.halt={n:p.name,ab:Date.now()};else{H.end+=Date.now()-H.halt.ab;delete H.halt}push()}
 function wiederDa(id){
   {const p=P(id);if(p?.weg){p.weg=p.afk=false;p.at=Date.now();if(H.phase==='play'&&p.in&&p.lives>0)H.g.last={who:p.name,da:1,c:(H.g.last?.c||0)+1};push()}}
 }
 // Ein Mitspieler geht aus dem laufenden Spiel zurück in die Lobby: Die anderen spielen weiter, er kann jederzeit zurück.
 function giveUp(p,afk){
-  const g=H.g;if(H.phase!=='play'||!p.in||p.lives<1)return;
+  const g=H.g;if(H.phase!=='play'||H.halt||!p.in||p.lives<1)return;
   p.weg=true;p.afk=!!afk;g.last={who:p.name,weg:afk?2:1,c:(g.last?.c||0)+1};if(g.art){kPruef();return push()}
   if(isOver()||g.turn===p.id)turnOn();push();
 }
 // Admin: beendet das Spiel und bringt alle zurück in die Lobby
-function toLobby(){H.phase='lobby';H.g=null;push()}
+function toLobby(){delete H.halt;H.phase='lobby';H.g=null;push()}
 function leaveCheck(){
-  let ch=false;const now=Date.now();
+  if(H.halt)return;let ch=false;const now=Date.now();
   for(const p of H.pl)if(p.id!==me&&role==='host'&&p.on&&now-p.at>FERN){p.on=false;ch=true}
   if(H.phase==='lobby'){const n=H.pl.length;H.pl=H.pl.filter(p=>p.on||(p.at&&now-p.at<FERN+60000));ch=ch||n!==H.pl.length}
   if(H.g?.art){const v=H.phase+H.g.ph;kPruef();ch=ch||v!==H.phase+H.g.ph}
@@ -417,7 +421,8 @@ let joinAt=0,n=0,drag=null,noClick=0,setup=null,selZ=-1,lostAt=0;
 setInterval(()=>{
   n++;if(Q&&role)adminSchau(role==='host',{erbe,geb:gebAb,neu:()=>hello(true),name:id=>S?.pl.find(p=>p.id===id)?.name,ich:()=>me});
   if(H){leaveCheck();
-    if(H.phase==='play'&&H.g.art){if(H.g.ph==='aufl'?Date.now()>H.end:H.cfg.timer&&Date.now()>H.end+400){H.g.ph==='aufl'?kNext():kAufl();push()}else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
+    if(H.halt){if(Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
+    else if(H.phase==='play'&&H.g.art){if(H.g.ph==='aufl'?Date.now()>H.end:H.cfg.timer&&Date.now()>H.end+400){H.g.ph==='aufl'?kNext():kAufl();push()}else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
     else if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
     else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}
   }else if(role==='guest'){
@@ -426,7 +431,7 @@ setInterval(()=>{
     const q=$('lag');if(q)q.hidden=!(S&&Date.now()-seen>FERN);
   }
   $('off').hidden=!(net&&!linked&&Date.now()-lostAt>4000);
-  zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?S.cfg.timer*1000:0);
+  if(S?.halt)return;zeitZeig(dead-Date.now(),S?.phase==='play'&&S.left?S.cfg.timer*1000:0);
   const t=$('time');if(t&&S?.left)t.textContent=Math.max(0,Math.ceil((dead-Date.now())/1000))+' s';
 },1000);
 addEventListener('visibilitychange',()=>{if(document.hidden)return;if(role==='guest'&&Date.now()-seen>3000)hello(true)});
@@ -515,7 +520,7 @@ window.meldeFrage=()=>{
   if(g.art){if(g.ph==='aufl')paar={k,titel:g.q,f:`${g.q}: ${g.a.n} (${val(g,g.a.v)}) oder ${g.b.n}?`,l:`${g.b.n}: ${val(g,g.b.v)}`,ohne:1};return paar?.k===k?paar:null}
   const L=g.last,x=L?.ok&&g.it[L.k];return x?.v!=null?{k,titel:x.n,f:`${g.q}: ${x.n}`,l:val(g,x.v),ohne:1}:null};
 function draw(){
-  if(Q)Leute.schau(role==='guest'&&!!S?.pl.find(p=>p.id===me)?.afk&&S.phase==='play',()=>net?.send({t:'da',id:me}));
+  if(Q)Leute.schau(!!S?.pl.find(p=>p.id===me)?.afk&&S.phase==='play',()=>H?wiederDa(me):net?.send({t:'da',id:me}),S?.phase==='play'&&S.halt);
   if(drag){drag.late=true;return}
   if(role==='host'&&H.phase==='lobby')setup??={mode:'host',cfg:{...H.cfg,cats:H.cfg.cats.slice(0,1)}};
   const f=document.activeElement,id=f?.id,ss=f?.selectionStart,px=app.querySelector('.pool')?.scrollLeft;
@@ -563,7 +568,7 @@ const drop=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
   if(d.late)draw()};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 app.addEventListener('input',ev=>{const i=ev.target.dataset.pn;if(i!=null&&setup)setup.names[i]=ev.target.value});
-Leute.an({host:()=>role==='host',laeuft:()=>H?.phase==='play',liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.weg&&!p.afk?'in der Lobby':p.in&&p.lives<1?'ausgeschieden':'',pause:p.afk})),pause:id=>giveUp(P(id),true),da:wiederDa});
+Leute.an({host:()=>role==='host',laeuft:()=>S?.phase==='play',dabei:()=>{const p=S.pl.find(p=>p.id===me);return!!p},allein:()=>{const p=S.pl.find(p=>p.id===me);return!(p?.in&&p.lives>0)||S.pl.filter(p=>p.on&&!p.weg&&p.in&&p.lives>0).length<2},selbst:()=>H?giveUp(P(me),true):net?.send({t:'pause',id:me}),halt:an=>H?halte(me,an):net?.send({t:'halt',id:me,an}),liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.weg&&!p.afk?'in der Lobby':p.in&&p.lives<1?'ausgeschieden':'',pause:p.afk})),pause:id=>giveUp(P(id),true),da:wiederDa});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.split('\n')){if(!l.trim())continue;const m=l.replace(/[−–](?=\d)/g,'-').match(/^(.+?)\s*[;|\t:]\s*(-?[\d.,\s]+)\D*$/);

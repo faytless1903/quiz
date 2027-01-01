@@ -168,4 +168,4 @@ starte({
  auto(){const x=$('s'+S.z);if(x&&S.g.ph==='mal'&&clip(x.value,40))sende({t:x.value})},
  extra:empfang
 });
-setInterval(()=>{if(H)G.tipp()},700);
+setInterval(()=>{if(H&&!H.halt)G.tipp()},700);

@@ -44,26 +44,31 @@ function zurKlick(b,{host,frage,raus,ziel}){
   const los=()=>{if(ziel)return ziel();if(host)return Q.zurLobby();if(!fort){fort=true;raus();setTimeout(()=>Q.raus(),150)}};
   host&&frage?beendenFrage(los):los();
 }
-// Der Admin setzt Leute, die gerade nicht da sind, auf „pausiert“. Das Spiel geht ohne sie weiter, bis sie sich wieder rühren oder er sie zurückholt.
-// Jedes Grundgerüst meldet sich mit Leute.an({host,liste,pause,da}) an. liste: [{id,name,bild,fehlt,pause}]
+// Pause-Knopf für alle: Jeder kann sich selbst pausieren (die anderen spielen weiter) oder das Spiel für alle anhalten (H.halt).
+// Der Admin kann außerdem andere pausieren, die nicht da sind.
+// Jedes Grundgerüst meldet sich mit Leute.an({host,laeuft,dabei,allein,liste,pause,da,selbst,halt}) an. liste: [{id,name,bild,fehlt,pause}]
 const Leute=(()=>{
-  let a=null,box=null,decke=null,alt='',band=null,bandT=0;
-  const BILD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.700.5 5 1.500M17 14v6M21 14v6"/></svg>';
-  const darf=()=>!!(a&&Q&&!TV&&a.host()&&a.laeuft());
-  const inhalt=()=>{const l=a.liste(),h=`<h2 id="leu-t">Wer ist gerade nicht da?</h2><p>Ohne Pausierte geht das Spiel weiter. Wer auf seinen Bildschirm tippt, ist wieder dabei.</p><ul>${l.map(p=>`<li>${p.bild}<b>${p.name}</b>${p.fehlt?`<small>${p.fehlt}</small>`:`<button type="button" data-${p.pause?'da':'pause'}="${p.id}">${p.pause?'Zurückholen':'Pausieren'}</button>`}</li>`).join('')||'<li>Außer dir spielt niemand mit.</li>'}</ul><button type="button" class="zu">Fertig</button>`;if(alt!==h){alt=h;box.innerHTML=h}};
+  let a=null,box=null,decke=null,art='',alt='',band=null,bandT=0;
+  const BILD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+  const darf=()=>!!(a&&Q&&!TV&&a.laeuft()&&a.dabei());
+  const inhalt=()=>{const l=a.host()?a.liste():[],h=`<h2 id="leu-t">Pause</h2><div class="wahl2">${a.allein()?'':'<button type="button" data-selbst><b>Ich bin kurz weg</b><span>Die anderen spielen ohne dich weiter.</span></button>'}<button type="button" data-halt><b>Spiel für alle anhalten</b><span>Es geht weiter, sobald jemand auf „Weiterspielen“ tippt.</span></button></div>${l.length?`<h3>Jemand anderes ist nicht da?</h3><ul>${l.map(p=>`<li>${p.bild}<b>${p.name}</b>${p.fehlt?`<small>${p.fehlt}</small>`:`<button type="button" data-${p.pause?'da':'pause'}="${p.id}">${p.pause?'Zurückholen':'Pausieren'}</button>`}</li>`).join('')}</ul>`:''}<button type="button" class="zu">Schließen</button>`;if(alt!==h){alt=h;box.innerHTML=h}};
   function auf(){
     if(!box){box=document.createElement('dialog');box.id='leutebox';box.setAttribute('aria-labelledby','leu-t');document.body.append(box);for(const t of['keydown','keyup'])box.addEventListener(t,ev=>ev.stopPropagation());
-      box.onclick=ev=>{ev.stopPropagation();const d=ev.target.closest('button')?.dataset;if(ev.target===box||ev.target.closest('.zu'))return box.close();if(!darf())return box.close();if(d?.pause)a.pause(d.pause);else if(d?.da)a.da(d.da)}}
+      box.onclick=ev=>{ev.stopPropagation();const d=ev.target.closest('button')?.dataset;if(ev.target===box||ev.target.closest('.zu')||!darf())return box.close();
+        if(!d)return;if('selbst'in d){box.close();a.selbst()}else if('halt'in d){box.close();a.halt(true)}else if(a.host()){if(d.pause)a.pause(d.pause);else if(d.da)a.da(d.da)}}}
     alt='';inhalt();if(!box.open)box.showModal();
   }
   document.addEventListener('click',ev=>{if(ev.target.closest?.('.leu')&&darf())auf()});
-  return{an(x){a=x},knopf:()=>{const d=darf();document.documentElement.classList.toggle('mitleu',d);return d?`<button type="button" class="leu" aria-label="Mitspieler pausieren" title="Mitspieler">${BILD}</button>`:''},
-   // Nach jedem neuen Stand. pausiert: Dieses Gerät wurde vom Admin pausiert, zurueck() meldet es wieder an.
-   schau(pausiert,zurueck){
-    if(box?.open){if(darf())inhalt();else box.close()}
-    if(!pausiert){decke?.remove();decke=null;return}
-    if(decke)return;decke=document.createElement('button');decke.type='button';decke.id='pausedecke';decke.innerHTML='<b>Du bist pausiert</b><span>Die anderen spielen gerade ohne dich weiter.</span><i>Tippe hier, um wieder mitzuspielen</i>';
-    decke.onclick=ev=>{ev.stopPropagation();zurueck()};document.body.append(decke);
+  return{an(x){a=x},knopf:()=>{const d=darf();document.documentElement.classList.toggle('mitleu',d);return d?`<button type="button" class="leu" aria-label="Pause" title="Pause">${BILD}</button>`:''},
+   // Nach jedem neuen Stand. pausiert: nur dieser Spieler, halt: Name dessen, der das Spiel für alle angehalten hat
+   schau(pausiert,zurueck,halt){
+    const neu=halt?'h'+halt:pausiert?'p':'';
+    if(box?.open){if(darf()&&!neu)inhalt();else box.close()}
+    if(neu===art)return;art=neu;decke?.remove();decke=null;if(!neu)return;
+    const seit=Date.now();decke=document.createElement('div');decke.id='pausedecke';decke.setAttribute('role','dialog');decke.setAttribute('aria-modal','true');
+    decke.innerHTML='<b></b><span></span>'+(TV?'':`<button type="button">${halt?'Weiterspielen':'Wieder mitspielen'}</button>`);decke.firstChild.textContent=halt?'Pause':'Du bist pausiert';decke.children[1].textContent=halt?halt+' hat das Spiel angehalten.':'Die anderen spielen gerade ohne dich weiter.';
+    for(const t of['keydown','keyup'])decke.addEventListener(t,ev=>ev.stopPropagation());
+    decke.onclick=ev=>{ev.stopPropagation();if(ev.target.closest('button')&&Date.now()-seit>350)halt?a.halt(false):zurueck()};document.body.append(decke);decke.querySelector('button')?.focus();
    },
    band(t){band?.remove();clearTimeout(bandT);band=document.createElement('p');band.id='band';band.setAttribute('role','status');band.textContent=t;document.body.append(band);bandT=setTimeout(()=>band.remove(),7000)}};
 })();
@@ -95,7 +100,8 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 #leutebox h2{margin:0 0 8px;font:800 29px/1.1 Outfit,sans-serif;color:#0c2459;letter-spacing:-.02em}#leutebox p{margin:0 0 16px;color:#0c2459}#leutebox ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
 #leutebox li{display:flex;align-items:center;gap:12px;background:#e6eeff;border-radius:16px;padding:7px 8px 7px 12px;min-height:58px}#leutebox li svg,#leutebox li .av{width:42px;height:42px;flex:none}#leutebox li b{flex:1;min-width:0;overflow-wrap:anywhere;color:#0c2459;font-size:19px}#leutebox small{color:#46598c;font-size:16px;padding-right:8px}
 #leutebox button{min-height:44px;margin:0;padding:4px 18px;border:0;border-radius:12px;background:#2b62ee;color:#fff;font:700 17px/1.1 Outfit,sans-serif;cursor:pointer}#leutebox button[data-da]{background:#0c2459}#leutebox .zu{width:100%;min-height:54px;border-radius:16px;font-size:19px}#leutebox button:focus-visible{outline:3px solid #0c2459;outline-offset:3px}
-#pausedecke{position:fixed;inset:0;z-index:90;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#071a47ee;color:#fff;text-align:center;font:500 20px/1.35 Outfit,"Segoe UI",sans-serif;cursor:pointer}#pausedecke b{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1.1}#pausedecke i{font-style:normal;font-weight:700;margin-top:18px;background:#fff;color:#12357f;border-radius:16px;padding:14px 24px}
+#pausedecke{position:fixed;inset:0;z-index:90;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a2158;color:#fff;text-align:center;font:500 20px/1.35 Outfit,"Segoe UI",sans-serif}#pausedecke b{font-size:clamp(38px,7vw,68px);font-weight:800;line-height:1.1}#pausedecke button{margin:20px 0 0;min-height:60px;border:0;border-radius:18px;padding:12px 30px;background:#fff;color:#12357f;font:700 21px/1.1 Outfit,sans-serif;cursor:pointer}#pausedecke button:focus-visible{outline:4px solid #ffd76a;outline-offset:3px}
+#leutebox .wahl2{display:grid;gap:10px;margin:14px 0 18px}#leutebox .wahl2 button{display:grid;gap:3px;justify-items:start;text-align:left;padding:13px 18px;border-radius:16px}#leutebox .wahl2 b{font-size:20px}#leutebox .wahl2 span{font-weight:500;font-size:16px;line-height:1.25}#leutebox h3{margin:0 0 9px;font:700 18px/1.2 Outfit,sans-serif;color:#0c2459}#leutebox .zu{background:#e6eeff!important;color:#12357f!important}
 #band{position:fixed;z-index:95;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);margin:0;padding:13px 22px;border-radius:16px;background:#fff;color:#0c2459;font:700 18px/1.25 Outfit,"Segoe UI",sans-serif;text-align:center;box-shadow:0 10px 30px #04102e99;pointer-events:none}</style>`);
 // Warteraum für Mitspieler, während der Admin das Spiel einstellt
 const warteraum=(titel,regeln,liste,extra='')=>`<div class="wrap"><div class="bar">${zurueck()}<h1>${titel}</h1></div><div class="lobby"><section><h2>So geht’s</h2>${regeln}</section><section>${extra}<p class="bad">Gleich geht’s los. Der Admin stellt das Spiel gerade ein.</p>${liste}</section></div></div>`;
@@ -201,7 +207,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .ecke{display:contents}.ecke.frei{display:flex;gap:8px;position:absolute;z-index:5;top:8px;right:12px}
 @media(max-width:800px){.ecke.frei~.anfang{padding-top:62px}}
-/* Die Kopfzeile lässt rechts Platz für die drei Knöpfe, beim Admin im Spiel für vier (Klasse mitleu). 100% ist in padding die Breite der umgebenden Seite, daraus folgt ihr Abstand zum Fensterrand. Beim Zeitbalken ist 100% die Zeile ohne diesen Platz. */
+/* Die Kopfzeile lässt rechts Platz für die drei Knöpfe, im Spiel für vier (Klasse mitleu). 100% ist in padding die Breite der umgebenden Seite, daraus folgt ihr Abstand zum Fensterrand. Beim Zeitbalken ist 100% die Zeile ohne diesen Platz. */
 @media(min-width:801px) and (min-height:501px){
 :root{--et:14px;--ex:0px;--ey:0px}.mitleu{--ex:58px;--ey:116px}
 .mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px - var(--ex));width:calc(166px + var(--ex))}

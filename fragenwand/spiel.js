@@ -191,7 +191,7 @@ starte({
 // Leertaste buzzert. In Eingabefeldern bleibt sie ein Leerzeichen.
 for(const typ of['keydown','keyup'])addEventListener(typ,ev=>{if(ev.code!=='Space'||ev.target.closest?.('input')||S?.phase!=='play'||S.g?.ph!=='buzz')return;ev.preventDefault();if(typ==='keydown'&&!ev.repeat)buzzern()});
 setInterval(()=>{
- const g=H?.g;if(g?.ph==='buzz'&&g.bis&&Date.now()>g.bis){G.zuschlag();push()}
+ const g=H?.g;if(!H?.halt&&g?.ph==='buzz'&&g.bis&&Date.now()>g.bis){G.zuschlag();push()}
  if(S?.phase!=='play'||!S.g)return;
  if(S.g.ph==='buzz'&&bzWar!==frei()){bzWar=frei();draw()}
 },50);

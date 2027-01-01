@@ -104,4 +104,4 @@ starte({
 });
 function aktiv0(){return H.pl.filter(p=>p.on&&!p.weg)}
 // Die Blase platzt nach einer zufälligen, geheimen Zeit. War der Admin kurz weg (neu geladen), gibt es neue Luft.
-setInterval(()=>{const g=H?.g;if(g?.ph!=='blase')return;const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);
+setInterval(()=>{const g=H?.g;if(g?.ph!=='blase'||H.halt)return;const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);
