@@ -35,7 +35,8 @@ starte({
  act(p,a){const g=H.g,nr=g.nr;if(R.tun(g,p.id,a))this.danach(nr)},
  fertig:()=>false,
  // Läuft jede Sekunde beim Admin: Höchstens ein Bot handelt, damit man den Zügen folgen kann. Antworten geht sofort.
- bot(){const g=H.g;if(!g||g.ph==='ende')return;let was=false;H.merk??={};const show=Einblendung.an();
+ bot(){const g=H.g;if(!g||g.ph==='ende')return;let was=false;H.merk??={};const show=Einblendung.an(),d=P(R.dran(g));
+  if(d?.afk&&g.ph!=='warten'&&!show&&botDran(d,2,3)){this.zeit();return push()}   // vom Admin pausiert: Der Zug läuft von selbst
   for(const p of H.pl){if(!p.bot||!g.sp[p.id])continue;const zug=R.dran(g)===p.id&&g.ph!=='warten';if(zug&&show)continue;      // erst weiterspielen, wenn alle den Wurf gesehen haben
    const a=SIEDLER_BOT.wahl(g,p.id,H.merk[p.id]??={},Date.now()),nr=g.nr;
    if(!a)continue;if(!R.tun(g,p.id,a)){if(!zug&&g.ph!=='warten')continue;R.auto(g,zug?undefined:p.id)}this.danach(nr);was=true;if(zug||g.nr!==nr)break}
@@ -217,7 +218,7 @@ starte({
    return `<div class="ab" style="--c:${FKF[b]}"><p>${chip(b)}<b>${R.BNAME[b]}</b>${m?`<small>Metropole: ${sname(m.id)}</small>`:''}</p><div class="pkt">${[1,2,3,4,5].map(x=>`<i class="${x<=s?'voll':''}">${x===3?'★':x===4?'⚑':''}</i>`).join('')}</div><small>${STUFE3[b]}${s>=3?' ✓':''}</small>${s<5?`<button data-ausbau="${b}" ${ok?'':'disabled'}>Stufe ${s+1} für ${n} ${chip(R.BWARE[b])}</button>`:''}</div>`}).join('')+'<p class="note">★ Dauerbonus, ⚑ Metropole (2 Siegpunkte)</p>';
   else l=[z('strasse','Straße',i?.str,K.strasse),g.see?z('schiff','Schiff',i?.schiff,K.schiff):'',z('siedlung','Siedlung',i&&Math.max(0,i.sied),K.siedlung),z('stadt','Stadt',i?.stadt,K.stadt),g.sr?z('mauer','Stadtmauer',i?.mauern,K.mauer):z('karte','Entwicklung',g.stapel,K.karte),g.see?z('schiffweg','Schiff versetzen'):''].join('');
   return `${g.sr?`<div class="reiter">${[['bauen','Bauen'],['ritter','Ritter'],['ausbau','Ausbau']].map(([k,n])=>`<button data-reiter="${k}" aria-pressed="${reiter===k}">${n}</button>`).join('')}</div>`:''}<div class="feld bauen b-${g.sr?reiter:'bauen'}">${l}</div>`},
- fehlt(g){if(role!=='host')return '';const p=S.pl.find(x=>x.id===g.am);return g.ph!=='warten'&&p&&(!p.on||!p.in)?`<p class="bad">${e(p.name)} ist gerade nicht da.</p><button id="b-weiter">Zug automatisch spielen</button>`:''},
+ fehlt(g){if(role!=='host')return '';const p=S.pl.find(x=>x.id===g.am);return g.ph!=='warten'&&p&&!(p.afk&&p.on)&&(!p.on||!p.in)?`<p class="bad">${e(p.name)} ist gerade nicht da.</p><button id="b-weiter">Zug automatisch spielen</button>`:''},
 
  // Einblendungen in der Mitte: wer dran ist, was gewürfelt wurde und wer was bekommt. Beim Einsteigen oder Neuladen nicht.
  nach(){

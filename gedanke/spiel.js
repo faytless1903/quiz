@@ -49,6 +49,7 @@ starte({
   const g=H.g;if(g.ph==='frage'){const l=g.teams.flat().filter(da);if(!l.length||l.every(i=>g.wort[i]))this.werte()}
   else if(g.ph==='team'){const l=H.pl.filter(p=>da(p.id)&&!p.bot);if(l.length&&l.every(p=>p.id in g.wahl))this.los()}},
  zeit(){const g=H.g;g.ph==='team'?this.los():g.ph==='frage'?this.werte():this.frage()},
+ gesehen:g=>[g.q],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,q:g.q?.k||'',teams:g.teams,m:H.cfg.m,res:g.res,wort:a?g.wort:{},...(g.ph==='team'?{wahl:g.wahl,zt:this.zahlTeams()}:{})}},
  zeige(){
   const g=S.g,a=g.ph==='aufl',host=role==='host',pl=id=>S.pl.find(p=>p.id===id),nm=id=>pl(id)?.name||'?',mein=g.teams.findIndex(t=>t.includes(me));

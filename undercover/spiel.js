@@ -73,6 +73,7 @@ starte({
   else if(g.ph==='wahl'&&l.every(i=>g.wahl[i]))this.zaehle();
  },
  zeit(){const g=H.g;g.ph==='hinweis'?this.gib('–'):g.ph==='wahl'?this.zaehle():g.ph==='raus'?phase('aufl',0):g.n>=g.total?schluss():this.partie()},
+ gesehen:g=>[g.wort],
  sicht(){const g=H.g,a=g.ph==='aufl';
   return{ph:g.ph,n:g.n,total:g.total,rd:g.rd,runden:g.runden,reihe:g.reihe,dran:g.dran,hin:g.hin,raus:g.raus,ab:offenPh(g)?Object.keys(g.wahl):[],ger:g.ger,gew:a||g.ph==='raus'?g.gew:'',wort:a?g.wort:null,tipp:a?g.tipp:null,imp:a||g.ph==='raus'&&g.raus===g.imp?g.imp:null,wahl:a||g.ph==='raus'?g.wahl:null,
    geheim:Object.fromEntries(g.reihe.map(i=>[i,verbergen(i===g.imp?'!'+g.tipp:g.wort,i)]))}},

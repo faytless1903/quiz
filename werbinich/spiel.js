@@ -61,6 +61,7 @@ starte({
   else if(g.ph==='plopp'){g.erg.art==='f'&&g.erg.x&&da(g.dran)?this.frage():this.naechster()}
   else g.n>=g.total?schluss():this.partie()},
  // Jeder bekommt nur die Figuren der anderen, verschleiert mit seiner eigenen Kennung
+ gesehen:g=>g.ph==='aufl'?Object.values(g.offen):[],
  sicht(){const g=H.g,a=g.ph==='aufl',denk=g.ph==='denk',frei=i=>a||g.ok[i]||g.auf[i];
   return{ph:g.ph,m:H.cfg.m,n:g.n,total:g.total,max:H.cfg.l,reihe:g.reihe,dran:g.dran,ok:g.ok,auf:g.auf,q:g.q,zug:g.zug,jetzt:g.jetzt,erg:g.ph==='plopp'?g.erg:null,gew:g.gew,fr:g.fr,
    offen:denk?{}:Object.fromEntries(g.reihe.filter(frei).map(i=>[i,g.fig[i].n])),

@@ -105,6 +105,7 @@ starte({
   else if(g.ph==='faufl')schluss();
  },
  // Was alle sehen dürfen: Lösung erst bei der Auflösung, Risikofelder und Einsätze gar nicht vorher
+ zeiten:['bis'],   // Uhrzeiten in H.g, die beim Admin-Wechsel verschoben werden
  sicht(){
   const g=H.g,p=g.ph,o={ph:p,r:g.r,rn:g.rn,dauer:g.dauer,dran:g.dran};
   if(p[0]==='f')return{...o,fin:g.fin,fk:g.fk,q:p==='fsetz'?'':g.q.q,a:p==='faufl'?g.q.a[0]:'',fe:p==='faufl'?g.fe:null};

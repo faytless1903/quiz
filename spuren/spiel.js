@@ -22,6 +22,7 @@ starte({
  fertig(id){const g=H.g;return !!(g.geloest[id]||g.da[id])},
  weiter(){const g=H.g,a=aktiv();if(g.ph!=='raten'||!a.length)return;if(a.every(p=>g.geloest[p.id]))this.aufl();else if(a.every(p=>this.fertig(p.id)))this.naechste()},
  zeit(){const g=H.g;g.ph==='raten'?this.naechste():g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.loes],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,art:g.f.art,auf:g.auf,sp:g.f.sp.slice(0,a?5:g.auf),geloest:g.geloest,da:g.da,tips:g.tips,loes:a?g.f.loes[0]:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,a=g.ph==='aufl',gel=g.geloest[me],da=g.da[me]||offen,host=role==='host';

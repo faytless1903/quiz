@@ -130,6 +130,7 @@ starte({
    if(p?.bot){const a=WOID_BOT.wahl(g,id,(H.merk[id]??={}).hirn??={});if(!a||!this.tu(id,a)){const nr=g.nr,an=g.an?.nr;W.auto(g);this.danach(nr,an)}}
    else if(g.ph==='aukt')this.tu(id,{t:'passe'});else{const nr=g.nr,an=g.an?.nr;W.auto(g);this.danach(nr,an)}
    return push()}},
+ zeiten:['bis'],   // Uhrzeiten in H.g, die beim Admin-Wechsel verschoben werden
  sicht(){const g=H.g;return{...g,am:W.dran(g),st:null,schuld:g.schuld.slice(0,1),folge:null,log:g.log.slice(-14),stat:null}},
  mehr:()=>H.phase==='end'&&H.merk?.rb?{rb:H.merk.rb}:{},
  // Knopf und Fenster auf dem Siegerbildschirm

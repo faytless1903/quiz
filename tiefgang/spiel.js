@@ -68,6 +68,8 @@ starte({
   else if(g.ph==='blase'){if(this.vorbei())this.ende();else if(!lebt(g.dran))this.reihum()}
  },
  zeit(){const g=H.g;g.ph==='tauch'?this.aufl():g.ph==='aufl'?(g.n>=g.total?schluss():this.frage()):g.ph==='plopp'?(this.vorbei()?this.ende():this.runde()):0},
+ gesehen:g=>[g.q],
+ zeiten:['platzt'],   // Uhrzeiten in H.g, die beim Admin-Wechsel verschoben werden
  sicht(){const g=H.g,a=g.ph==='aufl';return g.m===2?{m:2,ph:g.ph,n:g.n,total:g.n+1,q:g.q,reihe:g.reihe,leben:g.leben,luft:g.luft,wort:g.wort,weg:g.weg,dran:g.dran,opfer:g.opfer,tiefer:g.tiefer}
   :{m:1,ph:g.ph,n:g.n,total:g.total,q:g.q,tips:a?g.tips:null,falsch:a?g.falsch:null,tiefer:g.tiefer}},
  zeige(){return S.g.m===2?this.blase():this.meer()},

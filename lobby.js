@@ -6,7 +6,9 @@ let lokalAn=location.search==='?lokal';         // Startseite zeigt die Spiele f
 let rahmen=null;                              // geladenes Spiel
 // Schnittstelle für die Spiele, siehe gemeinsam/huelle.js
 window.LOBBY={
- get code(){return code},get me(){return me},get name(){return name()},get host(){return role==='host'},tv:TV,get lauf(){return rahmen?.lauf},
+ get code(){return code},get me(){return me},get name(){return name()},get host(){return role==='host'},get adm(){return S?.adm},
+ // Das Spiel hört vom Admin (gehoert) und hat eine Sicherung des Spielstands (bereit), siehe wache() in kern.js
+ gehoert:0,bereit:false,hoert(b){this.gehoert=Date.now();if(b)this.bereit=true},tv:TV,get lauf(){return rahmen?.lauf},
  // Läuft gerade ein Spieleabend? letztes: Nach diesem Spiel steht der Gesamtsieger fest
  get abend(){const a=S?.abend;return a&&!a.ende?{letztes:a.nr>=a.spiele.length-1}:null},
  // Ergebnis eines Spiels beim Spieleabend, es zählt die erste Runde
@@ -23,7 +25,7 @@ function zeigeSpiel(){
  if(S?.spiel||!role)wunsch='';
  const s=S?.spiel,da=role&&s&&spiel(s.id)&&(TV||weg!==s.lauf&&name()&&ich())?s:null;
  if(rahmen?.lauf===da?.lauf)return;
- rahmen?.el.remove();rahmen=null;$('app').hidden=!!da;if(!da)return;
+ rahmen?.el.remove();rahmen=null;LOBBY.gehoert=0;LOBBY.bereit=false;$('app').hidden=!!da;if(!da)return;
  const el=document.createElement('iframe');rahmen={lauf:da.lauf,el};
  el.title=spiel(da.id).titel;el.allow='autoplay; clipboard-write';el.src=da.id;document.body.append(el);el.focus();tvMass();
 }
@@ -128,7 +130,7 @@ starte({
  // Spielwünsche der Mitspieler reisen mit dem Lebenszeichen, damit keiner verloren geht
  hallo:()=>({w:wunsch}),
  hi(p,m){const w=!H.spiel&&spiel(m.w)?m.w:'',x=H.wunsch??={};if((x[p.id]||'')===w)return false;if(w)x[p.id]=w;else delete x[p.id];return true},
- erbe(s){H.wahl=spiel(s.wahl)?s.wahl:undefined;H.siege={};for(const p of H.pl)if(+s.siege?.[p.id]>0)H.siege[p.id]=+s.siege[p.id];H.wunsch={};for(const p of H.pl)if(p.id!==me&&spiel(s.wunsch?.[p.id]))H.wunsch[p.id]=s.wunsch[p.id];weg=wunsch='';plan=null;const a=s.abend;H.abend=Array.isArray(a?.spiele)&&a.spiele.every(spiel)&&Array.isArray(a.erg)?a:null},
+ erbe(s,mitSpiel){if(mitSpiel&&spiel(s.spiel?.id))H.spiel=s.spiel;H.wahl=spiel(s.wahl)?s.wahl:undefined;H.siege={};for(const p of H.pl)if(+s.siege?.[p.id]>0)H.siege[p.id]=+s.siege[p.id];H.wunsch={};for(const p of H.pl)if(p.id!==me&&spiel(s.wunsch?.[p.id]))H.wunsch[p.id]=s.wunsch[p.id];weg=wunsch='';plan=null;const a=s.abend;H.abend=Array.isArray(a?.spiele)&&a.spiele.every(spiel)&&Array.isArray(a.erg)?a:null},
  home(){if(TV)return tvHome();if(lokalAn)return `${ecke('','ecke frei')}<div class="wrap anfang"><section><h1>Lokales Spiel</h1><p class="lead">Alle spielen zusammen an diesem Gerät. Welches Spiel soll es sein?</p><div class="spiele">${GAMES.filter(g=>g.lokal).map(g=>kachel(g,false,'button').replace('data-spiel','data-lokal').replace(' aria-pressed="false"','')).join('')}</div></section>
   <section class="rein"><h2>So funktioniert es</h2><p>Bei geheimen Antworten gebt ihr das Gerät weiter, zum Buzzern hat jeder einen eigenen Knopf.</p><p class="note">Spiele, die nur mit mehreren Geräten gehen, sind hier ausgeblendet.</p><div class="or"><button id="b-heim" class="zur" style="justify-content:center">Zurück zur Startseite</button></div></section></div>`;
   const sv=store.get('save'),re=sv&&Date.now()-sv.at<108e5;

@@ -7,6 +7,11 @@ const TV=IST_LOBBY?location.search==='?tv':!!Q?.tv;
 if(TV)document.documentElement.classList.add('tv');if(LOKAL)document.documentElement.classList.add('ort-lokal');
 const tvText=h=>h.replace(/Du bist ab (?:der|dem) nächsten [^.<"]*dabei\.?/g,'');       // Hinweise an Mitspieler, die am Fernseher keinen Sinn ergeben
 if(!IST_LOBBY&&!Q&&!LOKAL)location.replace('../');       // Spiele gibt es nur noch über die Lobby
+// Sicherung des Spielstands für den Fall, dass der Admin ausfällt. Verschleiert wie in geheim.js, damit niemand aus Versehen Lösungen mitliest.
+const Sicher={
+  zu(o,c){const b=new TextEncoder().encode(JSON.stringify(o)),k=c+'riff';let t='';for(let i=0;i<b.length;i++)b[i]^=k.charCodeAt(i%k.length)^(i*31&255);for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},
+  auf(t,c){try{const k=c+'riff';return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),(x,i)=>x.charCodeAt()^k.charCodeAt(i%k.length)^(i*31&255))))}catch{return null}}
+};
 let fort=false;                                          // fort: Dieser Mitspieler ist gerade auf dem Weg zurück in die Lobby
 document.head.insertAdjacentHTML('beforeend',`<style>
 .zur{background:#fff!important;color:#12357f!important;display:inline-flex;align-items:center;gap:10px;flex:none;min-height:50px;padding:6px 20px 6px 15px;font-size:18px;font-weight:700;white-space:nowrap}
@@ -32,12 +37,44 @@ const Vollbild=(()=>{
   return{um,knopf:`<button type="button" class="vbk" aria-label="Vollbild ein oder aus" title="Vollbild">${bild('vbk-an','M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5')}${bild('vbk-aus','M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5')}</button>`};
 })();
 // Regeln, Ton und Vollbild stehen am PC auf jeder Seite an genau derselben Stelle oben rechts (Klassen mbox und ecke). regeln: anderer Fragezeichen-Knopf, etwa in der Lobby
-const ecke=(regeln=window.Anleitung?.knopf||'',art='mbox')=>`<span class="${art}">${regeln}${window.Klang?.knopf||''}${Vollbild.knopf}</span>`;
+const ecke=(regeln=window.Anleitung?.knopf||'',art='mbox')=>`<span class="${art}">${art==='mbox'?Leute.knopf():''}${regeln}${window.Klang?.knopf||''}${Vollbild.knopf}</span>`;
 const zurueck=(text=LOKAL?(typeof S!=='undefined'&&S?.phase==='play'?'Beenden':'Zur Auswahl'):'Zur Lobby',extra=ecke())=>`<button id="b-exit" class="zur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>${text}</span></button><button type="button" class="mehr" aria-label="Ton, Spielregeln und mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button>${extra}${window.Melden?.knopf()||''}`;
 // Der Admin beendet mit „Zur Lobby“ das Spiel für alle, deshalb fragt vorher ein Fenster nach. Ein Mitspieler geht nur selbst.
 function zurKlick(b,{host,frage,raus,ziel}){
   const los=()=>{if(ziel)return ziel();if(host)return Q.zurLobby();if(!fort){fort=true;raus();setTimeout(()=>Q.raus(),150)}};
   host&&frage?beendenFrage(los):los();
+}
+// Der Admin setzt Leute, die gerade nicht da sind, auf „pausiert“. Das Spiel geht ohne sie weiter, bis sie sich wieder rühren oder er sie zurückholt.
+// Jedes Grundgerüst meldet sich mit Leute.an({host,liste,pause,da}) an. liste: [{id,name,bild,fehlt,pause}]
+const Leute=(()=>{
+  let a=null,box=null,decke=null,alt='',band=null,bandT=0;
+  const BILD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.700.5 5 1.500M17 14v6M21 14v6"/></svg>';
+  const darf=()=>!!(a&&Q&&!TV&&a.host()&&a.laeuft());
+  const inhalt=()=>{const l=a.liste(),h=`<h2 id="leu-t">Wer ist gerade nicht da?</h2><p>Ohne Pausierte geht das Spiel weiter. Wer auf seinen Bildschirm tippt, ist wieder dabei.</p><ul>${l.map(p=>`<li>${p.bild}<b>${p.name}</b>${p.fehlt?`<small>${p.fehlt}</small>`:`<button type="button" data-${p.pause?'da':'pause'}="${p.id}">${p.pause?'Zurückholen':'Pausieren'}</button>`}</li>`).join('')||'<li>Außer dir spielt niemand mit.</li>'}</ul><button type="button" class="zu">Fertig</button>`;if(alt!==h){alt=h;box.innerHTML=h}};
+  function auf(){
+    if(!box){box=document.createElement('dialog');box.id='leutebox';box.setAttribute('aria-labelledby','leu-t');document.body.append(box);for(const t of['keydown','keyup'])box.addEventListener(t,ev=>ev.stopPropagation());
+      box.onclick=ev=>{ev.stopPropagation();const d=ev.target.closest('button')?.dataset;if(ev.target===box||ev.target.closest('.zu'))return box.close();if(!darf())return box.close();if(d?.pause)a.pause(d.pause);else if(d?.da)a.da(d.da)}}
+    alt='';inhalt();if(!box.open)box.showModal();
+  }
+  document.addEventListener('click',ev=>{if(ev.target.closest?.('.leu')&&darf())auf()});
+  return{an(x){a=x},knopf:()=>{const d=darf();document.documentElement.classList.toggle('mitleu',d);return d?`<button type="button" class="leu" aria-label="Mitspieler pausieren" title="Mitspieler">${BILD}</button>`:''},
+   // Nach jedem neuen Stand. pausiert: Dieses Gerät wurde vom Admin pausiert, zurueck() meldet es wieder an.
+   schau(pausiert,zurueck){
+    if(box?.open){if(darf())inhalt();else box.close()}
+    if(!pausiert){decke?.remove();decke=null;return}
+    if(decke)return;decke=document.createElement('button');decke.type='button';decke.id='pausedecke';decke.innerHTML='<b>Du bist pausiert</b><span>Die anderen spielen gerade ohne dich weiter.</span><i>Tippe hier, um wieder mitzuspielen</i>';
+    decke.onclick=ev=>{ev.stopPropagation();zurueck()};document.body.append(decke);
+   },
+   band(t){band?.remove();clearTimeout(bandT);band=document.createElement('p');band.id='band';band.setAttribute('role','status');band.textContent=t;document.body.append(band);bandT=setTimeout(()=>band.remove(),7000)}};
+})();
+// Fällt der Admin aus, bestimmt die Lobby einen neuen (wache() in kern.js). Das Spiel fragt jede Sekunde nach, ob sich etwas geändert hat.
+// erbe(): dieses Gerät führt ab jetzt das Spiel, geb(): ein anderes, neu(): nur den neuen Stand anfordern
+let admAlt=null;
+function adminSchau(host,{erbe,geb,neu,name,ich}){
+  if(!Q)return;const jetzt=Q.adm;if(Q.host&&!host)erbe();else if(!Q.host&&host)geb();
+  if(!jetzt||jetzt===admAlt)return;
+  if(admAlt){if(!Q.host)neu();const a=name(admAlt),n=name(jetzt);Leute.band(`${admAlt===ich()?'Du warst nicht erreichbar.':(a||'Der Admin')+' ist nicht mehr da.'} ${jetzt===ich()?'Du bist':(n||'Jemand anderes')+' ist'} jetzt Admin.`)}
+  admAlt=jetzt;
 }
 let endBox=null;
 function beendenFrage(los){
@@ -52,7 +89,14 @@ if(!IST_LOBBY)document.head.insertAdjacentHTML('beforeend',`<style>
 #endbox{border:0;border-radius:28px;padding:30px;width:min(520px,calc(100vw - 24px));background:#fff;color:#0c2459;font:500 19px/1.4 Outfit,"Segoe UI",sans-serif;text-align:left}#endbox::backdrop{background:#040d2699}
 #endbox h2{margin:0 0 10px;font:800 32px/1.1 Outfit,sans-serif;color:#0c2459;letter-spacing:-.02em}#endbox p{margin:0 0 24px;color:#0c2459}#endbox div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #endbox button{min-height:56px;margin:0;padding:6px 14px;border:0;border-radius:16px;background:#2b62ee;color:#fff;font:700 19px/1.15 Outfit,sans-serif;cursor:pointer}#endbox [data-end="1"]{background:#ffe3dd;color:#a32512}#endbox button:focus-visible{outline:3px solid #0c2459;outline-offset:3px}
-@media(max-width:800px){#endbox{padding:22px;border-radius:22px;font-size:17px}#endbox h2{font-size:27px}}</style>`);
+@media(max-width:800px){#endbox{padding:22px;border-radius:22px;font-size:17px}#endbox h2{font-size:27px}}
+.leu{background:var(--deep,#0c2766);color:#fff}.leu svg{width:26px;height:26px;flex:none}
+#leutebox{border:0;border-radius:28px;padding:28px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#0c2459;font:500 18px/1.35 Outfit,"Segoe UI",sans-serif;text-align:left}#leutebox::backdrop{background:#040d2699}
+#leutebox h2{margin:0 0 8px;font:800 29px/1.1 Outfit,sans-serif;color:#0c2459;letter-spacing:-.02em}#leutebox p{margin:0 0 16px;color:#0c2459}#leutebox ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+#leutebox li{display:flex;align-items:center;gap:12px;background:#e6eeff;border-radius:16px;padding:7px 8px 7px 12px;min-height:58px}#leutebox li svg,#leutebox li .av{width:42px;height:42px;flex:none}#leutebox li b{flex:1;min-width:0;overflow-wrap:anywhere;color:#0c2459;font-size:19px}#leutebox small{color:#46598c;font-size:16px;padding-right:8px}
+#leutebox button{min-height:44px;margin:0;padding:4px 18px;border:0;border-radius:12px;background:#2b62ee;color:#fff;font:700 17px/1.1 Outfit,sans-serif;cursor:pointer}#leutebox button[data-da]{background:#0c2459}#leutebox .zu{width:100%;min-height:54px;border-radius:16px;font-size:19px}#leutebox button:focus-visible{outline:3px solid #0c2459;outline-offset:3px}
+#pausedecke{position:fixed;inset:0;z-index:90;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#071a47ee;color:#fff;text-align:center;font:500 20px/1.35 Outfit,"Segoe UI",sans-serif;cursor:pointer}#pausedecke b{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1.1}#pausedecke i{font-style:normal;font-weight:700;margin-top:18px;background:#fff;color:#12357f;border-radius:16px;padding:14px 24px}
+#band{position:fixed;z-index:95;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);margin:0;padding:13px 22px;border-radius:16px;background:#fff;color:#0c2459;font:700 18px/1.25 Outfit,"Segoe UI",sans-serif;text-align:center;box-shadow:0 10px 30px #04102e99;pointer-events:none}</style>`);
 // Warteraum für Mitspieler, während der Admin das Spiel einstellt
 const warteraum=(titel,regeln,liste,extra='')=>`<div class="wrap"><div class="bar">${zurueck()}<h1>${titel}</h1></div><div class="lobby"><section><h2>So geht’s</h2>${regeln}</section><section>${extra}<p class="bad">Gleich geht’s los. Der Admin stellt das Spiel gerade ein.</p>${liste}</section></div></div>`;
 // Sieger und Plätze an die Lobby melden, einmal pro Runde. Die Plätze zählen beim Spieleabend.
@@ -157,16 +201,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .ecke{display:contents}.ecke.frei{display:flex;gap:8px;position:absolute;z-index:5;top:8px;right:12px}
 @media(max-width:800px){.ecke.frei~.anfang{padding-top:62px}}
-/* Die Kopfzeile lässt rechts Platz für die drei Knöpfe. 100% ist in padding die Breite der umgebenden Seite, daraus folgt ihr Abstand zum Fensterrand. Beim Zeitbalken ist 100% die Zeile ohne diesen Platz. */
+/* Die Kopfzeile lässt rechts Platz für die drei Knöpfe, beim Admin im Spiel für vier (Klasse mitleu). 100% ist in padding die Breite der umgebenden Seite, daraus folgt ihr Abstand zum Fensterrand. Beim Zeitbalken ist 100% die Zeile ohne diesen Platz. */
 @media(min-width:801px) and (min-height:501px){
-:root{--et:14px}
-.mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px);width:166px}
+:root{--et:14px;--ex:0px;--ey:0px}.mitleu{--ex:58px;--ey:116px}
+.mbox,.ecke,.ecke.frei{display:flex;justify-content:flex-end;gap:8px;position:absolute;z-index:45;top:var(--et);right:auto;left:calc(100vw - 190px - var(--ex));width:calc(166px + var(--ex))}
 .mbox>button,.ecke>button{width:50px!important;height:50px;min-height:50px!important;padding:0!important;margin:0!important;order:0!important;flex:none}
 .wrap:has(>.bar .mbox,>.bar .ecke){padding-top:var(--et)!important}
-.bar:has(.mbox,.ecke){padding-right:clamp(0px,202px - (100vw - 100%)/2,202px);min-height:50px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + clamp(0px,404px - (100vw - 100%),202px));margin-right:calc(-1*clamp(0px,404px - (100vw - 100%),202px))}
+.bar:has(.mbox,.ecke){padding-right:clamp(0px,202px + var(--ex) - (100vw - 100%)/2,202px + var(--ex));min-height:50px}.bar:has(.mbox,.ecke)>.zl{flex-basis:calc(100% + clamp(0px,404px + var(--ey) - (100vw - 100%),202px + var(--ex)));margin-right:calc(-1*clamp(0px,404px + var(--ey) - (100vw - 100%),202px + var(--ex)))}
 /* „Zur Lobby“ steht ebenso überall an derselben Stelle oben links, ::before hält ihm in der Kopfzeile den Platz frei */
 .bar>.zur,.zur.fest{position:absolute;z-index:45;top:var(--et);left:clamp(14px,2.6vw,48px);height:50px;min-height:50px!important;margin:0!important}html:not(.ort-lokal) :is(.bar>.zur,.zur.fest,.oben .zur){width:150px;padding:6px 0!important;justify-content:center}
-.bar:has(>.zur)::before{content:'';height:50px;flex:0 0 clamp(0px,clamp(14px,2.6vw,48px) + 156px - (100vw - 100% - clamp(0px,404px - (100vw - 100%),202px))/2,204px)}.ort-lokal .bar:has(>.zur)::before{flex-basis:clamp(0px,clamp(14px,2.6vw,48px) + 170px - (100vw - 100% - clamp(0px,404px - (100vw - 100%),202px))/2,218px)}
+.bar:has(>.zur)::before{content:'';height:50px;flex:0 0 clamp(0px,clamp(14px,2.6vw,48px) + 156px - (100vw - 100% - clamp(0px,404px + var(--ey) - (100vw - 100%),202px + var(--ex)))/2,204px)}.ort-lokal .bar:has(>.zur)::before{flex-basis:clamp(0px,clamp(14px,2.6vw,48px) + 170px - (100vw - 100% - clamp(0px,404px + var(--ey) - (100vw - 100%),202px + var(--ex)))/2,218px)}
 .tv .bar:has(.mbox)::before{flex-basis:0px;margin-right:-18px}
 }
 @media(min-width:801px) and (min-height:501px) and (max-height:800px){:root{--et:9px}}

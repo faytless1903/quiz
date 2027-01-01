@@ -53,8 +53,10 @@ starte({
   else if(g.ph==='antwort')this.falsch('');
   else if(g.ph==='zoom')this.aufl();
   else g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.pfad],
+ zeiten:['seit'],   // Uhrzeiten in H.g, die beim Admin-Wechsel verschoben werden
  sicht(){const g=H.g,f=g.f,a=g.ph==='aufl',n=g.l[g.n];return{ph:g.ph,n:g.n,total:g.total,u:adresse(f),r:+(f.b/f.h).toFixed(4),x:f.x,y:f.y,zoom:f.zoom,vor:a&&n?adresse(n):null,lief:lief(),dauer:g.dauer,raus:g.raus,da:g.da,wer:g.wer,sieger:g.sieger,plus:g.sieger?wert(g.lief/g.dauer):0,tips:g.tips,
-  loes:a?f.loes[0]:null,von:a?f.von:null,liz:a?f.liz:null,seite:a?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.pfad.split('/')[2]):null}},
+  loes:a?f.loes[0]:null,pfad:a?f.pfad:'',von:a?f.von:null,liz:a?f.liz:null,seite:a?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.pfad.split('/')[2]):null}},
  zeige(){
   const g=S.g,i=ich(),a=g.ph==='aufl',mit=i?.in,host=role==='host',raus=g.raus[me],nm=id=>e(S.pl.find(p=>p.id===id)?.name||'?'),pl=id=>S.pl.find(p=>p.id===id);
   const da=bilder[g.u]?.ok;

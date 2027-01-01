@@ -112,7 +112,7 @@ function startMatch(){
   const rows=auswahl(H.cfg.cats).map(fresh);H.q=[];
   while(rows.some(r=>r.length))for(const r of mix(rows)){let l;while((l=r.shift())&&once.has(key(l)));if(l){once.add(key(l));H.q.push(l)}}
   H.cfg.songs=Math.min(H.cfg.songs,H.q.length||1);
-  H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.left=false});H.nr=0;H.rd++;H.hist=[];H.log=[];H.err='';nextSong();
+  H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.pts=0;p.left=!!p.afk});H.nr=0;H.rd++;H.hist=[];H.log=[];H.err='';nextSong();
 }
 async function nextSong(){
   const run=H.run=rid(6);H.pl.forEach(p=>p.ti=p.ar=0);H.cur=null;
@@ -141,7 +141,7 @@ const VOLL=100,MIN=20,BONUS=50,wert=(ms,sec)=>Math.round(MIN+(VOLL-MIN)*Math.max
 // rest: Restzeit beim Absenden laut Gerät des Spielers. Gleicht die Übertragungszeit aus, höchstens 1,5 Sekunden.
 function say(id,text,rest){
   const p=P(id);text=clip(text,80);if(!p||!text||!['load','play','reveal'].includes(H.phase))return;
-  const t=Date.now();if(t-(p.sp||0)<300)return;p.sp=t;p.left=false;
+  const t=Date.now();if(t-(p.sp||0)<300)return;p.sp=t;p.left=p.afk=false;
   if(H.phase!=='play'){note({w:p.name,x:text});return push()}
   const c=H.cur,ti=hit(text,c.ts),ar=hit(text,c.as),nt=ti&&!p.ti,na=ar&&!p.ar;
   const ist=H.end-t,w=wert(Math.max(ist,Math.min(Number.isFinite(rest)?rest:0,ist+1500)),H.cfg.sec);
@@ -156,22 +156,34 @@ function say(id,text,rest){
 function pub(){
   const c=H.cur,open=H.phase==='reveal';
   return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,cat:listenname(H.cfg.cats),nr:H.nr,rd:H.rd,err:H.err||'',
-    pl:H.pl.map(({id,name,pts,on,f,ti,ar,left})=>({id,name,pts,on,f,ti,ar,left:!!left})),log:H.log,url:c?.url||'',
+    pl:H.pl.map(({id,name,pts,on,f,ti,ar,left,afk})=>({id,name,pts,on,f,ti,ar,left:!!left,afk:!!afk})),log:H.log,url:c?.url||'',
     cur:open?{t:c.t,a:c.a,art:c.art,link:c.link}:null,hist:H.phase==='end'?H.hist:[],left:H.end?Math.max(0,H.end-Date.now()):0};
 }
-function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.on||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});store.set('save',{role,code,me,H,at:Date.now()});draw()}
+// Im Spiel reist eine Sicherung des Spielstands mit, siehe gemeinsam/kern.js. Von den Songs nur so viele, wie noch gebraucht werden.
+const funk=(s=pub())=>net?.send({t:'state',s:{...s,b:Sicher.zu({H:{...H,q:H.q.slice(0,Math.max(0,H.cfg.songs-H.nr)+12)},t:Date.now()},code)}});
+function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.on||p.pts),p=>p.pts);S=pub();dead=Date.now()+S.left;funk(S);store.set('save',{role,code,me,H,at:Date.now()});draw()}
 function hostMsg(m){
-  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();net?.send({t:'state',s:pub()})}return}   // Fernseher will den Stand
+  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();funk()}return}   // Fernseher will den Stand
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
     if(!p){if(H.pl.length>=MAX)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);return push()}
-    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()});
+    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)funk();
   }else if(m.t==='say'){const p=P(m.id);if(p){p.at=Date.now();p.on=true}say(m.id,m.x,m.r)}
-  else if(m.t==='raus'||m.t==='rein'){const p=P(m.id);if(!p)return;p.left=m.t==='raus';if(H.phase==='play'&&p.left&&allDone())reveal();else push()}
+  else if(m.t==='raus'||m.t==='rein')weg(m.id,m.t==='raus')
   else if(m.t==='bye'){const p=P(m.id);if(p&&p.id!==me){if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;leaveCheck()}}
 }
+function weg(id,ja,afk=false){const p=P(id);if(!p)return;p.left=ja;p.afk=afk;if(ja&&H.phase==='play'&&allDone())reveal();else push()}
+// Übernahme, wenn der Admin ausfällt: Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
+let sich='';
+function erbe(){
+  const b=sich&&Sicher.auf(sich,code);if(!b?.H?.pl)return;const j=Date.now();role='host';setup=null;msg='';H={...b.H,code,lauf:Q.lauf};
+  for(const p of H.pl){p.at=j;delete p.um;if(p.id===S?.adm&&p.id!==me){p.on=false;p.at=0}if(p.id===me){p.on=true;p.left=p.afk=false}}
+  app.innerHTML='';app._h='';weiterSpielen();
+}
+function gebAb(){role='guest';H=setup=null;seen=Date.now();store.set('save',{role,code,me,at:seen});app.innerHTML='';app._h='';hello(true);draw()}
+function weiterSpielen(){if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}}
 function toLobby(){H.phase='lobby';H.run='';H.cur=null;H.err='';H.end=0;push()}
 function leaveCheck(){
   let ch=false;const t=Date.now();
@@ -182,16 +194,16 @@ function leaveCheck(){
 
 /* ---------- Mitspielen ---------- */
 function clean(s){       // Nachrichten kommen von außen: nur erwartete Werte übernehmen
-  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,ti:+p?.ti||0,ar:+p?.ar||0,f:FIG.gut(p?.f)}));
+  const c=s.cfg||{};s.cfg={songs:+c.songs||0,sec:+c.sec||0};s.pl=s.pl.slice(0,MAX).map(p=>({id:String(p?.id),name:String(p?.name),pts:+p?.pts||0,on:!!p?.on,left:!!p?.left,afk:!!p?.afk,ti:+p?.ti||0,ar:+p?.ar||0,f:FIG.gut(p?.f)}));
   s.log=(Array.isArray(s.log)?s.log:[]).filter(Boolean);s.hist=(Array.isArray(s.hist)?s.hist:[]).filter(Boolean);s.url=https(s.url);s.nr=+s.nr||0;s.rd=+s.rd||0;s.left=+s.left||0;
   for(const x of[s.cur,...s.hist])if(x){x.art=https(x.art);x.link=https(x.link)}
   return s;
 }
 function link(){
   net?.close();net=null;linked=false;lostAt=Date.now();
-  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
+  net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?funk():hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){S=clean(m.s);if(!TV&&S.phase==='reveal'&&S.cur?.t){const w=store.get('seen')||{};w[flat(bare(String(S.cur.t))+S.cur.a)]=Date.now();store.set('seen',w)}seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!fort)net?.send({t:'rein',id:me});if(TV);else if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){if(Q.adm&&m.s.adm!==Q.adm)return;if(typeof m.s.b==='string'&&!TV){sich=m.s.b;Q.hoert(true)}else Q.hoert();delete m.s.b;S=clean(m.s);if(!TV&&S.phase==='reveal'&&S.cur?.t){const w=store.get('seen')||{};w[flat(bare(String(S.cur.t))+S.cur.a)]=Date.now();store.set('seen',w)}seen=Date.now();dead=seen+S.left;msg='';const i=S.pl.find(p=>p.id===me);if(i?.left&&!i.afk&&!fort)net?.send({t:'rein',id:me});if(TV);else if(!i)hello();else if(store.get('save')?.role!=='host'||store.get('save').code!==code)store.set('save',{role,code,me,at:seen});draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}
     }});
 }
@@ -202,7 +214,7 @@ function resume(){
   const s=store.get('save');
   role='host';H=s.H;code=s.code;H.cfg.cats=known(H.cfg);H.pl.forEach(p=>p.at=Date.now());link();
   // Der unterbrochene Song wird nicht gewertet, es geht mit dem nächsten weiter
-  if(['load','play'].includes(H.phase)){if(H.cur){H.nr--;H.cur=null}nextSong()}else{if(H.end)H.end=Date.now()+3000;push()}
+  weiterSpielen();
 }
 // Raum, Kennung und Name kommen aus der Lobby. Lädt der Admin neu, geht seine laufende Partie weiter.
 function boot(){
@@ -216,9 +228,9 @@ function join(c){
 }
 const secs=()=>Math.max(0,Math.ceil((dead-Date.now())/1000));
 setInterval(()=>{
-  n++;
+  n++;if(n%4===0&&role)adminSchau(role==='host',{erbe,geb:gebAb,neu:()=>hello(true),name:id=>S?.pl.find(p=>p.id===id)?.name,ich:()=>me});
   if(H){if(H.end&&Date.now()>=H.end&&['load','play','reveal'].includes(H.phase))step();
-    if(n%4===0)leaveCheck();if(H&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}}
+    if(n%4===0)leaveCheck();if(H&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
   else if(role==='guest'){
     if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT+8000:Date.now()-gesendet>=(S?.pl.some(p=>p.id===me)?TAKT:Date.now()-joinAt>30000?10000:2000)-200)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
@@ -330,7 +342,7 @@ let tonPh='';
 function draw(){
   // Ein Ton nur bei der Auflösung, damit nichts in den Song klingt.
   if(S?.phase==='reveal'&&tonPh==='play'){const m=S.pl.find(p=>p.id===me);if(m&&(m.ti||m.ar))Klang.spiel('richtig')}tonPh=S?.phase;
-  sync();
+  sync();Leute.schau(role==='guest'&&!!S?.pl.find(p=>p.id===me)?.afk&&running(),()=>net?.send({t:'rein',id:me}));
   if(H?.phase==='lobby')setup??={cfg:{...H.cfg}};
   if(!setup&&running())return game();
   const h=setup?create():!S?`<div class="wrap"><div class="bar">${zurueck()}<h1>Song-Quiz</h1></div><p>${msg?'':'Verbinde …'}</p><p class="bad" role="alert">${e(msg)}</p></div>`:S.phase==='end'?final():lobby();
@@ -351,6 +363,7 @@ app.addEventListener('click',ev=>{
 app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
   if(f==='f-say'){const v=clip($('say').value,80);if(!v)return;$('say').value='';window.Melden?.merke(S.rd+'-'+S.nr,v);if(H)say(me,v);else net?.send({t:'say',id:me,x:v,r:dead-Date.now()})}
 });
+Leute.an({host:()=>role==='host',laeuft:()=>!!H&&['load','play','reveal'].includes(H.phase),liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.left&&!p.afk?'in der Lobby':'',pause:p.afk})),pause:id=>weg(id,true,true),da:id=>weg(id,false)});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.replace(/\|/g,'/').split('\n')){if(!l.trim())continue;const m=l.match(/^(.+?)\s*(?:;|\t| [–-] )\s*(.+)$/);if(!m||!flat(m[1])||!flat(m[2]))bad.push(l.trim());else rows.push(clip(m[1],80)+'|'+clip(m[2],60))}

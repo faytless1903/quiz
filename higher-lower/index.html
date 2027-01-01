@@ -178,7 +178,7 @@ textarea{min-height:190px;resize:vertical}
 <p id="o-e" class="bad" role="alert"></p>
 <div class="row"><button class="main">Speichern</button><button type="button" id="o-x">Abbrechen</button></div>
 </form></dialog>
-<script src="../gemeinsam/huelle.js?v=22"></script>
+<script src="../gemeinsam/huelle.js?v=23"></script>
 <script src="../spiele.js?v=28"></script>
 <script src="../gemeinsam/anleitung.js?v=14"></script>
 <script src="../gemeinsam/melden.js?v=1"></script>
@@ -261,7 +261,7 @@ function startGame(){
   it[Math.floor(n/4+Math.random()*n/2)].s=1;
   const nr=Math.max(0,...Object.values(was))+1;for(const x of it)was[x.n]=nr;store.set('seen',{...old,[c.id]:was});
   it.sort((a,b)=>a.n.localeCompare(b.n,'de'));
-  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
+  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=!!p.afk});
   H.g={t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,cid:c.id,it,z:0,last:null,turn:mix(H.pl)[0].id};
   H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
@@ -270,17 +270,19 @@ function startGame(){
 // Google rundet auf Stufen, viele Begriffe haben also denselben Wert. Zwei gleiche dürfen nur nicht direkt aufeinander folgen.
 function ohneGleiche(r){const o=[];r=[...r];while(r.length){const i=r.findIndex(x=>x.v!==o.at(-1)?.v);if(i<0)break;o.push(r.splice(i,1)[0])}return o}
 function startKlassik(c,all,was,old){
-  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=false});
+  H.gi++;H.pl=H.pl.filter(p=>p.on);H.pl.forEach(p=>{p.lives=H.cfg.lives;p.in=true;p.out=0;p.weg=!!p.afk});
   H.g={art:1,t:c.t,q:c.q||c.t,lo:c.lo,hi:c.hi,u:c.u,y:c.y,ca:c.ca,m:c.m,sub:c.s,cid:c.id,l:all,i:0,z:1,ph:'tipp',tipps:{},res:{},last:null,turn:role==='local'?mix(H.pl)[0].id:null};
   gesehen();H.phase='play';H.end=Date.now()+H.cfg.timer*1000;push();
 }
 // Nur wirklich gezeigte Begriffe gelten als gespielt
 function gesehen(){const g=H.g,o=store.get('seen')||{},w=o[g.cid]||{};g.nr??=Math.max(0,...Object.values(w))+1;for(const x of g.l.slice(0,g.i+2))w[x.n]=g.nr;store.set('seen',{...o,[g.cid]:w})}
 // Am Ende merken sich auch die Mitspieler die Begriffe, falls beim nächsten Mal jemand anderes die Lobby öffnet
-let snZ='';
+let snZ='',snK='',snNr=0;
 function merkeGesehen(s){
-  if(TV||s.phase!=='end'||!Array.isArray(s.sn?.n)||snZ===s.code+s.gi)return;snZ=s.code+s.gi;
-  const o=store.get('seen')||{},w=o[s.sn.c]||{},nr=Math.max(0,...Object.values(w))+1;for(const x of s.sn.n.slice(0,300))if(typeof x==='string')w[x]=nr;store.set('seen',{...o,[s.sn.c]:w})}
+  // Auch schon während der Partie, falls sie abgebrochen wird
+  const g=s.phase==='play'&&s.g,sn=s.phase==='end'?s.sn:g&&typeof g.cid==='string'?{c:g.cid,n:g.art?[g.a?.n,g.b?.n]:(g.it||[]).map(x=>x.n)}:null;if(TV||!Array.isArray(sn?.n))return;
+  const z=s.code+s.rd+s.gi+s.phase+(g?.art?g.z:'');if(snZ===z)return;snZ=z;
+  const o=store.get('seen')||{},w=o[sn.c]||{},k=s.code+s.rd+s.gi;if(snK!==k){snK=k;snNr=Math.max(0,...Object.values(w))+1}for(const x of sn.n.slice(0,300))if(typeof x==='string')w[x]=snNr;store.set('seen',{...o,[sn.c]:w})}
 const dran=()=>alive().filter(p=>p.on&&!p.weg&&(!H.g.turn||p.id===H.g.turn));
 const kAus=()=>H.g.i+2>=H.g.l.length||!alive().some(p=>!p.weg)||alive().length<=(H.pl.filter(p=>p.in).length>1?1:0);
 function tipp(id,w,z){const g=H.g;if(H.phase!=='play'||g.ph!=='tipp'||g.z!==z||(w!==1&&w!==-1)||g.tipps[id]||!dran().some(p=>p.id===id))return;g.tipps[id]=w;kPruef();push()}
@@ -301,7 +303,7 @@ function kNext(){
   gesehen();H.end=Date.now()+H.cfg.timer*1000;
 }
 // An die anderen geht nur, was gerade zu sehen ist. Der gesuchte Wert kommt erst mit der Auflösung.
-function kPub(){const {l,i,tipps,cid,nr,...g}=H.g,a=l[i],b=l[i+1],zu=H.phase==='play'&&g.ph==='tipp';return{...g,a:{n:a.n,v:a.v},b:zu?{n:b.n}:{n:b.n,v:b.v},ab:Object.keys(tipps),wahl:zu?{}:tipps}}
+function kPub(){const {l,i,tipps,nr,...g}=H.g,a=l[i],b=l[i+1],zu=H.phase==='play'&&g.ph==='tipp';return{...g,a:{n:a.n,v:a.v},b:zu?{n:b.n}:{n:b.n,v:b.v},ab:Object.keys(tipps),wahl:zu?{}:tipps}}
 // Wer kein Leben mehr hat, scheidet aus. Ende: alle Karten liegen oder nur noch einer hat Leben (allein: keiner mehr).
 // Wer nur kurz rausgegangen ist (weg), behält seine Leben und kann zurückkommen.
 const alive=()=>H.pl.filter(p=>p.in&&p.lives>0);
@@ -328,31 +330,44 @@ function act(id,k,gap,z){
 function pub(){
   const g=H.g;return{...(H.phase==='end'&&g?.cid?{sn:{c:g.cid,n:(g.art?g.l.slice(0,g.i+2):g.it).map(x=>x.n)}}:{}),code:H.code,adm:H.code?me:null,phase:H.phase,cfg:H.cfg,gi:H.gi,rd:H.rd,
     cats:allCats().filter(c=>H.cfg.cats.includes(c.id)).map(c=>c.t),
-    pl:H.pl.map(({id,name,pts,lives,on,f,out,weg,in:i})=>({id,name,pts,lives,on,f,out,weg:!!weg,in:i})),
+    pl:H.pl.map(({id,name,pts,lives,on,f,out,weg,afk,in:i})=>({id,name,pts,lives,on,f,out,weg:!!weg,afk:!!afk,in:i})),
     g:g&&g.art?kPub():g&&{...g,it:g.it.map(x=>x.s?x:{n:x.n,s:0,no:x.no})},left:H.phase==='play'&&H.cfg.timer&&g?.ph!=='aufl'?Math.max(0,H.end-Date.now()):0}
 }
+// Im Spiel reist eine Sicherung des Spielstands mit, siehe gemeinsam/kern.js. Im Klassisch-Modus ohne die vielen Begriffe, die kaum noch drankommen.
+const funk=(s=pub())=>{if(!net)return;const g=H.g?.l?{...H.g,l:H.g.l.slice(0,H.g.i+60)}:H.g;net.send({t:'state',s:{...s,b:Sicher.zu({H:{...H,g},t:Date.now()},code)}})};
+let sich='';
+function erbe(){
+  const b=sich&&Sicher.auf(sich,code);if(!b?.H?.pl)return;const j=Date.now();role='host';setup=null;sel=null;msg='';H={...b.H,code,lauf:Q.lauf};
+  if(H.end)H.end=Math.max(H.end+j-b.t,j+(H.g?.ph==='aufl'?2500:8000));
+  for(const p of H.pl){p.at=j;delete p.um;if(p.id===S?.adm&&p.id!==me){p.on=false;p.at=0}if(p.id===me){p.on=true;p.weg=p.afk=false}}
+  push();
+}
+function gebAb(){role='guest';H=setup=sel=null;seen=Date.now();store.set('save2',{role,code,me,at:seen});hello(true);draw()}
 function push(){
   if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in),stand);
-  S=pub();dead=Date.now()+S.left;net?.send({t:'state',s:S});
+  S=pub();dead=Date.now()+S.left;funk(S);
   store.set('save2',{role,code,me,H,at:Date.now()});draw();
 }
 function hostMsg(m){
-  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();net?.send({t:'state',s:pub()})}return}   // Fernseher will den Stand
+  if(m.t==='tv'){if(Date.now()-gesendet>700){gesendet=Date.now();funk()}return}   // Fernseher will den Stand
   // Kommt eine ältere Nachricht verspätet an, etwa ein Abschied nach der Rückkehr, zählt sie nicht mehr
   if(m.um){const p=P(m.id);if(p){if(m.um<p.um&&p.um-m.um<60000)return;p.um=m.um}}
   if(m.t==='hi'&&m.id){
     let p=P(m.id);
     if(!p){if(H.pl.length>=10)return net?.send({t:'voll',id:m.id});addPlayer(String(m.id).slice(0,20),m.name);push();return}
-    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)net?.send({t:'state',s:pub()})
+    p.at=Date.now();const ren=rename(p,m.name);if(!p.on||ren){p.on=true;push()}else if(m.need)funk()
   }else if(m.t==='act'){const p=P(m.id);if(p)p.at=Date.now();H.g?.art?tipp(m.id,m.w,m.z):act(m.id,m.k,m.gap,m.z)}
   else if(m.t==='raus'){const p=P(m.id);if(p&&p.id!==me){p.at=Date.now();giveUp(p)}}
   else if(m.t==='bye'){const p=P(m.id);if(!p||p.id===me)return;if(m.zu){p.at=Math.min(p.at,Date.now()-FERN+8000);return}p.at=0;p.weg=true;leaveCheck()}
-  else if(m.t==='da'){const p=P(m.id);if(p?.weg){p.weg=false;p.at=Date.now();if(H.phase==='play'&&p.in&&p.lives>0)H.g.last={who:p.name,da:1,c:(H.g.last?.c||0)+1};push()}}
+  else if(m.t==='da')wiederDa(m.id);
+}
+function wiederDa(id){
+  {const p=P(id);if(p?.weg){p.weg=p.afk=false;p.at=Date.now();if(H.phase==='play'&&p.in&&p.lives>0)H.g.last={who:p.name,da:1,c:(H.g.last?.c||0)+1};push()}}
 }
 // Ein Mitspieler geht aus dem laufenden Spiel zurück in die Lobby: Die anderen spielen weiter, er kann jederzeit zurück.
-function giveUp(p){
+function giveUp(p,afk){
   const g=H.g;if(H.phase!=='play'||!p.in||p.lives<1)return;
-  p.weg=true;g.last={who:p.name,weg:1,c:(g.last?.c||0)+1};if(g.art){kPruef();return push()}
+  p.weg=true;p.afk=!!afk;g.last={who:p.name,weg:afk?2:1,c:(g.last?.c||0)+1};if(g.art){kPruef();return push()}
   if(isOver()||g.turn===p.id)turnOn();push();
 }
 // Admin: beendet das Spiel und bringt alle zurück in die Lobby
@@ -370,11 +385,11 @@ function leaveCheck(){
 /* ---------- Mitspielen ---------- */
 function link(){
   net?.close();net=null;linked=false;if(role==='local')return;
-  lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?net.send({t:'state',s:pub()}):hello(true);draw()},
+  lostAt=Date.now();net=connect(code,{link(v){if(!v&&linked)lostAt=Date.now();linked=v;if(v)role==='host'?funk():hello(true);draw()},
     msg(m){if(!m||typeof m!=='object')return;if(role==='host')return hostMsg(m);
-      if(m.t==='state'&&Array.isArray(m.s?.pl)){const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=FIG.gut(p.f)});
+      if(m.t==='state'&&Array.isArray(m.s?.pl)){if(Q){if(Q.adm&&m.s.adm!==Q.adm)return;if(typeof m.s.b==='string'&&!TV){sich=m.s.b;Q.hoert(true)}else Q.hoert();delete m.s.b}const c0=m.s.cfg||{};m.s.cfg={cards:+c0.cards||0,lives:+c0.lives||0,timer:+c0.timer||0};m.s.pl.forEach(p=>{p.pts=+p.pts||0;p.lives=+p.lives||0;p.f=FIG.gut(p.f)});
         if(!TV&&m.s.pl.length>=10&&!m.s.pl.some(p=>p.id===me)){S=null;joinAt=Date.now();msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';hello();return draw()}
-        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;merkeGesehen(S);seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!fort)net?.send({t:'da',id:me});if(TV);else if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
+        const same=S&&!msg&&Date.now()-seen<FERN&&JSON.stringify({...S,left:0})===JSON.stringify({...m.s,left:0});S=m.s;merkeGesehen(S);seen=Date.now();dead=seen+(S.left||0);msg='';const i=S.pl.find(p=>p.id===me);if(i?.weg&&!i.afk&&!fort)net?.send({t:'da',id:me});if(TV);else if(!i)hello();else{const o=store.get('save2');if(!(o?.role==='host'&&o.code===code))store.set('save2',{role,code,me,at:seen})}if(!same)draw()}
       else if(m.t==='voll'&&m.id===me&&!S?.pl.some(p=>p.id===me)){msg='Die Lobby ist voll. Es können höchstens 10 Leute mitspielen.';draw()}}});
 }
 // Seltene Lebenszeichen sparen Nachrichten bei Supabase, siehe gemeinsam/kern.js
@@ -400,11 +415,11 @@ function join(c){
 }
 let joinAt=0,n=0,drag=null,noClick=0,setup=null,selZ=-1,lostAt=0;
 setInterval(()=>{
-  n++;
+  n++;if(Q&&role)adminSchau(role==='host',{erbe,geb:gebAb,neu:()=>hello(true),name:id=>S?.pl.find(p=>p.id===id)?.name,ich:()=>me});
   if(H){leaveCheck();
-    if(H.phase==='play'&&H.g.art){if(H.g.ph==='aufl'?Date.now()>H.end:H.cfg.timer&&Date.now()>H.end+400){H.g.ph==='aufl'?kNext():kAufl();push()}else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}}
+    if(H.phase==='play'&&H.g.art){if(H.g.ph==='aufl'?Date.now()>H.end:H.cfg.timer&&Date.now()>H.end+400){H.g.ph==='aufl'?kNext():kAufl();push()}else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}}
     else if(H.phase==='play'&&H.cfg.timer&&Date.now()>H.end+400){const p=P(H.g.turn);if(p){p.lives--;H.g.last={who:p.name,late:1,out:p.lives<1,c:(H.g.last?.c||0)+1}}turnOn();push()}
-    else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();net?.send({t:'state',s:S})}
+    else if(role==='host'&&Date.now()-gesendet>=TAKT-500){gesendet=Date.now();S=pub();funk(S)}
   }else if(role==='guest'){
     const inside=S?.pl.some(p=>p.id===me);if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT+8000:Date.now()-gesendet>=(inside?TAKT:Date.now()-joinAt>30000?10000:2000)-500)hello();
     if(!S&&Date.now()-joinAt>9000&&!msg){msg=linked?'Unter diesem Code antwortet niemand. Prüfe den Code. Der Admin muss das Spiel offen haben.':'Keine Verbindung. Prüfe dein Internet.';draw()}
@@ -467,7 +482,7 @@ function game(){
   const row=play?gap(0)+lie.map((x,i)=>card(x,i)+gap(i+1)).join(''):'<span></span>'+lie.map((x,i)=>card(x,i)+'<span></span>').join('');
   function card(x,i){return `<div class="slot ${i%2?'top':''}"><div class="kc ${x.s===3?'rest':''} ${fresh&&L.ok&&L.k===x.k?'new':''}"><span>${e(x.n)}</span><b>${e(val({...g,ca:0},x.v))}</b></div></div>`}
   if(L)shown=S.gi+'-'+L.c;
-  const x=L&&g.it[L.k],say=!L?'':L.da?`${L.who} ist wieder dabei.`:L.weg?`${L.who} hat das Spiel verlassen.`:L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
+  const x=L&&g.it[L.k],say=!L?'':L.da?`${L.who} ist wieder dabei.`:L.weg?L.weg===2?`${L.who} ist pausiert.`:`${L.who} hat das Spiel verlassen.`:L.late?`${L.who}: Zeit abgelaufen, ein Leben weniger.`:L.ok?`${L.who}: ${x.n} richtig eingeordnet, ${val(g,x.v).replace(/\.$/,'')}.`:`${L.who}: ${x.n} falsch eingeordnet, ein Leben weniger.`;
   const du=role==='local'&&S.pl.length>1?e(cur?.name)+' ist dran':'Du bist dran';
   const turn=!play?(!g.it.some(x=>x.s===3)?'Alle Karten liegen. Das Spiel ist vorbei.':S.pl.filter(p=>p.in&&p.on&&!p.weg&&p.lives>0).map(p=>`Nur noch ${e(p.name)} ist dabei. Das Spiel ist vorbei.`)[0]||'Kein Leben mehr übrig. Das Spiel ist vorbei.'):!mine?`${e(cur?.name||'…')} ist dran`
     :sel!=null?`${du}: Wohin gehört ${e(g.it[sel].n)}?`:`${du}: ${small.matches?'Tippe eine Karte an oder zieh sie nach oben':'Zieh eine Karte an die richtige Stelle'}`;
@@ -500,6 +515,7 @@ window.meldeFrage=()=>{
   if(g.art){if(g.ph==='aufl')paar={k,titel:g.q,f:`${g.q}: ${g.a.n} (${val(g,g.a.v)}) oder ${g.b.n}?`,l:`${g.b.n}: ${val(g,g.b.v)}`,ohne:1};return paar?.k===k?paar:null}
   const L=g.last,x=L?.ok&&g.it[L.k];return x?.v!=null?{k,titel:x.n,f:`${g.q}: ${x.n}`,l:val(g,x.v),ohne:1}:null};
 function draw(){
+  if(Q)Leute.schau(role==='guest'&&!!S?.pl.find(p=>p.id===me)?.afk&&S.phase==='play',()=>net?.send({t:'da',id:me}));
   if(drag){drag.late=true;return}
   if(role==='host'&&H.phase==='lobby')setup??={mode:'host',cfg:{...H.cfg,cats:H.cfg.cats.slice(0,1)}};
   const f=document.activeElement,id=f?.id,ss=f?.selectionStart,px=app.querySelector('.pool')?.scrollLeft;
@@ -547,6 +563,7 @@ const drop=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
   if(d.late)draw()};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 app.addEventListener('input',ev=>{const i=ev.target.dataset.pn;if(i!=null&&setup)setup.names[i]=ev.target.value});
+Leute.an({host:()=>role==='host',laeuft:()=>H?.phase==='play',liste:()=>H.pl.filter(p=>p.id!==me).map(p=>({id:p.id,name:e(p.name),bild:face(p.f),fehlt:!p.on?'offline':p.weg&&!p.afk?'in der Lobby':p.in&&p.lives<1?'ausgeschieden':'',pause:p.afk})),pause:id=>giveUp(P(id),true),da:wiederDa});
 $('o-x').onclick=()=>$('dlg').close();
 $('own').onsubmit=ev=>{ev.preventDefault();const rows=[],bad=[];
   for(const l of $('o-l').value.split('\n')){if(!l.trim())continue;const m=l.replace(/[−–](?=\d)/g,'-').match(/^(.+?)\s*[;|\t:]\s*(-?[\d.,\s]+)\D*$/);

@@ -47,7 +47,7 @@ starte({
   }
   H.g={n:0,total:l.length,l};this.frage();
  },
- frage(){const g=H.g,f=g.l[g.n++],k=KAT.find(c=>c.id===f.k)||{q:'',t:'Gemischte Fragen',u:f.u,ca:f.ca};Object.assign(g,{f:{name:f.name,q:k.q,t:k.t,u:k.u,y:k.y,ca:k.ca},v:f.v,tips:{},felder:[]});rein();phase('tipp',H.cfg.t)},
+ frage(){const g=H.g,f=g.l[g.n++],k=KAT.find(c=>c.id===f.k)||{q:'',t:'Gemischte Fragen',u:f.u,ca:f.ca};Object.assign(g,{f:{id:f.id,name:f.name,q:k.q,t:k.t,u:k.u,y:k.y,ca:k.ca},v:f.v,tips:{},felder:[]});rein();phase('tipp',H.cfg.t)},
  // Gleiche Schätzungen teilen sich eine Karte, gleich weit entfernte den Platz
  aufl(){
   const g=H.g,von={},weit=v=>+Math.abs(v-g.v).toPrecision(9);for(const[id,v]of Object.entries(g.tips))(von[v]??=[]).push(id);
@@ -59,6 +59,7 @@ starte({
  fertig(id){const g=H.g;return g.ph==='tipp'?g.tips[id]!=null:true},
  weiter(){const g=H.g,a=aktiv();if(g.ph==='tipp'&&a.length&&a.every(p=>this.fertig(p.id)))this.aufl()},
  zeit(){const g=H.g;g.ph==='tipp'?this.aufl():g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.f.id],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,f:g.f,felder:g.felder,v:a?g.v:null}},
  zeige(){
   const g=S.g,i=ich(),f=g.f,mit=i?.in,host=role==='host',chips=`<span class="chip">${e(f.t)}</span><span class="chip">Frage ${g.n} von ${g.total}</span>`;

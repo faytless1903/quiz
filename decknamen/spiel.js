@@ -64,6 +64,7 @@ starte({
  weiter(){},
  zeit(){const g=H.g;if(g.ph==='hinweis'||g.ph==='raten')this.wechsel();else if(g.ph==='ende'){if(g.n>=g.total)schluss();else{this.chefWeiter();this.teams(false)}}},
  // Der Plan geht verschleiert nur an die, die ihn sehen dürfen
+ gesehen:g=>g.ph==='teams'?[]:g.w,
  sicht(){
   const g=H.g,o={ph:g.ph,n:g.n,total:g.total,l:g.l,chef:g.chef};if(g.ph==='teams')return{...o,bereit:this.bereit()};
   return{...o,dran:g.dran,w:g.w,auf:g.auf,mark:g.mark,hin:g.hin,verl:g.verl,weiss:g.weiss,gew:g.gew,grund:g.grund,offen:{R:this.rest('R'),B:this.rest('B')},

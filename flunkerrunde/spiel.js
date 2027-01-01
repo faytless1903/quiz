@@ -28,6 +28,7 @@ starte({
  fertig(id){const g=H.g;return g.ph==='luege'?g.lue[id]!=null:g.ph==='wahl'?g.wahl[id]!=null:true},
  weiter(){const g=H.g,a=aktiv();if(g.ph!=='aufl'&&a.length&&a.every(p=>this.fertig(p.id)))g.ph==='luege'?this.wahl():this.aufl()},
  zeit(){const g=H.g;g.ph==='luege'?this.wahl():g.ph==='wahl'?this.aufl():g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.q],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,q:g.f.q,opt:a?g.opt:g.opt.map(x=>({t:x.t})),wahl:a?g.wahl:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,host=role==='host',ph=['luege','wahl','aufl'].indexOf(g.ph);

@@ -132,6 +132,8 @@ starte({
  // Nach der halben Zeit und nach drei Vierteln werden Buchstaben aufgedeckt
  tipp(){const g=H.g;if(!H.cfg.h||g?.ph!=='mal')return;const b=[...g.wort].map((c,i)=>/[\p{L}\d]/u.test(c)?i:-1).filter(i=>i>=0),k=Math.min(4,Math.floor(b.length/3)),r=(Date.now()-g.t0)/(H.cfg.t*1000),soll=r>.75?k:r>.5?Math.ceil(k/2):0;
   if(g.auf.length<soll){while(g.auf.length<soll)g.auf.push(mix(b.filter(i=>!g.auf.includes(i)))[0]);push()}},
+ gesehen:g=>[g.wort],
+ zeiten:['t0'],   // Uhrzeiten in H.g, die beim Admin-Wechsel verschoben werden
  sicht(){const g=H.g,k={};if(g.ph==='galerie'||g.ph==='sieger')return{ph:g.ph,rd:g.rd,total:g.total,zug:g.zug,dran:null,tipps:[],gal:g.gal,...(g.ph==='sieger'?{st:g.st,best:g.best}:{})};if(g.ph==='wahl')k[g.dran]=verbergen(g.worte.join('|'),g.dran);if(g.ph==='mal')for(const id of [g.dran,...Object.keys(g.ok)])k[id]=verbergen(g.wort,id);
   return{ph:g.ph,rd:g.rd,total:g.total,zug:g.zug,dran:g.dran,tipps:g.tipps,wort:g.ph==='zeig'?g.wort:null,geheim:k,maske:g.ph==='mal'?[...g.wort].map((c,i)=>/[\p{L}\d]/u.test(c)&&!g.auf.includes(i)?'_':c).join(''):''}},
  zGalerie(){

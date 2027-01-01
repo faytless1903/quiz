@@ -31,6 +31,7 @@ starte({
  fertig(id){const g=H.g;return g.ph==='frage'?(g.tips[id]?.length||0)>=(g.nutzt[id]==='d'?2:1):true},
  weiter(){const g=H.g,a=aktiv();if(g.ph==='frage'&&a.length&&a.every(p=>this.fertig(p.id)))this.aufl()},
  zeit(){const g=H.g;g.ph==='frage'?this.aufl():g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.f],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,f:g.f,a:g.a,st:g.st,jo:g.jo,weg:g.weg,nutzt:g.nutzt,tips:a||Object.values(g.nutzt).includes('s')?g.tips:null,...(a?{r:g.r,alt:g.alt}:{})}},
  treppe(g){
   const auf={},leute=S.pl.filter(p=>g.st[p.id]!=null&&(p.in||p.pts)),mein=g.st[me]||0;for(const p of leute)(auf[g.st[p.id]]??=[]).push(p.id);

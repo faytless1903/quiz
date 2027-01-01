@@ -25,6 +25,7 @@ starte({
  fertig(id){return H.g.ph==='aufl'||!!H.g.pins[id]},
  weiter(){const g=H.g,a=aktiv();if(g.ph==='setzen'&&a.length&&a.every(p=>g.pins[p.id]))this.aufl()},
  zeit(){const g=H.g;g.ph==='setzen'?this.aufl():g.n>=g.total?schluss():this.frage()},
+ gesehen:g=>[g.q],
  sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,k:g.f.k,q:g.f.q,ziel:a?g.f.o:null,t:a?g.f.t:null,pins:a?g.pins:null,erg:a?g.erg:null}},
  zeige(){
   const g=S.g,i=ich(),mit=i?.in,a=g.ph==='aufl',ok=i?.ok||offen,host=role==='host';
