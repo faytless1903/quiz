@@ -37,9 +37,7 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 ## Rekordjagd
 
-Oberthema, fünf Runden mit je einer Unterkategorie. Alle Daten stehen in `rekordjagd/listen.js`: je Liste eine Zeile `Name;andere Schreibweisen|Werte|Merkmale`, darunter `THEMEN` mit den Unterkategorien. Eine Unterkategorie ist ein Merkmal, mehrere mit `+` verbunden oder ein Anfangsbuchstabe (`^S`). Die Tierliste hat zwei Werte (km/h, kg), die Länderliste auch (km², Einwohner). Fehlt ein Wert, sagt das Spiel das dem Spieler, statt zu raten. `?` vor dem Wert heißt umstritten (Tempo der großen Fische).
-
-Punkte: `100 * (Wert / bester noch möglicher Wert)^x`, `x` steht beim Thema. Bei Gewicht, Fläche und Einwohnern ist `x` klein, sonst bekämen alle außer Blauwal und Russland fast nichts.
+Ein Thema pro Partie, fünf Runden mit je einer Unterkategorie. Die echten Werte der fünf Antworten werden addiert (`p.pts`), die höchste Summe gewinnt. Alle Daten stehen in `rekordjagd/listen.js`: je Liste eine Zeile `Name;andere Schreibweisen|Werte|Merkmale`, darunter `THEMEN` mit den Unterkategorien. Eine Unterkategorie ist ein Merkmal, `a/b` für eins von beiden, `^S` für den Anfangsbuchstaben oder `*` für alles. Die Tierliste hat drei Werte (km/h, kg, Höchstalter), die Länderliste zwei (km², Einwohner). Fehlt ein Wert, sagt das Spiel das dem Spieler, statt zu raten. `?` vor dem Wert heißt umstritten (Tempo der großen Fische).
 
 ## Scribble und Undercover
 
