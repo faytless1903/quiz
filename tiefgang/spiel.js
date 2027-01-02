@@ -2,6 +2,8 @@
 // Spielart 1 (Gleichzeitig): Alle antworten gleichzeitig. Spielart 2 (Luftblase): reihum, bis die Blase bei jemandem platzt.
 const STUFE={10:['An der Oberfläche',.1],30:['Flaches Wasser',.32],60:['Dämmerzone',.56],85:['Tiefsee',.8],100:['Meeresgrund',1]};
 const EXTRA=300,MAXLEBEN=5,MINZUG=8000;        // Luftblase: Punkte für ein Extraleben, höchstens so viele Leben, Mindestzeit pro Zug (ms)
+// Ein paar Antworten je Stufe als Maßstab für Claude
+const massstab=f=>Object.keys(STUFE).map(x=>x+' Punkte: '+f.a.filter(y=>y.x===+x).slice(0,10).map(y=>y.t).join(', ')).join(' | ');
 const frageZu=q=>FR.find(f=>f.q===q);
 const herzen=n=>`<span class="hz" aria-label="${n} Leben">${'♥'.repeat(n)}</span>`;
 // Läuft gerade eine Suche bei Wikipedia? Spieler → {text, seit}. Nur beim Gastgeber, nicht im Spielstand
@@ -46,16 +48,22 @@ starte({
   if(g.ph==='aufl'){const t=g.falsch[a.gilt];if(p.id===me&&t&&!g.tips[a.gilt]){g.tips[a.gilt]={t,x:FUNDPUNKTE};punkte(P(a.gilt),FUNDPUNKTE)}return}
   const text=clip(a.t,40);if(!glatt(text)||g.ph==='tauch'&&g.tips[p.id]||g.ph==='blase'&&g.dran!==p.id)return;
   const x=finde(f,text);OFFEN.delete(p.id);
-  if(x||!voll(f).regel)this.antwort(p,text,x);else this.suchen(p,f,text);
+  if(x)return this.antwort(p,text,x);
+  // Unbekanntes bewertet Claude. Gibt es kein Urteil (Limit, keine Verbindung), hilft Wikipedia
+  const sonst=()=>voll(f).regel?this.suchen(p,f,text):this.antwort(p,text,null);
+  const fragt=Ki.frag(p,{art:'selten',frage:'Nenne '+f.q,antwort:text,hilfe:massstab(f)},u=>{
+   if(!u)return sonst();if(!u.ok)return this.antwort(p,text,null,u.grund);
+   const y=finde(f,u.name);this.antwort(p,text,y||{t:u.name,x:u.punkte,ki:1})});
+  if(!fragt)sonst();
  },
  // Trägt eine gefundene Antwort ein oder sagt, dass es sie nicht gibt (x leer)
- antwort(p,text,x){
-  const g=H.g;
-  if(g.ph==='tauch'){if(x){p.hint='';g.tips[p.id]={t:x.t,x:x.x}}else{p.hint=`„${text}“ passt nicht oder ist nicht bekannt. Versuch etwas anderes.`;g.falsch[p.id]=text}}
+ antwort(p,text,x,grund){
+  const g=H.g,y=x&&{t:x.t,x:x.x,...(x.ki?{ki:1}:{})},nein=`„${text}“ ${grund?'zählt nicht. '+grund:'passt nicht oder ist nicht bekannt.'}`;
+  if(g.ph==='tauch'){if(x){p.hint='';g.tips[p.id]=y}else{p.hint=nein+' Versuch etwas anderes.';g.falsch[p.id]=text}}
   else if(g.ph==='blase'&&g.dran===p.id){
-   if(!x){p.hint=`„${text}“ passt nicht oder ist nicht bekannt.`;return}
+   if(!x){p.hint=nein;return}
    if(g.weg.some(w=>glatt(w)===glatt(x.t))){p.hint=`„${x.t}“ war schon dran.`;return}
-   g.weg.push(x.t);g.wort[p.id]={t:x.t,x:x.x};g.luft[p.id]=(g.luft[p.id]||0)+x.x;
+   g.weg.push(x.t);g.wort[p.id]=y;g.luft[p.id]=(g.luft[p.id]||0)+x.x;
    if(g.luft[p.id]>=EXTRA){g.luft[p.id]-=EXTRA;if(g.leben[p.id]<MAXLEBEN)g.leben[p.id]++}
    this.reihum();
   }
@@ -88,22 +96,22 @@ starte({
  meer(){
   const g=S.g,i=ich(),a=g.ph==='aufl',ok=i?.ok||offen,host=role==='host',pl=S.pl.filter(p=>p.in),n=Math.max(1,pl.length);
   const taucher=(p,k)=>{const t=a&&g.tips[p.id],f=a&&!t&&g.falsch[p.id];
-   return `<div class="tau ${t?'st'+t.x:''} ${p.ok&&!a?'ab':''}" style="--f:${t?STUFE[t.x][1]:0};--i:${k}"><div class="tk">${face(p.f)}<span><small>${e(p.name)}</small><b>${t?e(t.t):a?(f?e(f):'–'):p.ok?'abgetaucht':'überlegt'}</b>${f?'<small>nicht bekannt</small>':''}</span>${t?`<em>+${t.x}</em>`:f&&host?`<button data-gilt="${e(p.id)}">Gelten lassen</button>`:''}</div></div>`};
+   return `<div class="tau ${t?'st'+t.x:''} ${p.ok&&!p.pr&&!a?'ab':''}" style="--f:${t?STUFE[t.x][1]:0};--i:${k}"><div class="tk">${face(p.f)}<span><small>${e(p.name)}</small><b>${t?e(t.t):a?(f?e(f):'–'):p.pr?'wird geprüft':p.ok?'abgetaucht':'überlegt'}</b>${f?'<small>zählt nicht</small>':t?.ki?'<small>von Claude bewertet</small>':''}</span>${t?`<em>+${t.x}</em>`:f&&host?`<button data-gilt="${e(p.id)}">Gelten lassen</button>`:''}</div></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+
   `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
   ${a?'':i?.in&&!ok?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="main">Abtauchen</button><p class="hin bad" role="status">${i?.hint?e(i.hint):''}</p></form>`:''}
-  <p class="sub" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
-  ${leiste(p=>a?[p.plus?`+${p.plus} Punkte`:'keine Punkte',p.plus>0]:p.ok?['abgetaucht',1]:['überlegt noch'])}${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
+  <p class="sub" role="status">${a?(g.tiefer.length?'Richtig tief wären auch: '+e(g.tiefer.join(', ')):''):i?.pr?KI_WARTE:ok&&i?.in?'Deine Antwort ist drin. Die anderen überlegen noch.':(LOKAL?`${e(i?.name||'')}, deine erste gültige Antwort zählt.`:'Ihr antwortet alle gleichzeitig. Die erste gültige Antwort zählt.')}</p>
+  ${leiste(p=>a?[p.plus?`+${p.plus} Punkte`:'keine Punkte',p.plus>0]:p.pr?['wird geprüft']:p.ok?['abgetaucht',1]:['überlegt noch'])}${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
  },
  blase(){
   const g=S.g,p0=g.ph==='plopp',i=ich(),mein=g.ph==='blase'&&g.dran===me&&i,host=role==='host',nm=id=>S.pl.find(p=>p.id===id)?.name||'?',n=g.reihe.length;
   const sitz=(id,k)=>{const p=S.pl.find(p=>p.id===id),w=-Math.PI/2+k*2*Math.PI/n,l=g.leben[id]||0,x=g.wort[id],an=!p0&&g.dran===id;
-   return `<div class="sitz ${an?'an':''} ${l<1||!p?.on||p.weg?'raus':''} ${p0&&g.opfer===id?'opfer':''}" style="--x:${(50+39*Math.cos(w)).toFixed(1)}%;--y:${(50+(n>6?41:38)*Math.sin(w)).toFixed(1)}%">${face(p?.f||0)}<span><b>${e(nm(id))}</b>${l>0?herzen(l):'<small>raus</small>'}<small class="w">${an?'überlegt …':x?`${e(x.t)} <em>+${x.x}</em>`:'–'}</small><i style="--l:${Math.min(100,(g.luft[id]||0)/EXTRA*100)}%"></i></span></div>`};
+   return `<div class="sitz ${an?'an':''} ${l<1||!p?.on||p.weg?'raus':''} ${p0&&g.opfer===id?'opfer':''}" style="--x:${(50+39*Math.cos(w)).toFixed(1)}%;--y:${(50+(n>6?41:38)*Math.sin(w)).toFixed(1)}%">${face(p?.f||0)}<span><b>${e(nm(id))}</b>${l>0?herzen(l):'<small>raus</small>'}<small class="w">${an?p?.pr?'wird geprüft …':'überlegt …':x?`${e(x.t)} <em>+${x.x}</em>`:'–'}</small><i style="--l:${Math.min(100,(g.luft[id]||0)/EXTRA*100)}%"></i></span></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Runde ${g.n}</span>`)+
   `<div class="becken">${DEKO}<div class="kugel ${p0?'platt':''}"><b>${p0?'Plopp!':e(nm(g.dran))}</b><span>${p0?`${e(nm(g.opfer))} ${g.leben[g.opfer]<1?'ist raus':'verliert ein Leben'}`:mein&&!LOKAL?'du bist dran':'ist dran'}</span></div>${g.reihe.map(sitz).join('')}</div>
-  ${mein?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button><p class="hin bad" role="status">${i?.hint?e(i.hint):''}</p></form>`:''}
-  <p class="sub" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
+  ${mein&&!i.pr?`<form id="f-tief" class="eing"><input id="tief${S.z}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="Schnell, deine Antwort"><button class="main">Weitergeben</button><p class="hin bad" role="status">${i?.hint?e(i.hint):''}</p></form>`:''}
+  <p class="sub" role="status">${p0?(g.tiefer.length?'Möglich wären noch gewesen: '+e(g.tiefer.join(', ')):''):mein&&i.pr?KI_WARTE:g.weg.length?'Schon genannt: '+e(g.weg.slice(-14).join(', ')):`Seltene Antworten füllen deinen Luftvorrat. ${EXTRA} Punkte sind ein Extraleben.`}</p>
   ${host&&p0?fuss('Weiter'):''}`;
  },
  // Damit die Fische bei neuer Frage weiterschwimmen statt neu zu starten, beginnt die Bewegung an der laufenden Uhrzeit.
@@ -116,4 +124,4 @@ starte({
 });
 function aktiv0(){return H.pl.filter(p=>p.on&&!p.weg)}
 // Die Blase platzt nach einer zufälligen, geheimen Zeit. War der Admin kurz weg (neu geladen), gibt es neue Luft.
-setInterval(()=>{const g=H?.g;if(g?.ph!=='blase'||H.halt||OFFEN.has(g.dran))return;const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);
+setInterval(()=>{const g=H?.g;if(g?.ph!=='blase'||H.halt||OFFEN.has(g.dran))return;if(Ki.wartet()){g.platzt+=200;return} /* solange Claude prüft, bleibt die Luft stehen */const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);

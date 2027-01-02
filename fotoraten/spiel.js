@@ -40,7 +40,8 @@ starte({
   if(g.ph==='laden'){if(a.da)for(const q of LOKAL?aktiv():[p])g.da[q.id]=1}
   else if(g.ph==='zoom'){if(a.buzz&&!g.raus[p.id]){this.halt();g.wer=p.id;phase('antwort',H.cfg.a)}}
   else if(g.ph==='antwort'){if(p.id!==g.wer)return;const t=clip(a.t,40);if(!t)return;
-   if(passt(t,g.f.loes)){g.sieger=p.id;punkte(p,wert(g.lief/g.dauer));this.aufl()}else this.falsch(t)}
+   const ja=()=>{g.sieger=p.id;punkte(p,wert(g.lief/g.dauer));this.aufl()};
+   if(passt(t,g.f.loes))ja();else if(!Ki.frag(p,{art:'gleich',frage:'Was ist auf dem Foto zu sehen?',antwort:t,hilfe:g.f.loes.join(', ')},u=>u?.ok?ja():this.falsch(t)))this.falsch(t)}
   else if(g.ph==='aufl'){const t=g.tips[a.gilt];if(p.id===me&&t&&!t.ok){t.ok=1;punkte(P(t.id),t.w)}} // Admin lässt eine Antwort nachträglich gelten
  },
  fertig(id){const g=H.g;return g.ph==='laden'?!!g.da[id]:!!g.raus[id]},
@@ -64,8 +65,8 @@ starte({
    :g.ph==='laden'?'Gleich geht es los.':LOKAL&&g.ph==='zoom'?'Was ist auf dem Foto? Wer es weiß, drückt seinen Knopf.':TV?(g.ph==='antwort'?'Der Zoom steht still, bis die Antwort da ist.':'Was ist auf dem Foto? Wer es weiß, buzzert.'):!mit?'Du bist ab dem nächsten Foto dabei.':raus&&g.ph!=='antwort'?'Du hattest deinen Versuch. Schau zu, ob es jemand anderes weiß.':g.ph==='antwort'?(g.wer===me?'Tipp ein, was auf dem Foto ist. Du hast einen Versuch.':'Der Zoom steht still, bis die Antwort da ist.'):'Was ist auf dem Foto? Buzzer mit Klick oder Leertaste.';
   let pult;
   if(a)pult=g.sieger?`${face(pl(g.sieger)?.f||0)}<div class="gross">${nm(g.sieger)}</div><div class="wert">+${g.plus}<small>Punkte</small></div>`:`<div class="gross">Keine Punkte bei diesem Foto</div>`;
-  else if(g.ph==='antwort'&&g.wer===me)pult=`<div class="gross">${LOKAL?e(i.name)+' ist dran':'Du bist dran!'}</div><form id="f-tipp" class="eing"><input id="tipp${S.z}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Was ist auf dem Foto?" placeholder="Was ist es?" ${offen?'disabled':''}><button class="main" ${offen?'disabled':''}>Antworten</button></form><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
-  else if(g.ph==='antwort')pult=`${face(pl(g.wer)?.f||0)}<div class="gross">${nm(g.wer)} hat gebuzzert und antwortet …</div><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
+  else if(g.ph==='antwort'&&g.wer===me)pult=`<div class="gross">${LOKAL?e(i.name)+' ist dran':'Du bist dran!'}</div><form id="f-tipp" class="eing"><input id="tipp${S.z}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Was ist auf dem Foto?" placeholder="Was ist es?" ${offen||i?.pr?'disabled':''}><button class="main" ${offen||i?.pr?'disabled':''}>Antworten</button></form><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
+  else if(g.ph==='antwort')pult=`${face(pl(g.wer)?.f||0)}<div class="gross">${nm(g.wer)} ${pl(g.wer)?.pr?'hat geantwortet, wird geprüft …':'hat gebuzzert und antwortet …'}</div><div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte, wenn es stimmt</small></div>`;
   else pult=`<div class="wert"><span id="wert">${wert(stand())}</span><small>Punkte gibt es jetzt</small></div>${LOKAL?(g.ph==='zoom'?lokalKnoepfe(S.pl.filter(p=>!g.raus[p.id]).map(p=>p.id)):''):mit&&!raus?`<button id="b-buzz" ${g.ph!=='zoom'||offen?.a.buzz?'disabled':''}>Buzzer</button>`:raus?'<div class="gross bad">Für dieses Foto gesperrt</div>':''}`;
   return kopf(a?`Es war: ${e(g.loes)}`:'Was ist das?',`<span class="chip">Foto ${g.n} von ${g.total}</span>`)+
   `<p class="sub ${a&&g.sieger===me?'good':''}">${satz}</p>

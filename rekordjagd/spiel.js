@@ -34,6 +34,9 @@ function suche(t,m,text,weg=[]){
  }
  return c.length?beste(c):null;
 }
+// Was genau gemessen wird, damit Claude nach demselben Maßstab urteilt wie die Liste
+const MASS={tempo:'Spitzentempo in km/h (Vögel auch im Sturzflug)',gewicht:'Gewicht großer ausgewachsener Tiere in kg',alter:'Höchstalter in Jahren',laut:'Lautstärke in dB aus der Nähe',kcal:'Kalorien in kcal je 100 g oder 100 ml',stadt:'Einwohner der deutschen Stadt',ziel:'Luftlinie von Berlin in km',film:'weltweites Einspielergebnis in Dollar, ganze Zahl',stadion:'Zuschauerplätze',flaeche:'Fläche in km²',ew:'Einwohner des Landes',insel:'Fläche in km²',berge:'Höhe in m über dem Meer',fluss:'Länge in km',bau:'Höhe in m'};
+function massstab(t,m){const l=moeglich(t,m,[]),n=Math.min(14,l.length);return Array.from({length:n},(_,i)=>l[Math.floor(i*l.length/n)]).map(x=>x.n+' = '+wertVon(t,x)).join(', ')}
 starte({
  key:'rekord',titel:'Rekordjagd',min:2,
  cats:THEMEN.map(t=>({id:t.id,t:t.t,icon:BILD[t.id]||ICON[t.id]})),
@@ -46,19 +49,31 @@ starte({
  lokalText:'Ihr antwortet verdeckt nacheinander und gebt das Gerät weiter.',
  neu(){
   const t=thema(H.cfg.cat)||ziehe(THEMEN,t=>'rekord:'+t.id,1)[0];
-  H.g={n:0,total:RUNDEN,t:t.id,u:ziehe(t.u,u=>t.id+':'+u[0],RUNDEN).map(u=>u[0]),lauf:{},weg:[]};H.rt=t.id;this.frage();
+  H.g={neu:{},n:0,total:RUNDEN,t:t.id,u:ziehe(t.u,u=>t.id+':'+u[0],RUNDEN).map(u=>u[0]),lauf:{},weg:[]};H.rt=t.id;this.frage();
  },
  frage(){const g=H.g;Object.assign(g,{r:g.n++,tips:{},falsch:{}});rein();phase('tipp',H.cfg.t)},
  aufl(){
   const g=H.g,t=thema(g.t);
-  for(const[id,n]of Object.entries(g.tips)){const x=LISTEN[t.l].find(y=>y.n===n),v=wertVon(t,x),p=P(id);(g.lauf[id]??=[])[g.r]={n,v,...(strittig(t,x)?{s:1}:{})};if(p){punkte(p,v);p.pts=rund(p.pts)}}
+  for(const[id,n]of Object.entries(g.tips)){const x=LISTEN[t.l].find(y=>y.n===n),v=x?wertVon(t,x):g.neu[n],p=P(id);(g.lauf[id]??=[])[g.r]={n,v,...(!x?{s:2}:strittig(t,x)?{s:1}:{})};if(p){punkte(p,v);p.pts=rund(p.pts)}}
   for(const id in g.lauf)g.lauf[id]=Array.from({length:g.r+1},(_,i)=>g.lauf[id][i]||null);
   g.weg=[...new Set([...g.weg,...Object.values(g.tips)])];phase('aufl',0);
  },
  act(p,a){
   const g=H.g;if(g.ph!=='tipp'||g.tips[p.id])return;const text=clip(a.t,60);if(!glatt(text))return;
-  const t=thema(g.t),m=g.u[g.r],x=suche(t,m,text,g.weg),nein=h=>{p.hint=h;g.falsch[p.id]=text};
-  if(!x)return nein(`„${text}“ kenne ich nicht. Nimm etwas anderes.`);
+  const t=thema(g.t),m=g.u[g.r],nein=h=>{p.hint=h;g.falsch[p.id]=text},x=suche(t,m,text,g.weg);
+  if(x)return this.nimm(p,t,m,x,nein);
+  // Nicht in der Liste: Claude nennt den Wert. Meint die Antwort doch etwas aus der Liste, zählt deren Wert
+  const max=Math.max(...LISTEN[t.l].map(y=>wertVon(t,y)))*1.02;
+  if(!Ki.frag(p,{art:'wert',frage:`${t.q} Unterkategorie: ${uName(t,m)}. Gemessen wird: ${MASS[t.id]}.`,antwort:text,hilfe:massstab(t,m),max},u=>{
+   if(!u?.ok)return nein(`„${text}“ ${u?.grund?'zählt nicht. '+u.grund:'kenne ich nicht.'} Nimm etwas anderes.`);
+   const y=suche(t,m,u.name,g.weg);if(y)return this.nimm(p,t,m,y,nein);
+   if(m[0]==='^'&&u.name[0].toUpperCase()!==m[1])return nein(`${u.name} passt nicht zu „${uName(t,m)}“.`);
+   if(g.weg.includes(u.name))return nein(`${u.name} war bei diesem Thema schon dran.`);
+   g.neu[u.name]=rund(u.wert);p.hint='';g.tips[p.id]=u.name;
+  }))nein(`„${text}“ kenne ich nicht. Nimm etwas anderes.`);
+ },
+ nimm(p,t,m,x,nein){
+  const g=H.g;
   if(!inU(x,m))return nein(`${x.n} passt nicht zu „${uName(t,m)}“.`);
   if(!wertVon(t,x))return nein(`Zu ${x.n} habe ich keinen verlässlichen Wert. Nimm etwas anderes.`);
   if(g.weg.includes(x.n))return nein(`${x.n} war bei diesem Thema schon dran.`);
@@ -76,16 +91,16 @@ starte({
   const top0=Math.max(0,...S.pl.map(p=>p.pts)),teil=v=>top0?v/top0*(a?g.r+1:g.r)/RUNDEN*100:0;
   const bahn=p=>{
    const l=g.lauf[p.id]||[],x=a&&l[g.r],f=a&&!x&&g.falsch?.[p.id],da=p.on&&p.in;
-   const sag=!p.on?['ruhig','offline']:p.weg?['ruhig','pausiert']:!p.in?['ruhig','ab der nächsten Runde dabei']:x?['',`${e(x.n)} <small><em>${e(e1(x.v))}</em></small>`]:f?['nix',`<b>${e(f)}</b> <small>zählt nicht</small>`]:a?['ruhig','keine Antwort']:p.ok?['fertig','hat geantwortet']:['ruhig','überlegt noch'];
+   const sag=!p.on?['ruhig','offline']:p.weg?['ruhig','pausiert']:!p.in?['ruhig','ab der nächsten Runde dabei']:x?['',`${e(x.n)} <small><em>${e(e1(x.v))}</em></small>`]:f?['nix',`<b>${e(f)}</b> <small>zählt nicht</small>`]:a?['ruhig','keine Antwort']:p.pr?['ruhig','wird geprüft …']:p.ok?['fertig','hat geantwortet']:['ruhig','überlegt noch'];
    return `<div class="bahn ${da?'':'weg'}"><div class="wer">${face(p.f)}<b>${e(p.name)}</b></div>
    <div class="spur">${l.map((y,k)=>y?`<div class="teil ${a&&k===g.r?'neu':''} ${teil(y.v)<8?'kurz':''}" style="--w:${teil(y.v).toFixed(2)};--c:${ton2(p.f,k)}" title="${e(y.n)}, ${e(e1(y.v))}"><span><b>${e(y.n)}</b><small>${e(e1(y.v))}</small></span></div>`:'').join('')}</div>
    <div class="sag ${sag[0]}">${sag[1]}</div><strong class="summe">${e(e1(p.pts,1))}</strong></div>`};
   const r=a?S.pl.map(p=>[p,g.lauf[p.id]?.[g.r]]).filter(x=>x[1]):[],top=Math.max(0,...r.map(x=>x[1].v)),sieg=r.filter(x=>x[1].v===top);
-  const text=!a?'':(sieg.length?`Diese Runde ${e(t.am)}: <b>${e(sieg[0][1].n)}</b> von ${e(sieg.map(x=>x[0].name).join(', '))}, ${e(e1(top))}${sieg[0][1].s?' (Wert umstritten)':''}`:'');
+  const text=!a?'':(sieg.length?`Diese Runde ${e(t.am)}: <b>${e(sieg[0][1].n)}</b> von ${e(sieg.map(x=>x[0].name).join(', '))}, ${e(e1(top))}${sieg[0][1].s===1?' (Wert umstritten)':sieg[0][1].s===2?' (Wert von Claude)':''}`:'');
   return kopf(e(t.q),`<span class="chip">Runde ${g.r+1} von ${RUNDEN}</span>`)+
   `<div class="unter">${g.u.map((m,k)=>`<div class="${k<g.r?'zu':k===g.r?'an':''}">${e(uName(t,m))}</div>`).join('')}</div><p class="jetzt">${e(u)}</p>
   ${!a&&i?.in&&!ok?`<form id="f-rek" class="eing"><input id="rek${S.z}" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', nenne':'Nenne'} ${WAS[t.l]}"><button class="main">Nennen</button><p class="hin sub ${i.hint?'bad':''}" role="status">${i.hint?e(i.hint):g.weg.length?'Was bei diesem Thema schon dran war, zählt nicht mehr.':'Kleine Tippfehler sind egal.'}</p></form>`
-   :!a&&i?.in?'<p class="sub best" role="status">Deine Antwort ist drin. Die anderen überlegen noch.</p>':''}
+   :!a&&i?.pr?`<p class="sub best" role="status">${KI_WARTE}</p>`:!a&&i?.in?'<p class="sub best" role="status">Deine Antwort ist drin. Die anderen überlegen noch.</p>':''}
   <div class="bahnen ${n>6?'viele':''} ${a?'':'tippt'}" style="--n:${n}">${S.pl.map(bahn).join('')}</div>
   ${a?`<p class="sub best" role="status">${text}</p>`:''}
   ${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
