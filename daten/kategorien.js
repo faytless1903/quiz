@@ -1,6 +1,565 @@
 // Gemeinsame Zahlenwerte für Higher or Lower und Schätzrunde. Korrekturen hier gelten für beide Spiele.
+// hl nur Higher or Lower, sr nur Schätzrunde, sonst beide
 // Kategorien: t Titel, lo/hi Wörter, u Einheit, y Jahreszahl, ca gerundet, d "Name|Wert"
 const CATS=[
+{id:'anzahl',hl:1,t:'Wie viele?',q:'Wie viele sind es?',lo:'weniger',hi:'mehr',d:`Beine einer Spinne|8
+Herzen eines Kraken|3
+Saiten einer Geige|4
+Olympische Ringe|5
+Beine eines Insekts|6
+Saiten einer Gitarre|6
+Harry-Potter-Bücher|7
+Handballer pro Team auf dem Feld|7
+Kegel beim Kegeln|9
+Pins beim Bowling|10
+Fußballer pro Team auf dem Platz|11
+Sterne auf der EU-Flagge|12
+Streifen auf der USA-Flagge|13
+Rugbyspieler pro Team auf dem Platz|15
+Bundesländer in Deutschland|16
+Löcher auf einem Golfplatz|18
+Teams in der Bundesliga|18
+Flaschen in einem Kasten Bier (0,5 l)|20
+Milchzähne eines Kindes|20
+Augen auf einem Würfel zusammen|21
+Türchen im Adventskalender|24
+Rippen des Menschen|24
+Buchstaben im Alphabet (ohne Umlaute)|26
+Kantone der Schweiz|26
+Länder in der EU|27
+Dominosteine in einem Satz|28
+Teams in der NBA|30
+Karten beim Skat|32
+Zähne eines Erwachsenen (mit Weisheitszähnen)|32
+Spiele pro Team in einer Bundesliga-Saison|34
+Zahlenfelder beim Roulette (mit Null)|37
+Felder auf dem Monopoly-Brett|40
+Teams bei der Fußball-WM 2026|48
+Kugeln beim Lotto „6 aus 49“|49
+Bundesstaaten der USA|50
+Karten in einem Pokerdeck|52
+Farbfelder auf einem Zauberwürfel|54
+Minuten in einer Stunde|60
+Folgen von Breaking Bad|62
+Felder auf einem Schachbrett|64
+Folgen von Game of Thrones|73
+Tasten eines Klaviers|88
+Steine beim Scrabble|102
+Spiele bei der Fußball-WM 2026|104
+Tasten einer deutschen PC-Tastatur|105
+Karten beim Rommé|110
+Pokémon der ersten Generation|151
+Zeichen in einer SMS|160
+Stunden in einer Woche|168
+Höchste Punktzahl mit drei Darts|180
+Knochen eines Erwachsenen|206
+Folgen von How I Met Your Mother|208
+Folgen von Friends|236
+Folgen von The Big Bang Theory|279
+Zeichen in einem normalen Tweet|280
+Punkte für ein perfektes Bowlingspiel|300
+Spiele pro Bundesliga-Saison insgesamt|306
+Grad eines Kreises|360
+Tage im Schaltjahr|366
+Startpunkte beim Darts|501
+Stufen im Kölner Dom bis zur Aussicht|533
+Meter in einem Kilometer|1000
+Minuten an einem Tag|1440
+Sekunden in einer Stunde|3600`},
+{id:'dauer',hl:1,t:'Dauer',q:'Wie viele Minuten dauert das?',lo:'kürzer',hi:'länger',u:'min',ca:1,d:`Espresso durchlaufen lassen|0.5
+Zähneputzen (empfohlen)|2
+Boxrunde der Profis|3
+Mikrowellen-Popcorn|3
+Schwarzen Tee ziehen lassen|4
+„Last Christmas“ von Wham!|4.4
+Runde in der UFC|5
+„Bohemian Rhapsody“ von Queen|5.9
+Ei weich kochen|6
+„Stairway to Heaven“ von Led Zeppelin|8
+Spaghetti kochen|9
+Ei hart kochen|10
+Tiefkühlpizza im Ofen|12
+Halbzeitshow beim Super Bowl|13
+Tagesschau um 20 Uhr|15
+Halbzeitpause beim Fußball|15
+Dinner for One|18
+Pommes im Backofen|20
+Folge der Simpsons|22
+Pellkartoffeln kochen|25
+Verlängerung beim Fußball|30
+5 Kilometer gemütlich joggen|35
+Basketballspiel in Deutschland (reine Spielzeit)|40
+Schulstunde|45
+NBA-Spiel (reine Spielzeit)|48
+Folge Game of Thrones|55
+Handballspiel (reine Spielzeit)|60
+Eishockeyspiel (reine Spielzeit)|60
+Rugbyspiel (reine Spielzeit)|80
+Fußballspiel ohne Nachspielzeit|90
+Folge Tatort|90
+Raumstation ISS einmal um die Erde|92
+Fußballspiel mit Verlängerung|120
+Flug Frankfurt – Mallorca|135
+Film „Titanic“|194
+ICE Berlin – München|240
+Hobbyläufer beim Marathon|270
+Normaler Arbeitstag (8 Stunden)|480
+Flug Frankfurt – New York|520
+Flug Frankfurt – Tokio|800
+Ein ganzer Tag|1440
+Eine Woche|10080`},
+{id:'alltag',hl:1,t:'Gewicht im Alltag',q:'Wie viel wiegt das?',lo:'leichter',hi:'schwerer',u:'g',ca:1,d:`Teebeutel|2
+1-Cent-Münze|2.3
+Tischtennisball|2.7
+Stück Würfelzucker|3
+Blatt Papier (A4)|5
+1-Euro-Münze|7.5
+2-Euro-Münze|8.5
+Dartpfeil|23
+Golfball|46
+Tennisball|58
+Hühnerei (Größe L)|68
+Tafel Schokolade|100
+Banane mit Schale|150
+Billardkugel|170
+Apfel|190
+Big Mac|220
+iPhone 16 Pro Max|227
+Stück Butter|250
+Volleyball|270
+PS5-Controller|280
+Menschliches Herz|300
+Döner Kebab|400
+Nintendo Switch OLED|420
+Fußball|430
+Pfund Kaffee|500
+Basketball|620
+Speer beim Speerwurf (Männer)|800
+Volle Bierflasche (0,5 l)|880
+Packung Mehl|1000
+MacBook Air 13 Zoll|1240
+Menschliches Gehirn|1350
+Diskus (Männer)|2000
+Volle Maß Bier im Glaskrug|2300
+Neugeborenes Baby|3400
+Oscar-Statue|3850
+PlayStation 5 (erstes Modell)|4500
+DFB-Pokal|5700
+Fußball-WM-Pokal|6175
+Kugel beim Kugelstoßen (Männer)|7260
+Champions-League-Pokal|7500
+Profi-Rennrad|7800
+Meisterschale der Bundesliga|11000
+Großer Goldbarren|12500
+Normales Fahrrad|15000
+Voller Kasten Bier (0,5 l)|17000
+E-Bike|25000
+Zementsack|25000
+Waschmaschine|70000`},
+{id:'laenge',hl:1,t:'Größe im Alltag',q:'Wie viele Zentimeter sind das?',lo:'kleiner',hi:'größer',u:'cm',ca:1,d:`1-Cent-Münze (Durchmesser)|1.6
+1-Euro-Münze (Durchmesser)|2.3
+Tischtennisball (Durchmesser)|4
+Golfball (Durchmesser)|4.3
+Tennisball (Durchmesser)|6.7
+Bankkarte (lange Seite)|8.6
+Bierdeckel (Durchmesser)|10.7
+5-Euro-Schein (Länge)|12
+50-Euro-Schein (Länge)|14
+iPhone 16 (Höhe)|14.8
+200-Euro-Schein (Länge)|15.3
+Neuer Bleistift (Länge)|17.5
+Fußball (Durchmesser)|22
+Basketball (Durchmesser)|24
+Blatt A4 (lange Seite)|29.7
+Schallplatte (Durchmesser)|30.5
+Blatt A3 (lange Seite)|42
+Neugeborenes Baby|51
+Monitor mit 27 Zoll (Diagonale)|69
+Tischtennisplatte (Höhe)|76
+Tennisnetz in der Mitte (Höhe)|91.4
+Fernseher mit 55 Zoll (Diagonale)|140
+Badmintonnetz (Höhe am Rand)|155
+Fernseher mit 65 Zoll (Diagonale)|165
+Mitte der Dartscheibe (Höhe)|173
+Matratze (Länge)|200
+Abstand zur Dartscheibe|237
+Volleyballnetz der Männer (Höhe)|243
+Fußballtor (Höhe)|244
+Smart fortwo (Länge)|270
+Tischtennisplatte (Länge)|274
+Handballtor (Breite)|300
+Basketballkorb (Höhe)|305
+VW Golf (Länge)|428
+Giraffe (Höhe)|550
+Fußballtor (Breite)|732
+Sprungturm im Freibad, oberste Plattform|1000
+Elfmeterpunkt bis zum Tor|1100
+Linienbus (Länge)|1200
+Sattelzug (Länge)|1650
+Bowlingbahn bis zum ersten Pin|1830
+Tennisplatz (Länge)|2377
+Airbus A320 (Länge)|3757
+Olympia-Schwimmbecken (Länge)|5000
+Airbus A380 (Länge)|7270
+Fußballfeld (Länge)|10500
+Titanic (Länge)|26900`},
+{id:'zucker',hl:1,t:'Zucker',q:'Wie viel Zucker steckt in 100 g?',lo:'weniger',hi:'mehr',u:'g',ca:1,d:`Gekochter Reis|0.1
+Pommes frites|0.3
+Avocado|0.7
+Kartoffeln|0.8
+Gurke|1.7
+Zitrone|2.5
+Tomate|2.6
+Pizza Margherita|3
+Toastbrot|4
+Himbeeren|4.4
+Karotten|4.7
+Vollmilch|4.8
+Erdbeeren|5.5
+Wassermelone|6
+Fanta|7.6
+Cornflakes|8
+Orange|9
+Apfel|10
+Cola|10.6
+Red Bull|11
+Milchreis mit Zimt (Kühlregal)|12
+Ananas|13
+Fruchtjoghurt|14
+Weintrauben|15
+Apfelmus|16
+Banane|17
+Knuspermüsli|20
+Vanilleeis|21
+Ketchup|23
+Butterkeks|24
+Zartbitterschokolade (70 %)|29
+Barbecue-Soße|33
+Oreo-Kekse|38
+Kellogg’s Smacks|43
+Haribo Goldbären|46
+Twix|49
+Snickers|52
+Vollmilchschokolade|55
+Nutella|56
+Mars-Riegel|60
+Getrocknete Datteln|65
+Honig|75
+Skittles|90
+Würfelzucker|100`},
+{id:'alkohol',hl:1,t:'Alkoholgehalt',q:'Wie viel Alkohol ist drin?',lo:'weniger',hi:'mehr',u:'% vol',d:`Alkoholfreies Bier (höchstens)|0.5
+Radler (typisch)|2.5
+Smirnoff Ice|4
+Guinness|4.2
+Corona|4.5
+Krombacher Pils|4.8
+Augustiner Hell|5.2
+Desperados|5.9
+Oktoberfestbier (typisch)|6.1
+Paulaner Salvator|7.9
+Glühwein (typisch)|10
+Aperol|11
+Rotkäppchen Sekt|11
+Champagner (typisch)|12
+Rotwein (typisch)|13.5
+Martini Bianco|14.4
+Sake (typisch)|15
+Batida de Côco|16
+Baileys|17
+Lillet Blanc|17
+Berliner Luft (Pfeffi)|18
+Kleiner Feigling|20
+Verpoorten Eierlikör|20
+Malibu|21
+Campari|25
+Amaretto Disaronno|28
+Averna|29
+Ramazzotti Amaro|30
+Licor 43|31
+Jägermeister|35
+Captain Morgan Spiced Gold|35
+Wodka Gorbatschow|37.5
+Gordon’s Gin|37.5
+Sierra Tequila Silver|38
+Fernet-Branca|39
+Jack Daniel’s|40
+Absolut Vodka|40
+Killepitsch|42
+Underberg|44
+Monkey 47 Gin|47
+Chartreuse Verte|55
+Klosterfrau Melissengeist|79
+Stroh-Rum (der stärkste)|80`},
+{id:'snack',hl:1,t:'Snacks & Getränke',q:'Seit wann gibt es das?',lo:'früher',hi:'später',y:1,d:`Tabasco|1868
+Philadelphia-Frischkäse|1872
+Heinz Ketchup|1876
+Dr Pepper|1885
+Coca-Cola|1886
+Maggi-Würze|1886
+Leibniz Butterkeks|1891
+Pepsi-Cola|1898
+Milka|1901
+Toblerone|1908
+Oreo|1912
+Club-Mate|1924
+Ahoj-Brause|1925
+PEZ|1927
+7 Up|1929
+Snickers|1930
+Afri-Cola|1931
+Ritter Sport im Quadrat|1932
+Mars-Riegel|1932
+KitKat|1935
+Jägermeister|1935
+Smarties|1937
+Fanta|1940
+M&M’s|1941
+Currywurst|1949
+Bounty|1951
+Mon Chéri|1956
+Almdudler|1957
+Chupa Chups|1958
+Hanuta|1959
+Haribo Goldbären (unter diesem Namen)|1960
+Sprite|1961
+Mirácoli|1961
+nimm2|1962
+After Eight|1962
+Nutella (unter diesem Namen)|1964
+Nogger|1964
+merci|1965
+kinder Schokolade|1967
+Big Mac|1967
+Pringles|1968
+Capri-Sun|1969
+Tic Tac|1969
+Starbucks|1971
+Toffifee|1973
+Überraschungsei|1974
+Milchschnitte|1978
+Hubba Bubba|1979
+Ferrero Rocher|1982
+Knoppers|1983
+Red Bull|1987
+Magnum-Eis|1989
+Raffaello|1990
+Bionade|1995
+Monster Energy|2002
+fritz-kola|2003`},
+{id:'filmzeit',hl:1,t:'Filme: Länge',q:'Wie viele Minuten dauert der Film?',lo:'kürzer',hi:'länger',u:'min',ca:1,d:`Dumbo (Zeichentrick)|64
+Bambi|70
+Das Dschungelbuch (Zeichentrick)|78
+Toy Story|81
+Ice Age|81
+Schneewittchen und die sieben Zwerge|83
+Der Schuh des Manitu|85
+Der König der Löwen (Zeichentrick)|88
+Shrek|90
+Minions|91
+Hangover|100
+Findet Nemo|100
+Die Eiskönigin|102
+Kevin – Allein zu Haus|103
+Ghostbusters (1984)|105
+The Fast and the Furious|106
+Terminator|107
+Deadpool|108
+Top Gun|110
+Ziemlich beste Freunde|112
+Barbie|114
+Zurück in die Zukunft|116
+Fack ju Göhte|118
+Star Wars (Episode IV)|121
+Joker|122
+Der weiße Hai|124
+Jurassic Park|127
+Harry Potter und die Heiligtümer des Todes 2|130
+Stirb langsam|132
+Matrix|136
+Terminator 2|137
+Fight Club|139
+Forrest Gump|142
+Fluch der Karibik|143
+Inception|148
+Avengers: Infinity War|149
+The Dark Knight|152
+Inglourious Basterds|153
+Pulp Fiction|154
+Gladiator|155
+Harry Potter und die Kammer des Schreckens|161
+Avatar|162
+Django Unchained|165
+Dune: Part Two|166
+Interstellar|169
+Der Pate|175
+Der Herr der Ringe: Die Gefährten|178
+The Wolf of Wall Street|180
+Oppenheimer|180
+Avengers: Endgame|181
+Avatar: The Way of Water|192
+Titanic|194
+Der Herr der Ringe: Die Rückkehr des Königs|201
+Ben Hur (1959)|212`},
+{id:'promi',hl:1,t:'Stars: Körpergröße',q:'Wie groß ist die Person?',lo:'kleiner',hi:'größer',u:'cm',ca:1,d:`Danny DeVito|147
+Ariana Grande|154
+Lady Gaga|155
+Shakira|157
+Billie Eilish|161
+Bruno Mars|165
+Angela Merkel|165
+Napoleon|168
+Beyoncé|169
+Lionel Messi|170
+Tom Cruise|170
+Philipp Lahm|170
+Mark Zuckerberg|171
+Rihanna|173
+Eminem|173
+Michael Schumacher|174
+Neymar|175
+Heidi Klum|176
+Joshua Kimmich|177
+Sylvester Stallone|177
+Kylian Mbappé|178
+Mike Tyson|178
+Taylor Swift|180
+Brad Pitt|180
+Max Verstappen|181
+Vin Diesel|182
+Leonardo DiCaprio|183
+Toni Kroos|183
+Roger Federer|185
+Robert Lewandowski|185
+Thomas Müller|186
+Cristiano Ronaldo|187
+Arnold Schwarzenegger|188
+Stephen Curry|188
+Boris Becker|190
+Manuel Neuer|193
+Snoop Dogg|193
+Erling Haaland|195
+Usain Bolt|195
+Zlatan Ibrahimović|195
+Michael Jordan|198
+Friedrich Merz|198
+Peter Crouch|201
+LeBron James|206
+Tyson Fury|206
+Dirk Nowitzki|213
+Shaquille O’Neal|216
+Victor Wembanyama|224
+Yao Ming|229
+Robert Wadlow (größter Mensch)|272`},
+{id:'lauf',hl:1,t:'Tiere: Tempo',q:'Wie schnell ist das Tier höchstens?',lo:'langsamer',hi:'schneller',u:'km/h',ca:1,d:`Faultier|0.25
+Maulwurf|4
+Igel|7
+Fischotter (an Land)|12
+Maus|13
+Huhn|14
+Hausschwein|17
+Eichhörnchen|20
+Waschbär|24
+Elefant|25
+Dachs|30
+Kuh|30
+Nilpferd (an Land)|30
+Panda|32
+Wasserschwein|35
+Eselspinguin (im Wasser)|36
+Kaninchen|40
+Eisbär|40
+Truthahn|40
+Wildschwein|45
+Katze|48
+Braunbär|50
+Fuchs|50
+Nashorn|50
+Elch|55
+Giraffe|55
+Tiger|60
+Reh|60
+Wolf|60
+Känguru|65
+Stockente (im Flug)|65
+Zebra|65
+Strauß|70
+Pferd|70
+Windhund|70
+Feldhase|75
+Löwe|80
+Gabelbock|88
+Kolibri|98
+Gepard|110
+Brieftaube|120
+Albatros|127
+Wanderfalke (im Sturzflug)|320`},
+{id:'alter',hl:1,t:'Tiere: Alter',q:'Wie viele Jahre wird das Tier etwa alt?',lo:'kürzer',hi:'länger',u:'Jahre',ca:1,d:`Honigbiene (Arbeiterin im Sommer)|0.1
+Maus|2
+Goldhamster|2.5
+Ratte|3
+Bienenkönigin|4
+Igel|5
+Meerschweinchen|7
+Wellensittich|8
+Huhn|8
+Kaninchen|10
+Hund|12
+Ziege|15
+Hauskatze|15
+Löwe|15
+Känguru|18
+Kuh (ohne Schlachtung)|20
+Kaiserpinguin|20
+Giraffe|25
+Weißstorch|25
+Eisbär|25
+Pferd|28
+Steinadler|30
+Karpfen|35
+Gorilla|40
+Großer Tümmler (Delfin)|40
+Nilpferd|45
+Ara (Papagei)|55
+Elefant|65
+Krokodil|70
+Griechische Landschildkröte|80
+Blauwal|85
+Riesenschildkröte|150
+Grönlandwal|200
+Grönlandhai|300`},
+{id:'grad',hl:1,t:'Temperaturen',q:'Wie viel Grad sind das?',lo:'kälter',hi:'wärmer',u:'°C',ca:1,d:`Absoluter Nullpunkt|-273
+Flüssiger Stickstoff|-196
+Kältester Messwert auf der Erde|-89
+Trockeneis|-78
+Gefrierschrank|-18
+Schmelzendes Eis|0
+Kühlschrank|7
+Rotwein zum Trinken|17
+Zimmertemperatur|21
+Meer vor Mallorca im August|26
+Wasser im Hallenbad|28
+Feinwäsche|30
+Schokolade schmilzt|33
+Körpertemperatur|37
+Ab hier spricht man von Fieber|38
+Buntwäsche|40
+Steak medium (innen)|56
+Heißeste gemessene Luft der Erde|57
+Grüner Tee (Wasser)|75
+Finnische Sauna|90
+Filterkaffee (Wasser)|93
+Kochendes Wasser|100
+Kuchen im Backofen|180
+Fett in der Fritteuse|175
+Bügeleisen auf höchster Stufe|200
+Tiefkühlpizza im Backofen|220
+Pizzaofen in der Pizzeria|450
+Zigarette beim Ziehen|800
+Frische Lava|1100
+Gold schmilzt|1064
+Eisen schmilzt|1538
+Oberfläche der Sonne|5500
+Blitz|30000`},
 {id:'songs',t:'Songs',q:'Wann erschien der Song?',lo:'früher',hi:'später',y:1,d:`Jailhouse Rock – Elvis Presley|1957
 Hit the Road Jack – Ray Charles|1961
 Satisfaction – Rolling Stones|1965
@@ -574,7 +1133,7 @@ Letzter deutscher WM-Titel der Männer|2014
 Ausrufung der Corona-Pandemie|2020
 Tod des Kaisers Augustus|14
 Erstes 24-Stunden-Rennen von Le Mans|1923`},
-{id:'tiere',t:'Tiere: Tragzeit',q:'Wie lange dauert die Schwangerschaft?',lo:'kürzer',hi:'länger',u:'Tage',ca:1,d:`Goldhamster|16
+{id:'tiere',sr:1,t:'Tiere: Tragzeit',q:'Wie lange dauert die Schwangerschaft?',lo:'kürzer',hi:'länger',u:'Tage',ca:1,d:`Goldhamster|16
 Maus|20
 Ratte|22
 Kaninchen|31
@@ -1033,7 +1592,7 @@ Cristiano Ronaldo|1985
 Ed Sheeran|1991
 Kylian Mbappé|1998
 Greta Thunberg|2003`},
-{id:'vereine',t:'Fußballvereine',q:'Wann wurde der Verein gegründet?',lo:'früher',hi:'später',y:1,d:`Manchester United|1878
+{id:'vereine',sr:1,t:'Fußballvereine',q:'Wann wurde der Verein gegründet?',lo:'früher',hi:'später',y:1,d:`Manchester United|1878
 Manchester City|1880
 Tottenham Hotspur|1882
 FC Arsenal|1886
@@ -1134,7 +1693,7 @@ Cupra (eigene Marke)|2018
 Maybach|1909
 Saab (erstes Auto)|1949
 Peugeot (als Autofirma)|1896`},
-{id:'fluss',t:'Flüsse',q:'Wie lang ist der Fluss?',lo:'kürzer',hi:'länger',u:'km',ca:1,d:`Nil|6650
+{id:'fluss',sr:1,t:'Flüsse',q:'Wie lang ist der Fluss?',lo:'kürzer',hi:'länger',u:'km',ca:1,d:`Nil|6650
 Jangtse|6300
 Gelber Fluss|5460
 Kongo|4700
@@ -1183,7 +1742,7 @@ Moldau|430
 Salzach|225
 Drau|749
 Altmühl|227`},
-{id:'insel',t:'Inseln',q:'Wie groß ist die Insel?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Grönland|2166000
+{id:'insel',sr:1,t:'Inseln',q:'Wie groß ist die Insel?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Grönland|2166000
 Neuguinea|786000
 Madagaskar|587000
 Sumatra|473000
@@ -1239,7 +1798,7 @@ Amrum|20
 Norderney|26
 Capri|10
 Manhattan|59`},
-{id:'land',t:'Bundesländer: Fläche',q:'Wie groß ist das Bundesland?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Bayern|70550
+{id:'land',sr:1,t:'Bundesländer: Fläche',q:'Wie groß ist das Bundesland?',lo:'kleiner',hi:'größer',u:'km²',ca:1,d:`Bayern|70550
 Niedersachsen|47700
 Baden-Württemberg|35750
 Nordrhein-Westfalen|34110
@@ -1310,7 +1869,7 @@ Lima|11100
 Perth|13580
 Honolulu|11760
 Mexiko-Stadt|9730`},
-{id:'planet',t:'Himmelskörper',q:'Wie groß ist der Durchmesser?',lo:'kleiner',hi:'größer',u:'km',ca:1,d:`Sonne|1392700
+{id:'planet',sr:1,t:'Himmelskörper',q:'Wie groß ist der Durchmesser?',lo:'kleiner',hi:'größer',u:'km',ca:1,d:`Sonne|1392700
 Jupiter|139800
 Saturn|116500
 Uranus|50700
@@ -1339,7 +1898,7 @@ Enceladus (Saturnmond)|504
 Vesta (Asteroid)|525
 Iapetus (Saturnmond)|1470
 Mimas (Saturnmond)|396`},
-{id:'element',t:'Chemische Elemente',q:'Welche Ordnungszahl hat das Element?',lo:'niedriger',hi:'höher',d:`Wasserstoff|1
+{id:'element',sr:1,t:'Chemische Elemente',q:'Welche Ordnungszahl hat das Element?',lo:'niedriger',hi:'höher',d:`Wasserstoff|1
 Helium|2
 Lithium|3
 Kohlenstoff|6
@@ -1490,7 +2049,7 @@ Weinbergschnecke|0.003
 Pedelec (Hilfe bis)|25
 Shinkansen (Japan)|320
 Orca|55`},
-{id:'breite',t:'Städte: Nord oder Süd',q:'Auf welchem Breitengrad liegt die Stadt?',lo:'südlicher',hi:'nördlicher',u:'° Breite',d:`Prag|50.1
+{id:'breite',sr:1,t:'Städte: Nord oder Süd',q:'Auf welchem Breitengrad liegt die Stadt?',lo:'südlicher',hi:'nördlicher',u:'° Breite',d:`Prag|50.1
 Kopenhagen|55.7
 München|48.1
 Wien|48.2

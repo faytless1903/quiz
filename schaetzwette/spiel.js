@@ -1,5 +1,5 @@
 // Schätzrunde: Alle schätzen verdeckt dieselbe Zahl. Je näher dran, desto mehr Punkte.
-const KAT=CATS.filter(c=>c.id!=='breite');       // Breitengrade mit Minuswerten eignen sich nicht zum Eintippen
+const KAT=CATS.filter(c=>!c.hl&&c.id!=='breite');       // Breitengrade mit Minuswerten eignen sich nicht zum Eintippen
 const wert=(g,v)=>g.y?String(v):zahl(v,v<100?2:v<1000?1:0)+(g.u?' '+g.u:'');
 // „1.500“, „1500,5“, „83 Mio“, „1,4 Mrd“
 function lies(t){
