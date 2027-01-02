@@ -35,6 +35,8 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
 
+Dazu kommen `mehr.js` (Ergänzungen von Hand, Muster wie `*kuchen` und Regeln, Aufbau steht oben in der Datei) und `daten.js` (lange Listen aus freien Datensätzen). `suche.js` fügt alles zusammen und sucht in dieser Reihenfolge: genau, gebeugt, ein Tippfehler, Muster (30 Punkte), zwei Tippfehler. Findet sich nichts, schlägt der Browser des Gastgebers das Wort bei Wikipedia und Wikidata nach und prüft Beschreibung und Artikelanfang gegen die Regel der Frage (85 Punkte). Fragen mit abgeschlossener Liste wie US-Bundesstaaten haben keine Regel. Wikipedia bremst bei zu vielen Abfragen kurz hintereinander, deshalb erst eine Abfrage und nur ohne Treffer zwei weitere. Während des Nachschlagens wartet die Luftblase, bei „Gleichzeitig“ zählt ein Ergebnis auch nach Ablauf der Zeit noch.
+
 ## Rekordjagd
 
 Ein Thema pro Partie, fünf Runden mit je einer Unterkategorie. Die echten Werte der fünf Antworten werden addiert (`p.pts`), die höchste Summe gewinnt. Alle Daten stehen in `rekordjagd/listen.js`: je Liste eine Zeile `Name;andere Schreibweisen|Werte|Merkmale`, darunter `THEMEN` mit den Unterkategorien. Eine Unterkategorie ist ein Merkmal, `a/b` für eins von beiden, `^S` für den Anfangsbuchstaben oder `*` für alles. Die Tierliste hat drei Werte (km/h, kg, Höchstalter), die Länderliste zwei (km², Einwohner). Fehlt ein Wert, sagt das Spiel das dem Spieler, statt zu raten. `?` vor dem Wert heißt umstritten (Tempo der großen Fische).

@@ -2,16 +2,10 @@
 // Spielart 1 (Gleichzeitig): Alle antworten gleichzeitig. Spielart 2 (Luftblase): reihum, bis die Blase bei jemandem platzt.
 const STUFE={10:['An der Oberfläche',.1],30:['Flaches Wasser',.32],60:['Dämmerzone',.56],85:['Tiefsee',.8],100:['Meeresgrund',1]};
 const EXTRA=300,MAXLEBEN=5,MINZUG=8000;        // Luftblase: Punkte für ein Extraleben, höchstens so viele Leben, Mindestzeit pro Zug (ms)
-// Sucht die Antwort in der Liste. Genaue Treffer gehen vor, sonst zählt die ähnlichste mit wenigen Tippfehlern.
-const stamm=s=>s.replace(/([aou])e/g,'$1');   // Umlaute weg, damit Hände zu Hand passt
-function finde(f,text){
- const a=glatt(text);if(!a)return null;let best=null,bd=9;
- for(const x of f.a)for(const w of x.w){const b=glatt(w);if(a===b)return x;
-  const c=stamm(a),d0=stamm(b);if(d0.length>2&&c.startsWith(d0)&&/^(e?n|e|s|er|nen)?$/.test(c.slice(d0.length))&&bd>.5){best=x;bd=.5}if(/\d/.test(a+b))continue;const n=b.length,d=abstand(a,b);if(d<bd&&d<=(n<5?0:n<8?1:2)){best=x;bd=d}}
- return best;
-}
 const frageZu=q=>FR.find(f=>f.q===q);
 const herzen=n=>`<span class="hz" aria-label="${n} Leben">${'♥'.repeat(n)}</span>`;
+// Läuft gerade eine Suche bei Wikipedia? Spieler → {text, seit}. Nur beim Gastgeber, nicht im Spielstand
+const OFFEN=new Map();
 const lebt=id=>{const p=P(id);return H.g.leben[id]>0&&!!p?.on&&!p.weg};
 const ALLE=[{k:'m',t:'Spielart',a:[[1,'Gleichzeitig'],[2,'Luftblase']],d:1},{k:'n',t:'Fragen',a:[[5,'5'],[7,'7'],[10,'10'],[15,'15']],d:7},{k:'t',t:'Bedenkzeit',a:[[0,'aus'],[25,'25 s'],[40,'40 s']],d:25},{k:'l',t:'Leben',a:[[1,'1'],[2,'2'],[3,'3']],d:2}];
 starte({
@@ -30,7 +24,7 @@ starte({
  frage(){const g=H.g;g.q=g.l[g.n++];g.tips={};g.falsch={};g.tiefer=[];rein();phase('tauch',H.cfg.t)},
  aufl(){
   const g=H.g,da=new Set(Object.values(g.tips).map(t=>t.t));for(const[id,t]of Object.entries(g.tips))punkte(P(id),t.x);
-  g.tiefer=mix(frageZu(g.q).a.filter(x=>x.x>=85&&!da.has(x.t))).slice(0,4).map(x=>x.t);phase('aufl',0);
+  g.tiefer=mix(voll(frageZu(g.q)).a.filter(x=>!x.z&&x.x>=85&&!da.has(x.t))).slice(0,4).map(x=>x.t);phase('aufl',0);
  },
  // ---------- Luftblase
  runde(){
@@ -41,7 +35,7 @@ starte({
  reihum(){const g=H.g,r=g.reihe,i=r.indexOf(g.dran);for(let k=1;k<=r.length;k++){const id=r[(i+k)%r.length];if(lebt(id)){g.dran=id;break}}g.platzt=Math.max(g.platzt||0,Date.now()+MINZUG);phase('blase',0)},
  platzen(){
   const g=H.g,da=new Set(g.weg);g.opfer=g.dran;if(--g.leben[g.dran]<1)g.raus.push(g.dran);
-  g.tiefer=mix(frageZu(g.q).a.filter(x=>x.x>=60&&!da.has(x.t))).slice(0,4).map(x=>x.t);phase('plopp',6);
+  g.tiefer=mix(voll(frageZu(g.q)).a.filter(x=>!x.z&&x.x>=60&&!da.has(x.t))).slice(0,4).map(x=>x.t);phase('plopp',6);
  },
  vorbei(){return H.g.reihe.filter(lebt).length<2},
  // Endstand: ein Punkt für jeden, den man überlebt hat. Wer erst später dazukam, zählt nicht mit
@@ -49,17 +43,35 @@ starte({
  // ----------
  act(p,a){
   const g=H.g,f=frageZu(g.q);
-  if(g.ph==='aufl'){const t=g.falsch[a.gilt];if(p.id===me&&t&&!g.tips[a.gilt]){g.tips[a.gilt]={t,x:30};punkte(P(a.gilt),30)}return}
-  const text=clip(a.t,40);if(!glatt(text))return;const x=finde(f,text);
-  if(g.ph==='tauch'){if(g.tips[p.id])return;
-   if(x){p.hint='';g.tips[p.id]={t:x.t,x:x.x}}else{p.hint=`„${text}“ steht nicht in der Liste. Versuch etwas anderes.`;g.falsch[p.id]=text}}
+  if(g.ph==='aufl'){const t=g.falsch[a.gilt];if(p.id===me&&t&&!g.tips[a.gilt]){g.tips[a.gilt]={t,x:FUNDPUNKTE};punkte(P(a.gilt),FUNDPUNKTE)}return}
+  const text=clip(a.t,40);if(!glatt(text)||g.ph==='tauch'&&g.tips[p.id]||g.ph==='blase'&&g.dran!==p.id)return;
+  const x=finde(f,text);OFFEN.delete(p.id);
+  if(x||!voll(f).regel)this.antwort(p,text,x);else this.suchen(p,f,text);
+ },
+ // Trägt eine gefundene Antwort ein oder sagt, dass es sie nicht gibt (x leer)
+ antwort(p,text,x){
+  const g=H.g;
+  if(g.ph==='tauch'){if(x){p.hint='';g.tips[p.id]={t:x.t,x:x.x}}else{p.hint=`„${text}“ passt nicht oder ist nicht bekannt. Versuch etwas anderes.`;g.falsch[p.id]=text}}
   else if(g.ph==='blase'&&g.dran===p.id){
-   if(!x){p.hint=`„${text}“ steht nicht in der Liste.`;return}
-   if(g.weg.includes(x.t)){p.hint=`„${x.t}“ war schon dran.`;return}
+   if(!x){p.hint=`„${text}“ passt nicht oder ist nicht bekannt.`;return}
+   if(g.weg.some(w=>glatt(w)===glatt(x.t))){p.hint=`„${x.t}“ war schon dran.`;return}
    g.weg.push(x.t);g.wort[p.id]={t:x.t,x:x.x};g.luft[p.id]=(g.luft[p.id]||0)+x.x;
    if(g.luft[p.id]>=EXTRA){g.luft[p.id]-=EXTRA;if(g.leben[p.id]<MAXLEBEN)g.leben[p.id]++}
    this.reihum();
   }
+ },
+ // Unbekannte Antworten werden bei Wikipedia nachgeschlagen. Kommt das Ergebnis erst nach Ablauf der Zeit, zählt es trotzdem noch.
+ suchen(p,f,text){
+  const g=H.g,n=g.n,id=p.id,o={text,seit:Date.now()};OFFEN.set(id,o);p.hint=`„${text}“ wird nachgeschlagen …`;if(g.falsch)g.falsch[id]=text;
+  const da=x=>{
+   if(OFFEN.get(id)!==o)return;if(H?.halt)return setTimeout(da,400,x);   // während der Pause warten
+   OFFEN.delete(id);const q=P(id);if(H?.g!==g||g.n!==n||!q)return;
+   if(g.ph==='blase')g.platzt+=Math.min(FRIST+300,Date.now()-o.seit);
+   if(g.ph==='aufl'){if(x&&!g.tips[id]){g.tips[id]={t:x.t,x:x.x};punkte(q,x.x);push()}return}
+   if(g.ph!=='tauch'&&g.ph!=='blase')return;
+   this.antwort(q,text,x);if(H.phase==='play')this.weiter();push();
+  };
+  nachschlagen(f,text).then(da);
  },
  fertig(id){const g=H.g;return g.ph!=='tauch'||!!g.tips[id]},
  weiter(){
@@ -76,7 +88,7 @@ starte({
  meer(){
   const g=S.g,i=ich(),a=g.ph==='aufl',ok=i?.ok||offen,host=role==='host',pl=S.pl.filter(p=>p.in),n=Math.max(1,pl.length);
   const taucher=(p,k)=>{const t=a&&g.tips[p.id],f=a&&!t&&g.falsch[p.id];
-   return `<div class="tau ${t?'st'+t.x:''} ${p.ok&&!a?'ab':''}" style="--f:${t?STUFE[t.x][1]:0};--i:${k}"><div class="tk">${face(p.f)}<span><small>${e(p.name)}</small><b>${t?e(t.t):a?(f?e(f):'–'):p.ok?'abgetaucht':'überlegt'}</b>${f?'<small>nicht in der Liste</small>':''}</span>${t?`<em>+${t.x}</em>`:f&&host?`<button data-gilt="${e(p.id)}">Gelten lassen</button>`:''}</div></div>`};
+   return `<div class="tau ${t?'st'+t.x:''} ${p.ok&&!a?'ab':''}" style="--f:${t?STUFE[t.x][1]:0};--i:${k}"><div class="tk">${face(p.f)}<span><small>${e(p.name)}</small><b>${t?e(t.t):a?(f?e(f):'–'):p.ok?'abgetaucht':'überlegt'}</b>${f?'<small>nicht bekannt</small>':''}</span>${t?`<em>+${t.x}</em>`:f&&host?`<button data-gilt="${e(p.id)}">Gelten lassen</button>`:''}</div></div>`};
   return kopf('Nenne '+e(g.q),`<span class="chip">Frage ${g.n} von ${g.total}</span>`)+
   `<div class="meer ${n>4?'viele':''}" style="--n:${n}">${DEKO}<svg class="welle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V40H0z" fill="#2f6bff"/></svg>
   ${Object.entries(STUFE).map(([x,[t,f]])=>`<div class="linie" style="--f:${f}"><b>${x}</b><span>${t}</span></div>`).join('')}${pl.map(taucher).join('')}</div>
@@ -104,4 +116,4 @@ starte({
 });
 function aktiv0(){return H.pl.filter(p=>p.on&&!p.weg)}
 // Die Blase platzt nach einer zufälligen, geheimen Zeit. War der Admin kurz weg (neu geladen), gibt es neue Luft.
-setInterval(()=>{const g=H?.g;if(g?.ph!=='blase'||H.halt)return;const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);
+setInterval(()=>{const g=H?.g;if(g?.ph!=='blase'||H.halt||OFFEN.has(g.dran))return;const zu=Date.now()-g.platzt;if(zu>5000)g.platzt=Date.now()+MINZUG;else if(zu>0){G.platzen();push()}},200);
