@@ -35,6 +35,12 @@ Der Ordner heißt weiterhin `tiefgang/`.
 
 `tiefgang/fragen.js` enthält die Fragen mit allen gültigen Antworten, nach Seltenheit in den Stufen 10, 30, 60, 85 und 100 Punkte. Die Einstufung ist von Hand geschätzt. Neue Antworten einfach in die passende Zeile schreiben, weitere Schreibweisen mit Schrägstrich.
 
+## Rekordjagd
+
+Oberthema, fünf Runden mit je einer Unterkategorie. Alle Daten stehen in `rekordjagd/listen.js`: je Liste eine Zeile `Name;andere Schreibweisen|Werte|Merkmale`, darunter `THEMEN` mit den Unterkategorien. Eine Unterkategorie ist ein Merkmal, mehrere mit `+` verbunden oder ein Anfangsbuchstabe (`^S`). Die Tierliste hat zwei Werte (km/h, kg), die Länderliste auch (km², Einwohner). Fehlt ein Wert, sagt das Spiel das dem Spieler, statt zu raten. `?` vor dem Wert heißt umstritten (Tempo der großen Fische).
+
+Punkte: `100 * (Wert / bester noch möglicher Wert)^x`, `x` steht beim Thema. Bei Gewicht, Fläche und Einwohnern ist `x` klein, sonst bekämen alle außer Blauwal und Russland fast nichts.
+
 ## Scribble und Undercover
 
 `scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/woerter.js` und `undercover/hinweise.js` die geheimen Wörter mit Tipps für den Imposter. Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`). In Undercover zählen Stimmen ab der ersten Runde, eine Mehrheit löst sofort auf, und der Imposter darf einmal raten. Damit solche Eingaben beim Phasenwechsel nicht verloren gehen, lässt ein Spiel sie über `spaet(a)` auch danach noch zu.

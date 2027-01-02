@@ -54,6 +54,7 @@ const Klang=(()=>{
  const fertig=(A,B,ich)=>B.pl.some(p=>(!ich||p.id===ich)&&p.ok&&!A.pl.find(q=>q.id===p.id)?.ok);
  const urteil=x=>x==null?'aufl':x?'richtig':'falsch';
  const REGEL={
+  rekord:(a,b,ich,A,B)=>neu(a,b)?b.ph==='aufl'&&'aufl':fertig(A,B,ich)&&'abgabe',
   schaetz2:(a,b,ich,A,B)=>neu(a,b)?b.ph==='aufl'&&'aufl':fertig(A,B,ich)&&'abgabe',
   punkt:(a,b)=>neu(a,b)&&b.ph==='aufl'&&'aufl',
   flunker:(a,b,ich,A,B)=>{if(!neu(a,b))return fertig(A,B,ich)&&'abgabe';if(b.ph==='wahl')return 'karten';if(b.ph!=='aufl')return;const w=ich?b.wahl?.[ich]:null;return w==null?'aufl':b.opt[w]?.wahr?'richtig':'rein'},
