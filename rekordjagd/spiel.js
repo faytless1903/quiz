@@ -48,12 +48,11 @@ starte({
   const t=thema(H.cfg.cat)||ziehe(THEMEN,t=>'rekord:'+t.id,1)[0];
   H.g={n:0,total:RUNDEN,t:t.id,u:ziehe(t.u,u=>t.id+':'+u[0],RUNDEN).map(u=>u[0]),lauf:{},weg:[]};H.rt=t.id;this.frage();
  },
- frage(){const g=H.g;Object.assign(g,{r:g.n++,tips:{},falsch:{},best:null});rein();phase('tipp',H.cfg.t)},
+ frage(){const g=H.g;Object.assign(g,{r:g.n++,tips:{},falsch:{}});rein();phase('tipp',H.cfg.t)},
  aufl(){
-  const g=H.g,t=thema(g.t),frei=moeglich(t,g.u[g.r],g.weg);
-  for(const[id,n]of Object.entries(g.tips)){const v=wertVon(t,LISTEN[t.l].find(y=>y.n===n)),p=P(id);(g.lauf[id]??=[])[g.r]={n,v};if(p){punkte(p,v);p.pts=rund(p.pts)}}
+  const g=H.g,t=thema(g.t);
+  for(const[id,n]of Object.entries(g.tips)){const x=LISTEN[t.l].find(y=>y.n===n),v=wertVon(t,x),p=P(id);(g.lauf[id]??=[])[g.r]={n,v,...(strittig(t,x)?{s:1}:{})};if(p){punkte(p,v);p.pts=rund(p.pts)}}
   for(const id in g.lauf)g.lauf[id]=Array.from({length:g.r+1},(_,i)=>g.lauf[id][i]||null);
-  g.best=frei[0]?{n:frei[0].n,v:wertVon(t,frei[0]),s:strittig(t,frei[0])}:null;
   g.weg=[...new Set([...g.weg,...Object.values(g.tips)])];phase('aufl',0);
  },
  act(p,a){
@@ -69,7 +68,7 @@ starte({
  weiter(){const g=H.g,a=aktiv();if(g.ph==='tipp'&&a.length&&a.every(p=>g.tips[p.id]))this.aufl()},
  zeit(){const g=H.g;g.ph==='tipp'?this.aufl():g.n>=g.total?schluss():this.frage()},
  gesehen:g=>['rekord:'+g.t,g.t+':'+g.u[g.r]],
- sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,t:g.t,u:g.u,r:g.r,lauf:g.lauf,weg:g.weg,best:a?g.best:null,tips:a?g.tips:null,falsch:a?g.falsch:null,
+ sicht(){const g=H.g,a=g.ph==='aufl';return{ph:g.ph,n:g.n,total:g.total,t:g.t,u:g.u,r:g.r,lauf:g.lauf,weg:g.weg,tips:a?g.tips:null,falsch:a?g.falsch:null,
   meins:a?null:Object.fromEntries(Object.keys(g.tips).map(id=>[id,1]))}},
  zeige(){
   const g=S.g,t=thema(g.t),i=ich(),a=g.ph==='aufl',ok=i?.ok||offen,host=role==='host',u=uName(t,g.u[g.r]),n=Math.max(1,S.pl.length),e1=(x,s)=>mitEinheit(t.e,x,s);
@@ -82,7 +81,7 @@ starte({
    <div class="spur">${l.map((y,k)=>y?`<div class="teil ${a&&k===g.r?'neu':''} ${teil(y.v)<8?'kurz':''}" style="--w:${teil(y.v).toFixed(2)};--c:${ton2(p.f,k)}" title="${e(y.n)}, ${e(e1(y.v))}"><span><b>${e(y.n)}</b><small>${e(e1(y.v))}</small></span></div>`:'').join('')}</div>
    <div class="sag ${sag[0]}">${sag[1]}</div><strong class="summe">${e(e1(p.pts,1))}</strong></div>`};
   const r=a?S.pl.map(p=>[p,g.lauf[p.id]?.[g.r]]).filter(x=>x[1]):[],top=Math.max(0,...r.map(x=>x[1].v)),sieg=r.filter(x=>x[1].v===top);
-  const text=!a?'':(sieg.length?`Diese Runde ${e(t.am)}: <b>${e(sieg[0][1].n)}</b> von ${e(sieg.map(x=>x[0].name).join(', '))}, ${e(e1(top))}. `:'')+(g.best&&g.best.v>top?`Möglich gewesen: <b>${e(g.best.n)}</b>, ${e(e1(g.best.v))}${g.best.s?' (Wert umstritten)':''}.`:sieg.length?'Mehr ging nicht.':'');
+  const text=!a?'':(sieg.length?`Diese Runde ${e(t.am)}: <b>${e(sieg[0][1].n)}</b> von ${e(sieg.map(x=>x[0].name).join(', '))}, ${e(e1(top))}${sieg[0][1].s?' (Wert umstritten)':''}`:'');
   return kopf(e(t.q),`<span class="chip">Runde ${g.r+1} von ${RUNDEN}</span>`)+
   `<div class="unter">${g.u.map((m,k)=>`<div class="${k<g.r?'zu':k===g.r?'an':''}">${e(uName(t,m))}</div>`).join('')}</div><p class="jetzt">${e(u)}</p>
   ${!a&&i?.in&&!ok?`<form id="f-rek" class="eing"><input id="rek${S.z}" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', nenne':'Nenne'} ${WAS[t.l]}"><button class="main">Nennen</button><p class="hin sub ${i.hint?'bad':''}" role="status">${i.hint?e(i.hint):g.weg.length?'Was bei diesem Thema schon dran war, zählt nicht mehr.':'Kleine Tippfehler sind egal.'}</p></form>`
@@ -94,7 +93,7 @@ starte({
  nach(){const x=$('rek'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
  // Bots nennen meist etwas Bekanntes aus der oberen Hälfte
  bot(){const g=H.g;if(g?.ph!=='tipp')return;const t=thema(g.t);for(const p of botsDa())if(!g.tips[p.id]&&botDran(p,5,16)){const l=moeglich(t,g.u[g.r],g.weg);if(!l.length)return;botTut(p,{t:l[Math.floor(l.length*.6*Math.random()**1.5)].n});if(H.g.ph!=='tipp')return}},
- melde(){const g=S.g,t=thema(g.t),x=Object.values(g.tips||{}).join(', ');return g.ph==='aufl'&&{f:t.t+': '+uName(t,g.u[g.r]),l:(x?'Genannt: '+x+'. ':'')+(g.best?`Bestes: ${g.best.n}, ${mitEinheit(t.e,g.best.v)}`:''),ohne:1}},
+ melde(){const g=S.g,t=thema(g.t),x=Object.values(g.tips||{}).join(', ');return g.ph==='aufl'&&{f:t.t+': '+uName(t,g.u[g.r]),l:x?'Genannt: '+x:'Keine gültige Antwort',ohne:1}},
  absenden(f){if(f!=='f-rek')return;const x=$('rek'+S.z),t=clip(x.value,60);if(!t)return;x.value='';sende({t})},
  auto(){const x=$('rek'+S.z);if(x&&clip(x.value,60))sende({t:x.value})}
 });
