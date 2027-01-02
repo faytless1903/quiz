@@ -99,6 +99,7 @@ textarea{min-height:190px;resize:vertical}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}.names input{min-height:42px;padding:6px 10px;min-width:0}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none;min-height:42px;padding:0;border-radius:10px}.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
 .picked{font-size:22px;font-weight:700;line-height:1.3}
+@media(min-width:801px) and (max-height:700px){.tiles{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px}.tile{min-height:38px;padding:3px 8px;gap:7px;font-size:14px}}
 @media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tile{font-size:14px}}
 /* große Bildschirme: fast volle Breite, größere Karten und Schrift */
 @media(min-width:1680px) and (min-height:860px){
@@ -184,8 +185,8 @@ textarea{min-height:190px;resize:vertical}
 <script src="../gemeinsam/melden.js?v=1"></script>
 <script src="../gemeinsam/figuren.js?v=3"></script>
 <script src="../gemeinsam/ton.js?v=10"></script>
-<script src="../daten/kategorien.js?v=2"></script>
-<script src="../daten/symbole.js"></script>
+<script src="../daten/kategorien.js?v=3"></script>
+<script src="../daten/symbole.js?v=2"></script>
 <script src="../daten/google.js?v=2"></script>
 <script>
 // Echtzeit-Verbindung: nur flüchtige Nachrichten (Supabase Broadcast), keine Tabelle, nichts wird gespeichert.
@@ -206,8 +207,9 @@ cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let H=null,S=null,role=null,sel=null,net=null,linked=false,seen=0,dead=0,msg='',shown='',code='';
 let me=store.get('id',sessionStorage);const neu=!me;if(neu){me=rid(12);store.set('id',me,sessionStorage)}
 let own=(store.get('own')||[]).filter(c=>c&&c.id&&c.d);
+const KATS=CATS.filter(c=>!c.sr);                 // sr = nur in der Schätzrunde
 // Klassisch fragt immer nach Google-Suchen, der Zahlenstrahl nutzt die übrigen Kategorien
-const allCats=()=>H?.cfg?.art?GOOGLE:[...CATS,...own],katOk=c=>{const l=c.art?GOOGLE:[...CATS,...own];c.cats=c.cats.filter(x=>l.some(k=>k.id===x));if(c.art&&!c.cats.length)c.cats=[GOOGLE[0].id];return c};
+const allCats=()=>H?.cfg?.art?GOOGLE:[...KATS,...own],katOk=c=>{const l=c.art?GOOGLE:[...KATS,...own];c.cats=c.cats.filter(x=>l.some(k=>k.id===x));if(c.art&&!c.cats.length)c.cats=[GOOGLE[0].id];return c};
 
 /* ---------- Verbindung ---------- */
 function connect(room,on){
@@ -445,7 +447,7 @@ const seg=(k,v,a)=>`<div class="seg" role="group">${a.map(([x,t])=>`<button id="
 function create(){
   const c=setup.cfg,ort=setup.mode==='local',tile=(id,k,t,on)=>`<button class="tile" id="t-${e(id)}" data-tile="${e(id)}" aria-pressed="${on}">${ic(k)}<span>${e(t)}</span></button>`,
   goo=`<h2>Wonach wird öfter gegoogelt?</h2><div class="tiles">${GOOGLE.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}</div>`,
-  rest=`<div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${CATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div>`;
+  rest=`<div class="tiles">${tile('*','rnd','Zufall aus allen',!c.cats.length)}${KATS.map(x=>tile(x.id,x.id,x.t,c.cats.includes(x.id))).join('')}${own.map(x=>`<div class="mine">${tile(x.id,'own',x.t,c.cats.includes(x.id))}<button data-del="${e(x.id)}" aria-label="${e(x.t)} löschen">×</button></div>`).join('')}<button class="tile neu" id="b-own"><b>+</b><span>Eigene Kategorie</span></button></div>`;
   return einstellungen({kopf:zurueck(ort?'Zur Auswahl':undefined),ordner:'higher-lower',kat:c.art?goo:'<h2>Kategorie</h2>'+rest,
    vorn:ort?`<div class="orte"><div><h2>Spieler</h2><div class="cnt"><button id="n-m" aria-label="Ein Spieler weniger" ${setup.cnt<3?'disabled':''}>−</button><strong role="status">${setup.cnt}</strong><button id="n-p" aria-label="Ein Spieler mehr" ${setup.cnt>9?'disabled':''}>+</button></div></div><div class="names">${Array.from({length:setup.cnt},(_,i)=>`<input id="pn${i}" data-pn="${i}" maxlength="16" autocomplete="off" placeholder="Spieler ${i+1}" aria-label="Name von Spieler ${i+1}" value="${e(setup.names[i]||'')}">`).join('')}</div></div>`:'',
    opts:[['Modus',seg('art',c.art,[[0,'Zahlenstrahl'],[1,'Klassisch']])],c.art?['Leben',seg('lb',c.lb,[[1,'1'],[3,'3']])]:['Karten',seg('cards',c.cards,[[6,'6'],[10,'10'],[14,'14']])],['Bedenkzeit',seg('timer',c.timer,[[0,'aus'],[15,'15 s'],[30,'30 s'],[60,'60 s']])]],

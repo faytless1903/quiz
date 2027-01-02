@@ -43,6 +43,10 @@ Ein Thema pro Partie, fünf Runden mit je einer Unterkategorie. Die echten Werte
 
 `scribble/woerter.js` enthält die Zeichenbegriffe nach Schwierigkeit, `undercover/woerter.js` und `undercover/hinweise.js` die geheimen Wörter mit Tipps für den Imposter. Striche laufen als eigene Nachricht `mal` neben dem Spielstand. Geheime Wörter sind im Spielstand nur verschleiert (`gemeinsam/geheim.js`). In Undercover zählen Stimmen ab der ersten Runde, eine Mehrheit löst sofort auf, und der Imposter darf einmal raten. Damit solche Eingaben beim Phasenwechsel nicht verloren gehen, lässt ein Spiel sie über `spaet(a)` auch danach noch zu.
 
+## Kategorien mit Zahlen
+
+`daten/kategorien.js` gehört Higher or Lower und der Schätzrunde gemeinsam. `hl:1` heißt nur Higher or Lower, `sr:1` nur Schätzrunde. Kategorien für Higher or Lower sollen alltäglich sein, man muss ohne Fachwissen schätzen können. Gleiche Werte kommen nie zusammen in eine Partie.
+
 ## Higher or Lower: Modus Klassisch
 
 Umschaltbar in den Spieleinstellungen. Zwei Begriffe stehen nebeneinander, alle tippen gleichzeitig, ob der rechte höher oder niedriger liegt. Lokal ist reihum einer dran. Der Modus fragt immer nach Google-Suchen im Monat. Die Zahlen und Quellen stehen in `daten/google.js`, jede Kategorie hat genau eine Quelle.
