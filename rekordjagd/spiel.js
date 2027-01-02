@@ -87,7 +87,7 @@ starte({
   ${!a&&i?.in&&!ok?`<form id="f-rek" class="eing"><input id="rek${S.z}" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', nenne':'Nenne'} ${WAS[t.l]}"><button class="main">Nennen</button><p class="hin sub ${i.hint?'bad':''}" role="status">${i.hint?e(i.hint):g.weg.length?'Was bei diesem Thema schon dran war, zählt nicht mehr.':'Kleine Tippfehler sind egal.'}</p></form>`
    :!a&&i?.in?'<p class="sub best" role="status">Deine Antwort ist drin. Die anderen überlegen noch.</p>':''}
   <div class="bahnen ${n>6?'viele':''} ${a?'':'tippt'}" style="--n:${n}">${S.pl.map(bahn).join('')}</div>
-  ${a?`<p class="sub best" role="status">${text}</p>`:g.weg.length?`<p class="sub schon">Schon dran: ${e(g.weg.slice().reverse().join(', '))}</p>`:''}
+  ${a?`<p class="sub best" role="status">${text}</p>`:''}
   ${host||a?fuss(a?weiterText():'Zeit beenden'):''}`;
  },
  nach(){const x=$('rek'+S.z);if(x&&!x.da){x.da=1;x.focus({preventScroll:true})}},
