@@ -46,8 +46,8 @@ starte({
  buzz(sperre){const g=H.g;g.erst=false;g.wer=null;if(!this.kann().length)return this.aufl();g.bz=[];g.bis=0;g.sperre=sperre;this.ph('buzz',BUZZZEIT+Math.ceil(sperre/1000))},
  zuschlag(){const g=H.g,k=this.kann().map(p=>p.id),b=mix(g.bz).filter(x=>k.includes(x.id)).sort((x,y)=>x.ms-y.ms)[0];if(!b)return this.aufl();g.wer=b.id;this.ph('antw',H.cfg.t)},
  // Leer heißt aufgegeben oder Zeit abgelaufen und zählt wie eine falsche Antwort
- antwort(t){
-  const g=H.g,ok=!!t&&stimmt(t,g.q.a);g.vers.push({id:g.wer,t:t||'',ok,x:0});this.rechne();
+ antwort(t,ja){
+  const g=H.g,ok=!!t&&(!!ja||stimmt(t,g.q.a));g.vers.push({id:g.wer,t:t||'',ok,x:0});this.rechne();
   if(ok||g.risiko)this.aufl();else this.buzz(VORSPRUNG);
  },
  // Falsch kostet die Hälfte, auf Risikofeldern den ganzen Einsatz
@@ -61,24 +61,26 @@ starte({
  // ---------- Finale
  finale(){
   const g=H.g;rein();g.fin=aktiv().filter(p=>p.pts>0).map(p=>p.id);if(!g.fin.length)return schluss();
-  g.fk=g.kat[0];g.q=ziehe(KAT.find(k=>k.t===g.fk).f,y=>y.q,1,gleich)[0];g.set={};g.ft={};this.ph('fsetz',45);
+  g.fk=g.kat[0];g.q=ziehe(KAT.find(k=>k.t===g.fk).f,y=>y.q,1,gleich)[0];g.set={};g.ft={};g.fok={};this.ph('fsetz',45);
  },
  fda(){return aktiv().filter(p=>H.g.fin.includes(p.id))},
  faufl(){
   const g=H.g;g.fe=g.fin.map(id=>({id,t:g.ft[id]||'',s:g.set[id]||0,vor:P(id)?.pts||0})).sort((a,b)=>a.vor-b.vor);
-  for(const v of g.fe){v.ok=!!v.t&&stimmt(v.t,g.q.a);v.x=v.ok?v.s:-v.s;punkte(P(v.id),v.x)}
+  for(const v of g.fe){v.ok=!!v.t&&(!!g.fok?.[v.id]||stimmt(v.t,g.q.a));v.x=v.ok?v.s:-v.s;punkte(P(v.id),v.x)}
   this.ph('faufl',0);
  },
+ // Andere Worte für dieselbe Lösung erkennt Claude
+ frag(p,t,danach){const q=H.g.q;return !!t&&!stimmt(t,q.a)&&Ki.frag(p,{art:'gleich',frage:q.q,antwort:t,hilfe:q.a.join(', ')},u=>danach(!!u?.ok))},
  // ----------
  act(p,a){
   const g=H.g,t=clip(a.t,50);
   if(g.ph==='wahl'){if(p.id===g.dran&&Number.isInteger(a.f)&&g.weg[a.f]===0)this.oeffne(a.f)}
   else if(g.ph==='setz'){if(p.id===g.wer&&a.s!=null){g.wert=Math.round(Math.min(this.hoch(p),Math.max(100,+a.s||0)));this.ph('antw',H.cfg.t+10)}}
   else if(g.ph==='buzz'){if(a.b!=null&&this.kann().includes(p)&&!g.bz.some(b=>b.id===p.id)){g.bz.push({id:p.id,ms:Math.max(0,+a.b||0)});g.bis||=Date.now()+SAMMELN}}
-  else if(g.ph==='antw'){if(p.id===g.wer&&(t||a.p&&g.erst))this.antwort(t)}
+  else if(g.ph==='antw'){if(p.id===g.wer&&(t||a.p&&g.erst)&&!this.frag(p,t,ja=>this.antwort(t,ja)))this.antwort(t)}
   else if(g.ph==='aufl'){const v=g.vers[a.korr];if(p.id===me&&v&&!v.nix&&v.t){v.ok=!v.ok;this.rechne();this.ph('aufl',10)}}
   else if(g.ph==='fsetz'){if(g.fin.includes(p.id)&&a.s!=null)g.set[p.id]=Math.round(Math.min(p.pts,Math.max(0,+a.s||0)))}
-  else if(g.ph==='ffrag'){if(g.fin.includes(p.id)&&t&&!g.ft[p.id])g.ft[p.id]=t}
+  else if(g.ph==='ffrag'){if(g.fin.includes(p.id)&&t&&!g.ft[p.id]){const gib=ja=>{g.ft[p.id]=t;if(ja)g.fok[p.id]=1};if(!this.frag(p,t,gib))gib()}}
   else if(g.ph==='faufl'){const v=g.fe[a.korr];if(p.id===me&&v?.t){v.ok=!v.ok;const x=v.ok?v.s:-v.s;punkte(P(v.id),x-v.x);v.x=x}}
  },
  hoch(p){return Math.max(p.pts,500*(H||S).g.r)},
@@ -147,8 +149,8 @@ starte({
    if(p==='buzz'){
     const raus=!i?.in?'Du bist ab der nächsten Frage dabei':g.aus.includes(me)?'Du hast schon geantwortet':'';const meins=offen||g.bz.includes(me);
     u=LOKAL?(frei()?lokalKnoepfe(S.pl.filter(p=>p.in&&!g.aus.includes(p.id)).map(p=>p.id)):'<p class="wart">Gleich dürft ihr buzzern …</p>'):TV?'<p class="wart">Wer es weiß, buzzert!</p>':`<button id="b-buzz" class="buzz" ${raus||meins||!frei()?'disabled':''}>${raus||(meins?'Gebuzzert!':frei()?'Buzzern (Leertaste)':'Gleich …')}</button>`;
-   }else u=mein?(offen?'<p class="wart">Deine Antwort ist unterwegs.</p>':`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button>${g.erst?`<button type="button" id="b-pass">Weiß ich nicht (${pz(-this.strafe(g))})</button>`:''}</form>`)
-    :`<p class="wart">${e(wer(g.wer))} antwortet …${g.erst?'<small>Wenn das nicht stimmt, dürft ihr buzzern.</small>':''}</p>`;
+   }else u=mein?(offen||i.pr?`<p class="wart">${i.pr?'Claude prüft deine Antwort …':'Deine Antwort ist unterwegs.'}</p>`:`<form id="f-ant" class="eing"><input id="ant${S.z}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Deine Antwort" placeholder="${LOKAL?e(i.name)+', deine Antwort':'Deine Antwort'}"><button class="main">Antworten</button>${g.erst?`<button type="button" id="b-pass">Weiß ich nicht (${pz(-this.strafe(g))})</button>`:''}</form>`)
+    :`<p class="wart">${e(wer(g.wer))} ${S.pl.find(p=>p.id===g.wer)?.pr?'hat geantwortet, wird geprüft …':'antwortet …'}${g.erst?'<small>Wenn das nicht stimmt, dürft ihr buzzern.</small>':''}</p>`;
   }
   return kopf(`${e(g.kat)} für ${pz(p==='antw'&&g.risiko||p==='aufl'&&g.risiko?g.wert:g.feld)}`,this.chip(g))+k+`<div class="unten">${u}${host&&(p==='aufl'||p==='buzz')?`<button id="b-weiter" class="${p==='aufl'?'main':'still'}">${p==='aufl'?'Weiter':'Auflösen'}</button>`:''}${p==='aufl'&&!host?`<p class="wart">${e(wer(g.dran))} wählt als Nächstes.</p>`:''}</div>`
   +this.spieler(g,q=>{const v=g.vers.find(v=>v.id===q.id);return g.wer===q.id&&p!=='aufl'?(p==='setz'?'setzt':'antwortet'):v?(v.nix?'zählt nicht':v.x?pm(v.x):'war weg'):g.bz.includes(q.id)?'gebuzzert':''},p==='aufl'?'':g.wer);

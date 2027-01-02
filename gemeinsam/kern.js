@@ -122,7 +122,7 @@ function sagKennt(s){const z=s.code+s.rd+s.phase+s.adm;if(TV||IST_LOBBY||s.phase
 // Phasen, die nur kurz etwas zeigen und dann von selbst weitergehen: dort läuft kein Zeitbalken
 const KURZ=['laden','aufl','faufl','raus','plopp','sieger'];
 function pub(){return{code:H.code,adm:me,phase:H.phase,cfg:H.cfg,rd:H.rd,z:H.z,cat:G.cats?(G.cats.find(c=>c.id===H.cfg.cat)?.t||'Zufall aus allen'):'',
- pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,afk,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),...(afk?{afk}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id):false})),
+ pl:H.pl.map(({id,name,pts,plus,on,f,in:i,weg,afk,n,hint,ok,bot})=>({id,...(bot?{bot}:{}),...(afk?{afk}:{}),name,pts,plus,on,f,in:i,weg,n,hint,ok:H.g?!!G.fertig(id)||!!window.Ki?.prueft(id):false,...(window.Ki?.prueft(id)?{pr:1}:{})})),
  g:H.g?G.sicht():null,...(H.phase==='end'&&H.sn?.length?{sn:H.sn}:{}),...G.mehr?.(),...(H.halt?{halt:H.halt.n}:{}),left:H.phase==='play'&&H.end?Math.max(1,H.end-(H.halt?.ab||Date.now())):0,sek:H.phase==='play'&&H.end&&H.g&&!KURZ.includes(H.g.ph)?H.ganz||H.sek:0}}
 // Im Spiel reist eine Sicherung des ganzen Spielstands mit (b). Fällt der Admin aus, macht damit ein Mitspieler weiter, siehe erbe().
 const funk=(s=pub())=>net?.send({t:'state',s:IST_LOBBY||LOKAL?s:{...s,b:Sicher.zu({H:{...H,merk:undefined},t:Date.now()},code)}});
@@ -130,7 +130,7 @@ function push(){if(H.phase==='end')siegMelden(H,H.pl.filter(p=>p.in||p.pts),p=>p
 function handle(id,a,z,nr){
  const p=P(id);if(!p||!a)return;if(nr<=p.n||H.halt)return;p.n=nr;p.at=Date.now();
  // spaet(a): Eingaben, die auch noch zählen, wenn inzwischen die nächste Phase läuft
- if(H.phase==='play'&&p.in&&(z===H.z||G.spaet?.(a))){G.act(p,a);G.weiter()}
+ if(H.phase==='play'&&p.in&&!window.Ki?.prueft(id)&&(z===H.z||G.spaet?.(a))){G.act(p,a);G.weiter()}
  push();
 }
 function hostMsg(m){
@@ -319,7 +319,7 @@ function klick(ev){
  else if(d.opt){setup.cfg[d.opt]=+d.v;draw()}
  else if(i==='b-copy'){const u=location.origin+location.pathname+'#'+S.code,say=t=>{const c=$('copied');if(c)c.textContent=t};navigator.clipboard?.writeText(u).then(()=>say('Link kopiert'),()=>say(u))??say(u)}
  else if(i==='b-lobby')toLobby();
- else if(i==='b-weiter'){if(H?.phase==='play'&&!H.halt&&Date.now()-weiterAb>600){weiterAb=Date.now();if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
+ else if(i==='b-weiter'){if(H?.phase==='play'&&!H.halt&&Date.now()-weiterAb>600&&!window.Ki?.wartet()){weiterAb=Date.now();if(LOKAL)lokalWeiter();else{G.zeit();push()}}}
  else if(i==='b-exit')zurKlick(b,{host:role==='host',frage:S?.phase==='play',raus:()=>net?.send({t:'raus',id:me}),ziel:LOKAL?lokalRaus:null});
  else if(i==='b-quit'){if(role==='host'&&S?.pl.filter(p=>p.on&&!p.bot).length>1&&Date.now()-sure>4000){sure=Date.now();b.textContent='Für alle schließen?';return}sure=0;quit();draw()}
  else G.klick?.(b,d);
@@ -333,7 +333,7 @@ function takt(){n++;if(IST_LOBBY)wache();else if(Q&&role)adminSchau(role==='host
  if(H){leaveCheck();if(H.phase==='play'&&!H.halt)G.bot?.();
   // Hat sich der Admin selbst pausiert, geht es nach jeder Auflösung von allein weiter
   if(H.phase==='play'&&!H.halt&&!H.end&&P(me)?.afk&&KURZ.includes(H.g?.ph)){if(afkZ!==H.z){afkZ=H.z;afkAb=Date.now()}else if(Date.now()-afkAb>9000){G.zeit();push()}}
-  if(H.phase==='play'&&!H.halt&&H.end&&Date.now()>H.end+900){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
+  if(H.phase==='play'&&!H.halt&&H.end&&Date.now()>H.end+900&&!window.Ki?.wartet()){if(LOKAL)lokalWeiter();else{G.zeit();push()}}
   else if(Date.now()-gesendet>=TAKT()-500){gesendet=Date.now();S=pub();funk(S)}
  }else if(role==='guest'){
   const drin=!!ich();if(TV&&S?Date.now()-Math.max(seen,gesendet)>=TAKT()+8000:Date.now()-gesendet>=(offen?1000:drin?TAKT():Date.now()-joinAt>30000?10000:2000)-500)hello();
